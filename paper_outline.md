@@ -1,39 +1,98 @@
 # Paper outline
 
-Sections, figures and tables of the paper. Most of the methods and results are
-described in the [current paper plan](docs/plans/2026-11-24_paper_plan_v2.md).
+- Sections, figures and tables.
+- When it make sense, items in the Methods section should have an associted
+  artifacts in the Results section (text, figure, table).
+- Designate with [Supp] materials that might go to "Supplementary Materials".
+- Most of the methods and results are described in the
+  [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
 
 Settings used throughout, unless a section says otherwise:
 
-- **Task 2 population**: Human, Swine, Chicken and Duck, H3N2, H1N1 and H5N1, 2010–2025. The metadata filters select 61,635 isolates before eligibility is checked for each schema pair.
-- **Task 1 population**: Human/H3N2/2024 pairs extracted from each Task 2 split.
+- **Task 2 population**: 4 hosts (Human, Swine, Chicken, Duck), 3 HN subtypes
+  (H3N2, H1N1, H5N1), and years 2010–2025. The metadata filters select a subset
+  of isolates. The eligibility is checked for each schema pair.
+- **Task 1 population**: Human/H3N2/2024 pairs extracted from each Task 2 datasets.
 - **Features**: aligned per-site codons.
 - **Model**: LightGBM on the concatenated slot features `[x_A, x_B]`.
-- **Negatives**: matched balanced-usage negatives (`matched_balanced_usage_negatives`), one per
-  positive, in both populations.
-- **Metric**: F1 macro.
+- **Negatives**: matched balanced-usage negatives (`matched_balanced_usage_negatives`),
+  one per positive, in task 2 and task 1 populations.
+- **Metric**: F1 macro, Precision, Recall, AUC-PR, AUC-ROC, Brier.
+
+
+
+## Introduction
+
+**1st para**. Background (known info).
+- [JD] Why IAV is bad? -- [AP] generic
+- [JD] What is being done to monitor IAV? -- [AP] "monitoring" should be
+  related to having the whole genome available.
+- [JD] Explain that it has 8 segments. -- [AP] mention "whole genome"
+- [JD] Explain that H and N typing is done from segs 4 and 6. -- [AP] why is
+  it important to emphasize this?
+- [AP] **Message**: IAV is bad; whole genome consists of 8 segments; advances
+  in sequencing technologies allow to utilize computational methods to study
+  ... , analyze ..., prepare for ...
+- [Fig_1a] IAV Anatomy (simple schematic). The goal is to show that an isolate
+  consists of 8 segments, and each segment has a major protein representing it.
+- [AP] Finish with: ...
+
+**2nd para**. Knowledge gap (unknown info).
+- [JD] How wastewater monitoring is being done for flu?
+- [JD] What can and cannot be done? -- [AP] What does it mean?
+- [AP] **Message**: provide reasons/applications why having seqs of the whole
+  IAV genome is useful.
+- [AP] Balance "wastewater" with other "pain points" (data remidiation,
+  evolutionary analysis/studies/understanding). Focusing on a specific application
+  may trigger reviewers to request a use case demonstration with real data.
+- [AP] Finish with: ...
+
+**3rd para**.
+- [JD] What has been done in the past for metagenomic binning of segmented
+  viruses? -- [AP] does "metagenomic binning" refer to methods match segments?
+- [JD] If nothing has been done, explain what people do for bacteria and other
+  organisms. -- [AP]
+- [JD] Why this won't work is because its usually done based on conserved
+  genes ... of which IAV has ~10. -- [AP] I assume Jim is trying to say here
+  that these methods won't work for IAV. Correct? What does "~10" refer to?
+- [AP] **Message**: existing approaches in IAV and other organisms, and their
+  problems.
+- [AP] Finish with: ... ML methods
+
+**Last para**.
+- [JD] This is the setup.
+- [JD] In this study we designed a ML experiment to: 1) determine if segments from
+  the flu could be identified as belonging to the same genome or not.  
+- [AP] **Message**: we propose a simple ML approach.
+- [AP] Finish with: ...
+
+1) Background (known info)
+2) Knowledge gap (unknown info)
+3) Background to the suggested solution (known info) - 
+4) Hypothesis, question, aim, purpose statement
+5) Approach, plan of attack, proposed solution
 
 
 
 ## Methods
 
-### Core concepts
+### Source Dataset (curated by Jim)
 
-- [Fig] Flu anatomy (simple schematic). The goal is to show that a viral isolate
-  consists of 8 segments, and each segment has a major protein representing it.
-- [Fig] Model anatomy. Schematic of the prediction model: codon features for slot A
-  and slot B, concatenated, LightGBM, threshold.
+- A curated dataset containing ~108K GTO files. Each represents an IAV isolate.
+- [Fig_1b] An illustration of the dataset (contigs, proteins, metadata).
 
-Schematic from the [October methods-development record](docs/plans/2026-10-08_paper_plan.md#flu-a-data).
+### ML Modeling Approach
+
+- [Fig_1c] ML model Anatomy. Schematic of the prediction model: codon features
+  for slots A and B, concatenated, LightGBM classifier, threshold.
+
+Schematic from the [paper plan v1](docs/plans/2026-10-08_paper_plan.md#flu-a-data).
 
 ```text
         Slot A CDS                Slot B CDS
             |                         |
             v                         v
-    generate features         generate features
-            |                         |
-            v                         v
-           x_A                       x_B
+     x_A feature rep.          x_B feature rep.
             |                         |
             +------------+------------+
                          |
@@ -53,17 +112,80 @@ Schematic from the [October methods-development record](docs/plans/2026-10-08_pa
               predicted label: 1 or 0
 ```
 
-### Dataset generation flowchart
+### Dataset Generation Flowchart (with Task 2 filters)
 
-- [Fig] Show the Task 2 dataset counts for PB1-HA from eligible isolates through positives kept. Show how the Human/H3N2/2024 pairs retain their split assignments in Task 1. [Dataset counts](docs/plans/2026-11-24_paper_plan_v2.md#dataset-construction-and-size)
+The aligned build keeps the steps above and changes eligibility [3]. A record is
+eligible only if the retention rule kept it, so the dataset holds exactly the
+records the aligned codon caches hold. The counts are for
+`task1_28p_aligned_codon_matched_20261119_145832_pb1_ha`, PB1-HA, fold 0.
+
+```text
+[1] Build the negative blocker from the whole corpus (co-occurrence set)
+    Input:  108,530 corpus isolates
+    Action: identify and collect same-isolate distinct sequence pairs (use
+            nt_cds to generate the pair keys)
+    Output: 82,657 distinct observed pairs ───────────────────────────┐
+                                                                      │
+[2] Filter the population                                             │
+    Input:  108,530 corpus isolates                                   │
+    Action: keep Human, H3N2, 2024                                    │
+    Output: 5,346 isolates                                            │
+              ↓                                                       │
+[3] Require an eligible PB1-HA pair                                   │
+    Input:  5,346 isolates                                            │
+    Action: require both records kept by the retention rule           │
+    Output: 2,958 eligible isolates                                   │
+              ↓                                                       │
+[4] Deduplicate positives                                             │
+    Input:  2,958 eligible isolates                                   │
+    Action: keep one row per nt_cds pair key                          │
+    Output: 2,338 unique positive pairs                               │
+              ↓                                                       │
+[5] Select positives with HK                                          │
+    Input:  2,338 unique positive pairs                               │
+    Action: use each CDS sequence at most once per slot               │
+    Output: 1,401 selected positives                                  │
+              ↓                                                       │
+[6] Make 5 CV folds                                                   │
+    Input:  1,401 selected positives                                  │
+    Action: assign test pairs; split the remainder into train/val     │
+    Output: train/val/test = 980/140/281 positives                    │
+              ↓                                                       │
+[7] Draw negatives                                                    │
+    Input:  split positives + distinct observed pairs from [1] <──────┘
+    Action: one matched, one-use negative per positive
+    Output: train/val/test = 980/140/281 negatives
+              ↓
+[8] Combine negatives and positives
+    Input:  split positives from [6] and split negatives from [7]
+    Action: combine and assign labels 0 to negatives and 1 to positives
+    Output: train/val/test = 1,960/280/562 pairs
+```
+
+- [Fig] Show the dataset generation flowchart. Show the counts for Task 2,
+  schema pair PB1-HA. The full table with columns "#, ..., Positives kept"
+  (we probably don't to include column "Positives in folds") will go to
+  [Supp].
+- The nt_cds where derived from nt_ctg (contigs).
+- See if this is useful: [Dataset counts](docs/plans/2026-11-24_paper_plan_v2.md#dataset-construction-and-size)
+- This section will require explaining all the necessary terminology (eg,
+  population, eligible isolate, group-based stratification). The terminology
+  should we described as we explain the flowchart.
 
 ### Protein sequence alignment and per-site codon featurization 
 
-- [Fig] Flowchart. Keep the CDS lengths above 2% of unique CDS -> align the
-  kept proteins -> drop the CDS of gap patterns at or below 2% -> if anything
-  dropped, realign the remaining proteins -> each protein's final alignment is
-  the input to codon featurization. The steps are the retention rule in
+- Keep the CDS lengths above 2% of unique CDS -> align the kept proteins ->
+  drop the CDS of gap patterns at or below 2% -> if anything dropped, realign
+  the remaining proteins -> each protein's final alignment is the input to
+  codon featurization. The steps are the retention rule in
   `docs/results/2026-11-09_protein_alignment.md`.
+- [Supp] Flowchart Fig.
+
+### Task 1 dataset - a single metadata group (small datasets)
+
+- Human/H3N2/2024 extracted from Task 2 dataset.
+- Aims to assess ...
+- In addition, sensitivity analysis to negative samples.
 
 
 
@@ -154,9 +276,10 @@ TBD.
 
 This is a POC study. For an actual tool, several things could be done differently
 
-#### 1. 28 different models
+#### 1. 28 different models instead of one unified
 
 #### 2. K-mers rather than aligned codons
 
-#### 3. ...
+#### 3. The negatives do not imply biological incompitability
 
+#### 4. ...
