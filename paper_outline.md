@@ -1,8 +1,8 @@
 # Paper outline
 
 - Sections, figures and tables.
-- When it make sense, items in the Methods section should have an associted
-  artifacts in the Results section (text, figure, table).
+- For each analysis described in Methods, indicate where its findings will appear
+  in Results (in the text, a figure, or a table).
 - Designate with [Supp] materials that might go to "Supplementary Materials".
 - Most of the methods and results are described in the
   [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
@@ -63,7 +63,7 @@ Settings used throughout, unless a section says otherwise:
 - [JD] This is the setup.
 - [JD] In this study we designed a ML experiment to: 1) determine if segments from
   the flu could be identified as belonging to the same genome or not.  
-- [AP] **Message**: we propose a simple ML approach. For each schema pair, we ask
+- [AP] **Message**: We propose a simple ML approach. For each schema pair, we ask
   whether a classifier can distinguish CDS pairs observed in the same isolate from
   generated pairs unobserved in the corpus.
 - [AP] List the paper's contributions.
@@ -82,11 +82,13 @@ Settings used throughout, unless a section says otherwise:
 ### Source Dataset (curated by Jim)
 
 - A curated dataset containing ~108K GTO files. Each represents an IAV isolate.
+- Explain that nt_cds are derived from nt_ctg (the contigs).
 - [Fig_1b] An illustration of the dataset (contigs, proteins, metadata).
-- Explain how nt_cds are derived from nt_ctg (the contigs).
 
 ### ML Modeling Approach
 
+- For each of the 28 schema pairs, we train and evaluate a separate classifier
+  in each of the five cross-validation folds.
 - [Fig_1c] ML model Anatomy. Schematic of the prediction model: codon features
   for slots A and B, concatenated, LightGBM classifier, threshold.
 
@@ -303,18 +305,52 @@ TBD.
 
 ## Discussion
 
-### Limitations
+Explain what the results mean and why they matter to a reader outside our field.
 
-This is a POC study. For an actual tool, several things could be done differently
+1. Key findings. Start by addressing the question(s) we asked in intro.
+<!-- - We found that ...
+- Explain what the data mean (big-picture)
+- State if the findings are novel -->
 
-#### 1. 28 different models instead of one unified
+2. Key secondary findings (optional)
 
-#### 2. K-mers rather than aligned codons
+3. Put things in context. Discuss how our results fit into the context of the literature.
+<!-- - Here we can go into more detail that we avoided putting in the Intro.
+- Compare our results with other people's results (if applicable)
+- Do our results confirm other's results or contrast it? -->
 
-#### 3. The negatives do not imply biological incompitability
+4. Strength and limitations
+<!-- Explain which comparisons the study design supports and where uncertainty remains. -->
+
+This proof-of-concept (POC) study evaluates a separate classifier for each schema
+pair using aligned per-site codon features. Two design questions remain open for
+a practical tool: whether one classifier could serve all schema pairs, and how
+performance would change with a different sequence representation.
+
+#### 1. The negatives do not imply biological incompitability
+
+#### 1. A separate classifier for each schema pair.
+We trained and evaluated a separate classifier for each of the 28 schema pairs.
+This design measures performance for each pair individually. Whether a single
+classifier trained across schema pairs could match or improve on that performance
+remains an open question.
+
+#### 2. Evaluation is limited to aligned per-site codons.
+K-mers rather than aligned codons
 
 #### 4. ...
 
+5. What's next
+<!-- - Recommend confirmatory studies ("needs to be confirmed")
+- Point out unanswered questions and future directions -->
+
+6. The so what?
+<!-- - Give the big-picture; implications of basic science findings
+- Tell the readers why they should care (we have to make them care) -->
+
+7. Strong conclusion (we can simply put it into Conclusion section)
+<!-- - Restate our main findings
+- Give a final take-home message -->
 
 
 ## Supplementary Materials
