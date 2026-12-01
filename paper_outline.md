@@ -6,13 +6,20 @@
 - Designate with [Supp] materials that might go to "Supplementary Materials".
 - Most of the methods and results are described in the
   [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
+- Use Task 2, Task 1A, and Task 1B as working labels in the plans and outline so
+  results can be traced to their source. Use descriptive headings in the manuscript.
 
 Settings used throughout, unless a section says otherwise:
 
-- **Task 2 population**: 4 hosts (Human, Swine, Chicken, Duck), 3 HN subtypes
-  (H3N2, H1N1, H5N1), and years 2010–2025. The metadata filters select a subset
-  of isolates. The eligibility is checked for each schema pair.
-- **Task 1 population**: Human/H3N2/2024 pairs extracted from each Task 2 datasets.
+- **Task 2 population**:
+  The population covers 4 hosts (Human, Swine, Chicken, Duck), 3 HN subtypes
+  (H3N2, H1N1, H5N1), and 2010–2025. Eligibility is checked separately for each
+  schema pair. The *multi-group model* is fitted using the training and validation
+  splits from all retained metadata groups for that schema pair and fold.
+- **Task 1 population**:
+  The Human/H3N2/2024 pairs are extracted from each Task 2 dataset, preserving
+  their fold and split assignments. The *single-group model* is fitted using only
+  the training and validation pairs from this metadata group.
 - **Features**: aligned per-site codons.
 - **Model**: LightGBM on the concatenated slot features `[x_A, x_B]`.
 - **Negatives**: matched balanced-usage negatives (`matched_balanced_usage_negatives`),
@@ -243,6 +250,7 @@ sequence deduplication).
 
 **Population coverage.** The heatmap counts isolates across all years and shows four sparse host/subtype combinations: Chicken/H1N1, Chicken/H3N2, Human/H5N1 and Swine/H5N1. For each schema pair, the metadata group minimum is 20 HK-selected positives per exact host/subtype/year group before CV folds are assigned. None of the four combinations has a year that reaches this minimum for any schema pair. [Population coverage in the paper plan](docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
 
+
 ### Sequence length analysis
 
 - [Table] Stats of sequence counts and lengths (EDA for alignment analysis)
@@ -253,6 +261,7 @@ sequence deduplication).
 | 1 | PB2 | 67,341 | 66,356 | 2,199 | 2,283 | 2,280 | 18 | 66,210 | 0.998 |
 | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 | 8 | NS1 | 38,039 | 37,843 | 609 | 717 | 693 | 16 | 21,576 | 0.570 |
+
 
 ### Alignment results and decisions
 
@@ -281,21 +290,28 @@ The 759 aa sequences have 2 observed gap patterns:
 | 2280 nt | 42–45, 348, 575, 678 | 759 | 15,229 |
 | 2280 nt | 42–45, 348, 582, 678 | 759 | 1 |
 
-### Task 2. Performance across hosts, subtypes and years
 
+
+### Performance across hosts, subtypes, and years <!-- Task 2 -->
 - [Table] Dataset sizes and whole-population scores per schema pair. PB1-HA has five completed folds.
 - [Fig] F1 macro matrix across schema pairs and a breakdown by metadata group with test counts.
 
-### Task 1. Performance within Human/H3N2/2024
 
+### Multi-group and single-group models on Human/H3N2/2024 <!-- Task 1A -->
 - [Table] Task 1A scores and paired differences on the same Human/H3N2/2024 test pairs in each fold.
 - [Table or supplementary figure] Task 1B sensitivity to the training-negative draw within a fold.
 
-### Predicting future years.
 
+### Sensitivity to the training-negative draw <!-- Task 1B -->
+- ...
+- ...
+
+
+### Predicting future years.
 TBD.
 
-### [Optional] Feature importance
+
+### [Optional or Supp] Feature importance
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
 - Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and test, retrain, and
@@ -307,50 +323,60 @@ TBD.
 
 Explain what the results mean and why they matter to a reader outside our field.
 
-1. Key findings. Start by addressing the question(s) we asked in intro.
-<!-- - We found that ...
-- Explain what the data mean (big-picture)
-- State if the findings are novel -->
+### Main finding across the Task 2 population
+Return to the question in the Intro: how well did each classifier distinguish
+observed same-isolate pairs from generated pairs unobserved in the corpus?
+Discuss how performance varied by schema pair and what the scores within
+individual metadata groups add to the whole-population scores.
 
-2. Key secondary findings (optional)
+### Performance within Human/H3N2/2024 (Task 1)
+Discuss why it matters that the multi-group model had higher mean F1 macro for
+most schema pairs when both models scored the same Human/H3N2/2024 test pairs.
+Once the Task 1B results are available, describe how much the single-group
+model’s scores and individual predictions varied when only its training negatives
+were redrawn.
 
-3. Put things in context. Discuss how our results fit into the context of the literature.
+### Findings in context
 <!-- - Here we can go into more detail that we avoided putting in the Intro.
 - Compare our results with other people's results (if applicable)
 - Do our results confirm other's results or contrast it? -->
 
-4. Strength and limitations
+First, check whether studies of metagenomic binning in influenza A or other
+segmented viruses have addressed whether segments came from the same genome.
+Use comparable studies to discuss how their questions and results relate to
+ours, or draw on binning studies in bacteria and other organisms for context
+if the search finds no direct comparison.
+
+### Strengths and limitations
 <!-- Explain which comparisons the study design supports and where uncertainty remains. -->
 
-This proof-of-concept (POC) study evaluates a separate classifier for each schema
-pair using aligned per-site codon features. Two design questions remain open for
-a practical tool: whether one classifier could serve all schema pairs, and how
-performance would change with a different sequence representation.
+**Meaning of a negative label.** Further emphasize that a generated negative
+is a pair unobserved in the corpus. Its biological compatibility remains unknown.
 
-#### 1. The negatives do not imply biological incompitability
+**What the comparisons establish.** Explain how matching negatives makes the
+two endpoints agree on host, subtype and year for both labels. In Task 1A,
+identical test pairs allow a direct comparison, while the size and composition
+of the training and validation sets change together.
 
-#### 1. A separate classifier for each schema pair.
-We trained and evaluated a separate classifier for each of the 28 schema pairs.
-This design measures performance for each pair individually. Whether a single
-classifier trained across schema pairs could match or improve on that performance
-remains an open question.
+**Scope of the proof of concept.** Discuss what the study establishes for separate
+classifiers trained on aligned per-site codons. Leave open whether one classifier
+could serve all schema pairs and how scores would change with another sequence
+representation, such as k-mers.
 
-#### 2. Evaluation is limited to aligned per-site codons.
-K-mers rather than aligned codons
+### What’s next
+Explain what remains unknown about performance in later years and how the planned
+Task 3 evaluation addresses that question.
 
-#### 4. ...
 
-5. What's next
-<!-- - Recommend confirmatory studies ("needs to be confirmed")
-- Point out unanswered questions and future directions -->
 
-6. The so what?
-<!-- - Give the big-picture; implications of basic science findings
-- Tell the readers why they should care (we have to make them care) -->
-
-7. Strong conclusion (we can simply put it into Conclusion section)
+## Conclusion
 <!-- - Restate our main findings
 - Give a final take-home message -->
+
+Close with what the study shows about using two coding sequences to recognize
+an observed same-isolate pair, and why the schema pair matters when interpreting
+a score.
+
 
 
 ## Supplementary Materials
