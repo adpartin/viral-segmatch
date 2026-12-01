@@ -101,15 +101,19 @@ same-isolate pair.
 
 ### Source Dataset and Population Filters
 
-The July 2025 source dataset is Jim’s curated collection of GTO files. Each file
-represents one IAV isolate and contains contig sequences, protein sequences,
-quality information, and isolate metadata (Fig. 1b). The coding sequences (CDS)
-(`nt_cds`) are derived from the contig sequences (`nt_ctg`).
+The source dataset is Jim’s curated collection of GTO files (contains isolated
+up until July 2025). Each file represents one IAV isolate and contains contig
+sequences, protein sequences, quality information, and isolate metadata (Fig. 1b).
+The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences
+(`nt_ctg`).
 
-We counted each distinct isolate in the July 2025 corpus once and used its
-metadata to define the study population. We included isolates in four host
-groups (Human, Swine, Chicken, and Duck), with one of three HN subtypes
-(H1N1, H3N2, or H5N1), collected from 2010 through 2025 inclusive.
+To evaluate a classifier for each schema pair across multiple metadata groups,
+we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
+and ducks and classified as H1N1, H3N2, or H5N1. We counted each distinct
+isolate once. H1N1 and H3N2 circulate seasonally in humans, and both subtypes
+also circulate in swine. [CDC on seasonal IAV subtypes](https://www.cdc.gov/flu/about/viruses-types.html) · [USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus)
+
+H5N1 has caused recurrent outbreaks in poultry. [WHO on avian influenza](https://www.who.int/news-room/fact-sheets/detail/influenza-%28avian-and-other-zoonotic%29)
 
 ### ML Modeling Approach
 
@@ -254,7 +258,7 @@ See relevant text in:
 
 The study population spans 2010–2025, with uneven coverage across host–subtype
 combinations and collection years. Of the 108,530 distinct isolates in the
-July 2025 corpus, 60,751 (56.0%) met the metadata filters.
+source corpus, 60,751 (56.0%) met the host, subtype, and collection-year filters.
 [Population count record](results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
 
 The host × subtype heatmap (Fig. 2a) pools isolates across years. Four combinations are
@@ -283,7 +287,7 @@ and by host in Fig. 2c.
 **(b, c)** Annual counts for the same isolates, grouped by HN subtype and host,
 respectively. Counts follow metadata filtering and precede CDS completeness
 checks, schema-pair eligibility, and sequence deduplication. The final bar in
-each year plot covers only part of 2025 because the corpus was collected in July.
+each year plot covers only part of 2025 because the source is the July 2025 release.
 
 <!--
 <img src="docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
@@ -292,8 +296,10 @@ each year plot covers only part of 2025 because the corpus was collected in July
 
 ### Sequence length analysis
 
-- [Table] Stats of sequence counts and lengths (EDA for alignment analysis)
-  for the full population (task 2 in the paper plan).
+- [Table] Report sequence counts and lengths for the study population before
+  alignment. The draft rows below include counts from the full July 2025 source
+  corpus. Replace them with study-population values before reporting this table.
+  [Source-corpus CDS length survey](docs/results/2026-09-07_cds_length_survey.md)
 
 | Segment ID | Protein | Unique CDS | Complete CDS | Min length | Max length | Mode length | CDS lengths | Complete CDS at mode | Fraction @ mode | 
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -391,6 +397,10 @@ if the search finds no direct comparison.
 
 **Meaning of a negative label.** Further emphasize that a generated negative
 is a pair unobserved in the corpus. Its biological compatibility remains unknown.
+
+**Population coverage.** Performance outside the study population remains
+untested, including for H1N2 in swine and H9N2 in poultry.
+[USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus) · [WHO on avian influenza](https://www.who.int/news-room/fact-sheets/detail/influenza-%28avian-and-other-zoonotic%29)
 
 **What the comparisons establish.** Explain how matching negatives makes the
 two endpoints agree on host, subtype and year for both labels. In Task 1A,
