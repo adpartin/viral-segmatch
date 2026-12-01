@@ -30,6 +30,12 @@ Settings used throughout, unless a section says otherwise:
 
 ## Introduction
 
+<!-- 1) Background (known info)
+2) Knowledge gap (unknown info)
+3) Background to the suggested solution (known info) - 
+4) Hypothesis, question, aim, purpose statement
+5) Approach, plan of attack, proposed solution -->
+
 **1st para**. Background (known info).
 - [JD] Why IAV is bad? -- [AP] generic
 - [JD] What is being done to monitor IAV? -- [AP] "monitoring" should be
@@ -76,11 +82,15 @@ Settings used throughout, unless a section says otherwise:
 - [AP] List the paper's contributions.
 - [AP] Finish with: ...
 
-1) Background (known info)
-2) Knowledge gap (unknown info)
-3) Background to the suggested solution (known info) - 
-4) Hypothesis, question, aim, purpose statement
-5) Approach, plan of attack, proposed solution
+[Insert Figure 1 here, panels a–c.]
+
+**Figure 1. IAV genome organization, source data, and prediction task.**
+**(a)** The eight genome segments and the protein selected to represent each one.
+**(b)** One isolate record from the collection of approximately 108,000 GTO files,
+showing contig sequences, protein sequences, quality information, and metadata.
+**(c)** For each schema pair, a LightGBM classifier uses aligned codon features
+from the two coding sequences to predict the probability of an observed
+same-isolate pair.
 
 
 
