@@ -8,6 +8,7 @@
   [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
 - Use Task 2, Task 1A, and Task 1B as working labels in the plans and outline so
   results can be traced to their source. Use descriptive headings in the manuscript.
+- Intsead of "influenza A" say IAV.
 
 Settings used throughout, unless a section says otherwise:
 
@@ -30,11 +31,13 @@ Settings used throughout, unless a section says otherwise:
 
 ## Introduction
 
-<!-- 1) Background (known info)
+<!--
+1) Background (known info)
 2) Knowledge gap (unknown info)
 3) Background to the suggested solution (known info) - 
 4) Hypothesis, question, aim, purpose statement
-5) Approach, plan of attack, proposed solution -->
+5) Approach, plan of attack, proposed solution
+-->
 
 **1st para**. Background (known info).
 - [JD] Why IAV is bad? -- [AP] generic
@@ -82,7 +85,7 @@ Settings used throughout, unless a section says otherwise:
 - [AP] List the paper's contributions.
 - [AP] Finish with: ...
 
-[Insert Figure 1 here, panels a–c.]
+`[TODO: Insert the Figure 1 here, panels a–c.]`
 
 **Figure 1. IAV genome organization, source data, and prediction task.**
 **(a)** The eight genome segments and the protein selected to represent each one.
@@ -96,11 +99,17 @@ same-isolate pair.
 
 ## Methods
 
-### Source Dataset (curated by Jim)
+### Source Dataset and Population Filters
 
-- A curated dataset containing ~108K GTO files. Each represents an IAV isolate.
-- Explain that nt_cds are derived from nt_ctg (the contigs).
-- [Fig_1b] An illustration of the dataset (contigs, proteins, metadata).
+The July 2025 source dataset is Jim’s curated collection of GTO files. Each file
+represents one IAV isolate and contains contig sequences, protein sequences,
+quality information, and isolate metadata (Fig. 1b). The coding sequences (CDS)
+(`nt_cds`) are derived from the contig sequences (`nt_ctg`).
+
+We counted each distinct isolate in the July 2025 corpus once and used its
+metadata to define the study population. We included isolates in four host
+groups (Human, Swine, Chicken, and Duck), with one of three HN subtypes
+(H1N1, H3N2, or H5N1), collected from 2010 through 2025 inclusive.
 
 ### ML Modeling Approach
 
@@ -241,24 +250,44 @@ See relevant text in:
 
 ## Results
 
-### Exploratory data analysis
+### Population coverage
 
-The figures and tables are drafted for the full population (task 2 in the paper
-plan). Counts are isolates (before any filtering on CDS completeness or
-sequence deduplication).
+The study population spans 2010–2025, with uneven coverage across host–subtype
+combinations and collection years. Of the 108,530 distinct isolates in the
+July 2025 corpus, 60,751 (56.0%) met the metadata filters.
+[Population count record](results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
 
-- [Fig] Isolates-vs-year barplot (2010-2025)
-- [Fig] Subtype-vs-host heatmap (with numbers)
+The host × subtype heatmap (Fig. 2a) pools isolates across years. Four combinations are
+sparse: Chicken/H1N1, Chicken/H3N2, Human/H5N1, and Swine/H5N1. None contributes
+a host/subtype/year group that reaches the metadata group minimum for any schema
+pair.
+[See "population coverage" in paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
 
-<img src="docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Isolates per year, 2010-2025, full population">
+Both year plots show the same annual totals, grouped by HN subtype in Fig. 2b
+and by host in Fig. 2c.
 
-<img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="600" alt="Isolates per year, stacked by H/N subtype, full population">
+`[TODO: Insert the final Figure 2 here, panels a–c.]`
 
-<img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="600" alt="Isolates per year, stacked by host, full population">
+<table>
+  <tr>
+  <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
+  <td><strong>(b)</strong><br><img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype"></td>
+  </tr>
+  <tr>
+  <td><strong>(c)</strong><br><img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="500" alt="Annual isolate counts stacked by host"></td>
+  </tr>
+</table>
 
-<img src="docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="600" alt="Host x H/N subtype isolate counts, full population">
+**Figure 2. Study population by host, HN subtype, and collection year.**
+**(a)** Isolate counts by host and HN subtype, pooled across 2010–2025.
+**(b, c)** Annual counts for the same isolates, grouped by HN subtype and host,
+respectively. Counts follow metadata filtering and precede CDS completeness
+checks, schema-pair eligibility, and sequence deduplication. The final bar in
+each year plot covers only part of 2025 because the corpus was collected in July.
 
-**Population coverage.** The heatmap counts isolates across all years and shows four sparse host/subtype combinations: Chicken/H1N1, Chicken/H3N2, Human/H5N1 and Swine/H5N1. For each schema pair, the metadata group minimum is 20 HK-selected positives per exact host/subtype/year group before CV folds are assigned. None of the four combinations has a year that reaches this minimum for any schema pair. [Population coverage in the paper plan](docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
+<!--
+<img src="docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
+-->
 
 
 ### Sequence length analysis
@@ -351,7 +380,7 @@ were redrawn.
 - Compare our results with other people's results (if applicable)
 - Do our results confirm other's results or contrast it? -->
 
-First, check whether studies of metagenomic binning in influenza A or other
+First, check whether studies of metagenomic binning in IAV or other
 segmented viruses have addressed whether segments came from the same genome.
 Use comparable studies to discuss how their questions and results relate to
 ours, or draw on binning studies in bacteria and other organisms for context
