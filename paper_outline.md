@@ -85,7 +85,13 @@ Settings used throughout, unless a section says otherwise:
 - [AP] List the paper's contributions.
 - [AP] Finish with: ...
 
-`[TODO: Insert the Figure 1 here, panels a–c.]`
+<table>
+  <tr>
+    <td valign="top"><img src="z_paper/figs/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
+    <td valign="top"><img src="z_paper/figs/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
+    <td valign="top"><img src="z_paper/figs/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
+  </tr>
+</table>
 
 **Figure 1. IAV genome organization, source data, and prediction task.**
 **(a)** The eight genome segments and the protein selected to represent each one.
@@ -269,8 +275,6 @@ pair.
 
 Both year plots show the same annual totals, grouped by HN subtype in Fig. 2b
 and by host in Fig. 2c.
-
-`[TODO: Insert the final Figure 2 here, panels a–c.]`
 
 <table>
   <tr>
