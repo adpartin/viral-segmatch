@@ -63,7 +63,10 @@ Settings used throughout, unless a section says otherwise:
 - [JD] This is the setup.
 - [JD] In this study we designed a ML experiment to: 1) determine if segments from
   the flu could be identified as belonging to the same genome or not.  
-- [AP] **Message**: we propose a simple ML approach.
+- [AP] **Message**: we propose a simple ML approach. For each schema pair, we ask
+  whether a classifier can distinguish CDS pairs observed in the same isolate from
+  generated pairs unobserved in the corpus.
+- [AP] List the paper's contributions.
 - [AP] Finish with: ...
 
 1) Background (known info)
@@ -80,6 +83,7 @@ Settings used throughout, unless a section says otherwise:
 
 - A curated dataset containing ~108K GTO files. Each represents an IAV isolate.
 - [Fig_1b] An illustration of the dataset (contigs, proteins, metadata).
+- Explain how nt_cds are derived from nt_ctg (the contigs).
 
 ### ML Modeling Approach
 
@@ -114,78 +118,105 @@ Schematic from the [paper plan v1](docs/plans/2026-10-08_paper_plan.md#flu-a-dat
 
 ### Dataset Generation Flowchart (with Task 2 filters)
 
-The aligned build keeps the steps above and changes eligibility [3]. A record is
-eligible only if the retention rule kept it, so the dataset holds exactly the
-records the aligned codon caches hold. The counts are for
-`task1_28p_aligned_codon_matched_20261119_145832_pb1_ha`, PB1-HA, fold 0.
+[Fig] The flowchart shows the Task 2 build for one schema pair, using PB1-HA
+as the example. Split counts are for one fold.
+
+- Instead of "Select positives with "Hopcroft–Karp" consider "Reduce total
+  positives with Hopcroft–Karp". This is will allow to say "HK reduction"
+  instead "HK selection".
+- [Supp] The full table with columns "#, ..., Positives in folds" will go to
+  Supplementary Table.
 
 ```text
-[1] Build the negative blocker from the whole corpus (co-occurrence set)
-    Input:  108,530 corpus isolates
-    Action: identify and collect same-isolate distinct sequence pairs (use
-            nt_cds to generate the pair keys)
-    Output: 82,657 distinct observed pairs ───────────────────────────┐
-                                                                      │
-[2] Filter the population                                             │
-    Input:  108,530 corpus isolates                                   │
-    Action: keep Human, H3N2, 2024                                    │
-    Output: 5,346 isolates                                            │
-              ↓                                                       │
-[3] Require an eligible PB1-HA pair                                   │
-    Input:  5,346 isolates                                            │
-    Action: require both records kept by the retention rule           │
-    Output: 2,958 eligible isolates                                   │
-              ↓                                                       │
-[4] Deduplicate positives                                             │
-    Input:  2,958 eligible isolates                                   │
-    Action: keep one row per nt_cds pair key                          │
-    Output: 2,338 unique positive pairs                               │
-              ↓                                                       │
-[5] Select positives with HK                                          │
-    Input:  2,338 unique positive pairs                               │
-    Action: use each CDS sequence at most once per slot               │
-    Output: 1,401 selected positives                                  │
-              ↓                                                       │
-[6] Make 5 CV folds                                                   │
-    Input:  1,401 selected positives                                  │
-    Action: assign test pairs; split the remainder into train/val     │
-    Output: train/val/test = 980/140/281 positives                    │
-              ↓                                                       │
-[7] Draw negatives                                                    │
-    Input:  split positives + distinct observed pairs from [1] <──────┘
-    Action: one matched, one-use negative per positive
-    Output: train/val/test = 980/140/281 negatives
+[1] Build the *negative blocker* from the whole corpus (co-occurrence set)
+    Input:  X,XXX corpus isolates
+    Action: collect the distinct nt_cds pair keys observed in the same isolate
+    Output: X,XXX distinct observed pairs; used in [8] and [9]
+
+[2] Filter the *population*
+    Input:  X,XXX corpus isolates
+    Action: keep Human, Swine, Chicken and Duck isolates with HN subtype
+            H1N1, H3N2 or H5N1 and year from 2010 through 2025
+    Output: X,XXX isolates (in the Task 2 population)
               ↓
-[8] Combine negatives and positives
-    Input:  split positives from [6] and split negatives from [7]
-    Action: combine and assign labels 0 to negatives and 1 to positives
-    Output: train/val/test = 1,960/280/562 pairs
+[3] Identify *eligible* isolates for PB1-HA
+    Input:  X,XXX isolates (in the Task 2 population)
+    Action: keep an isolate if its PB1 and HA CDS records were both retained
+            in their respective final alignments
+    Output: X,XXX eligible isolates
+              ↓
+[4] *Deduplicate* positives
+    Input:  X,XXX eligible isolates
+    Action: keep one row per nt_cds pair key
+    Output: X,XXX unique positive pairs
+              ↓
+[5] Select positives with *Hopcroft–Karp* (HK)
+    Input:  X,XXX unique positive pairs
+    Action: select the largest set that uses each CDS sequence at most
+            once per slot
+    Output: X,XXX HK-selected positives
+              ↓
+[6] Apply the *metadata group minimum* (population coverage)
+    Input:  X,XXX HK-selected positives for the schema pair
+    Action: count positives in each exact host/subtype/year group.
+            Drop any group with fewer than 20 positives.
+    Output: X,XXX positives kept
+              ↓
+[7] Make five *CV folds*
+    Input:  X,XXX positives kept
+    Action: assign each positive to one test fold. In each fold, split
+            the remaining positives into training and validation. Stratify
+            both assignments by metadata group.
+    Output: train/val/test = XXX/XXX/XXX positives before the feasibility check
+              ↓
+[8] Check split *feasibility*
+    Input:  split positives from [7] and distinct observed pairs from [1]
+    Action: check whether each group can supply the matched negatives
+            described in [9] in every split. If any split fails, exclude
+            that group from all three splits of all five folds for this
+            schema pair. Other positives keep their split assignments.
+    Output: train/val/test = XXX/XXX/XXX positives after the feasibility check
+              ↓
+[9] Draw negatives
+    Input:  split positives from [8] and distinct observed pairs from [1]
+    Action: within each split and metadata group, draw one negative per
+            positive. Use each selected sequence once per slot among the
+            negatives and exclude every pair observed in [1].
+    Output: train/val/test = XXX/XXX/XXX negatives
+              ↓
+[10] Combine negatives and positives
+     Input:  split positives from [8] and split negatives from [9]
+     Action: combine and assign labels 0 to negatives and 1 to positives
+     Output: train/val/test = XXX/XXX/XXX pairs
 ```
 
-- [Fig] Show the dataset generation flowchart. Show the counts for Task 2,
-  schema pair PB1-HA. The full table with columns "#, ..., Positives kept"
-  (we probably don't to include column "Positives in folds") will go to
-  [Supp].
-- The nt_cds where derived from nt_ctg (contigs).
-- See if this is useful: [Dataset counts](docs/plans/2026-11-24_paper_plan_v2.md#dataset-construction-and-size)
-- This section will require explaining all the necessary terminology (eg,
-  population, eligible isolate, group-based stratification). The terminology
-  should we described as we explain the flowchart.
+- Text that describes the flowchart steps, including all the relevant
+terminology (eg, population, eligible isolate, group-based stratification).
+See relevant text in:
+  - "Dataset build steps" in paper plan v1
+  - "Dataset construction and size" paper plan v2
+  - Alignment retention rule is in `docs/results/2026-11-09_protein_alignment.md`.
+    For each protein, keep CDS lengths that occur in more than 2% of its
+    unique complete CDS sequences. Align the proteins encoded by the retained
+    CDS. Drop CDS with gap patterns that occur in 2% or fewer of the unique
+    CDS sequences retained by the length filter. If any CDS are dropped,
+    realign the remaining proteins. Use the final alignment for codon
+    featurization.
 
-### Protein sequence alignment and per-site codon featurization 
+### [Optional] Per-site codon featurization (after protein sequence alignment)
 
-- Keep the CDS lengths above 2% of unique CDS -> align the kept proteins ->
-  drop the CDS of gap patterns at or below 2% -> if anything dropped, realign
-  the remaining proteins -> each protein's final alignment is the input to
-  codon featurization. The steps are the retention rule in
-  `docs/results/2026-11-09_protein_alignment.md`.
-- [Supp] Flowchart Fig.
+- Note. Not sure we need a separate section for this.
+- [Fig] A simple schematic showing that aligned codons are encoded into ids.
 
-### Task 1 dataset - a single metadata group (small datasets)
+### A single metadata group dataset derived from the Task 2 population Task 2
 
-- Human/H3N2/2024 extracted from Task 2 dataset.
-- Aims to assess ...
-- In addition, sensitivity analysis to negative samples.
+- Para 1. Describe the objective.
+  - On the same Human/H3N2/2024 test pairs, how does performance change when
+    training and validation are restricted to that metadata group?
+  - How much do test scores and individual predictions vary when only the
+    training negatives are redrawn?
+- Para 2. Describe the process of extracting the Human/H3N2/2024 group Task 2
+  dataset.
 
 
 
@@ -283,3 +314,9 @@ This is a POC study. For an actual tool, several things could be done differentl
 #### 3. The negatives do not imply biological incompitability
 
 #### 4. ...
+
+
+
+## Supplementary Materials
+
+- [Supp] Show alignment examples.
