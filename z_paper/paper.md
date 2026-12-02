@@ -15,6 +15,7 @@ reference-section-title: References
 - Use Task 2, Task 1A, and Task 1B as working labels in the plans and outline so
   results can be traced to their source. Use descriptive headings in the manuscript.
 - Intsead of "influenza A" say IAV.
+- Coding Sequence (CDS); Coding Sequences (CDSs);
 
 Settings used throughout, unless a section says otherwise:
 
@@ -147,17 +148,46 @@ H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
 
 ### Protein Sequence Alignment and Per-Site Codon Features
 
-We applied the host, HN subtype, and collection-year filters before alignment.
-Within this study population, we considered complete CDS records separately
-for each protein. Aligning the translated proteins estimates which sites
-correspond across records, even when the CDS lengths differ. Equal length
-alone does not establish that residues at the same position correspond.
+<!--
+...
+TODO: consider clarifying what "correspond" mean. We might have in our paper plans v1 and v2, and 2026-11-17_aligned_codon_features_plan.md.
+-->
+We applied the host, HN subtype, and collection-year filters before alignment
+(see Section #). The alignment was applied within each protein. Aligning protein
+proteins sequences estimates which positions correspond across records, even
+when the CDS lengths differ. Note that equal length alone does not establish that
+residues at the same position correspond.
 
-For each protein, we retained CDS lengths found in more than 2% of its unique
-complete CDS sequences and aligned the distinct proteins they encoded. A gap
-pattern is the set of alignment columns in which a protein has a gap. We kept
+<!--
+...
+TODO:
+- Readers might be confused when we discuss CDS and proteins in the same sentence.
+  We retain records based on CDS lengths but align protein seqs.
+- Consider a flowchart of the alignment workflow that also includes the codon featurization.
+- Consider an illustration to help understand the definition of "gap pattern", or
+  maybe directly refer to Results.
+- Specify the alignment tool used.
+-->
+Consider designing the follwing flowchart:
+1. Consider a protein. Eg., NS1
+2. Retain unique complete CDSs; For certain proteins, the vast majority of CDSs
+will have the same length, while for others there will be a spread with several
+dominant lengths.
+3. Retain CDSs with lengths that represent at least 2% of the remained CDSs set.
+4. Apply the alignment which will results in one or more *gap patterns*. Each gap
+  pattern is represented by a set of CDSs.
+5. Retain patterns found in more than 2% of the unique CDSs.
+6. Realign the retained CDSs.
+7. Featurize codons and define GAP and AFTER_STOP.
+For each protein, we retained CDSs lengths found in more than 2% of its unique
+complete CDS sequences and aligned the distinct proteins they encoded. A *gap
+pattern* is the set of alignment columns in which a protein has a gap. We kept
 patterns found in more than 2% of the unique CDS sequences remaining after the
 length filter and realigned the retained proteins if any patterns were dropped.
+
+<!--
+Featurization of codons.
+-->
 For each retained record, we placed the codon encoding each residue in the
 corresponding column of the final protein alignment. This gave all retained
 records for that protein a shared set of per-site codon features.
@@ -171,6 +201,9 @@ records for that protein a shared set of per-site codon features.
 
 ### Dataset Construction for a Schema Pair
 
+<!--
+...
+-->
 We built a dataset for each schema pair using the records retained for its
 two proteins. For PB1-HA, an isolate was eligible if both its PB1 and HA CDS
 records were retained in their respective final alignments.
@@ -339,7 +372,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 -->
 
 
-### Sequence length analysis
+### Sequence Length Analysis
 
 - [supp] Report sequence counts and lengths for the study population before
   alignment. The draft rows below include counts from the full July 2025 source
@@ -353,7 +386,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 | 8 | NS1 | 38,039 | 37,843 | 609 | 717 | 693 | 16 | 21,576 | 0.570 |
 
 
-### Alignment results and decisions
+### Alignment Results and Decisions
 
 - Equal CDS or protein length does not guarantee that residues at the same
   position correspond (insertions and deletions can shift homologous residues).
