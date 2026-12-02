@@ -107,11 +107,10 @@ same-isolate pair.
 
 ### Source Dataset and Population Filters
 
-The source dataset is Jim’s curated collection of GTO files (contains isolated
-up until July 2025). Each file represents one IAV isolate and contains contig
-sequences, protein sequences, quality information, and isolate metadata (Fig. 1b).
-The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences
-(`nt_ctg`).
+We used the July 2025 release of Jim’s curated GTO collection. Each file
+represents one IAV isolate and contains contig sequences, protein sequences,
+quality information, and isolate metadata (Fig. 1b). The coding sequences (CDS)
+(`nt_cds`) are derived from the contig sequences (`nt_ctg`).
 
 To evaluate a classifier for each schema pair across multiple metadata groups,
 we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
@@ -263,8 +262,9 @@ See relevant text in:
 ### Population coverage
 
 The study population spans 2010–2025, with uneven coverage across host–subtype
-combinations and collection years. Of the 108,530 distinct isolates in the
-source corpus, 60,751 (56.0%) met the host, subtype, and collection-year filters.
+combinations and collection years. Of the 108,530 distinct isolates represented
+in the July 2025 protein table, 60,751 (56.0%) met the host, subtype, and
+collection-year filters.
 [Population count record](results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
 
 The host × subtype heatmap (Fig. 2a) pools isolates across years. Four combinations are
