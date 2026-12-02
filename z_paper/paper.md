@@ -1,9 +1,11 @@
 # Paper outline
 
 - Sections, figures and tables.
+- Before each new manuscript paragraph, add a short HTML comment naming its
+  topic. Add a TODO in the same comment when a specific action is needed.
 - For each analysis described in Methods, indicate where its findings will appear
   in Results (in the text, a figure, or a table).
-- Designate with [Supp] materials that might go to "Supplementary Materials".
+- Mark proposed supplementary material with [supp].
 - Most of the methods and results are described in the
   [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
 - Use Task 2, Task 1A, and Task 1B as working labels in the plans and outline so
@@ -107,17 +109,32 @@ same-isolate pair.
 
 ### Source Dataset and Population Filters
 
+<!--
+Topic: Source of the July 2025 GTO collection and what one isolate record contains.
+TODO: Ask Jim how the collection was compiled and which source to cite.
+-->
 We used the July 2025 release of Jim’s curated GTO collection. Each file
 represents one IAV isolate and contains contig sequences, protein sequences,
-quality information, and isolate metadata (Fig. 1b). The coding sequences (CDS)
-(`nt_cds`) are derived from the contig sequences (`nt_ctg`).
+quality information, and isolate metadata (Fig. 1b).
 
+<!--
+Topic: How the coding sequences were obtained from the contigs.
+TODO: Identify the script used for the July 2025 release, link it here,
+and use it to verify the description.
+-->
+The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences (`nt_ctg`).
+
+<!--
+Topic: Host, subtype, and collection-year filters defining the study population.
+-->
 To evaluate a classifier for each schema pair across multiple metadata groups,
 we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
 and ducks and classified as H1N1, H3N2, or H5N1. We counted each distinct
-isolate once. H1N1 and H3N2 circulate seasonally in humans, and both subtypes
-also circulate in swine. [CDC on seasonal IAV subtypes](https://www.cdc.gov/flu/about/viruses-types.html) · [USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus)
+isolate once.
 
+<!-- Topic: Epidemiological context for the three included subtypes. -->
+H1N1 and H3N2 circulate seasonally in humans, and both subtypes
+also circulate in swine. [CDC on seasonal IAV subtypes](https://www.cdc.gov/flu/about/viruses-types.html) · [USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus)
 H5N1 has caused recurrent outbreaks in poultry. [WHO on avian influenza](https://www.who.int/news-room/fact-sheets/detail/influenza-%28avian-and-other-zoonotic%29)
 
 ### ML Modeling Approach
@@ -153,7 +170,35 @@ Schematic from the [paper plan v1](docs/plans/2026-10-08_paper_plan.md#flu-a-dat
               predicted label: 1 or 0
 ```
 
-### Dataset Generation Flowchart (with Task 2 filters)
+### Protein Sequence Alignment and Per-Site Codon Features
+
+We applied the host, HN subtype, and collection-year filters before alignment.
+Within this study population, we considered complete CDS records separately
+for each protein. Aligning the translated proteins estimates which sites
+correspond across records, even when the CDS lengths differ. Equal length
+alone does not establish that residues at the same position correspond.
+
+For each protein, we retained CDS lengths found in more than 2% of its unique
+complete CDS sequences and aligned the distinct proteins they encoded. A gap
+pattern is the set of alignment columns in which a protein has a gap. We kept
+patterns found in more than 2% of the unique CDS sequences remaining after the
+length filter and realigned the retained proteins if any patterns were dropped.
+For each retained record, we placed the codon encoding each residue in the
+corresponding column of the final protein alignment. This gave all retained
+records for that protein a shared set of per-site codon features.
+[Alignment retention rule](docs/results/2026-11-09_protein_alignment.md#method)
+
+- [supp] Flowchart of the alignment retention rule, with the denominator for
+  each percentage.
+- [supp] Worked example mapping an aligned protein back to its codons. Show
+  an internal gap (`GAP`), the stop codon itself, and a column after the stop
+  (`AFTER_STOP`). [Feature definitions](docs/methods/glossary.md#per-site-features)
+
+### Dataset Construction for a Schema Pair
+
+We built a dataset for each schema pair using the records retained for its
+two proteins. For PB1-HA, an isolate was eligible if both its PB1 and HA CDS
+records were retained in their respective final alignments.
 
 [Fig] The flowchart shows the Task 2 build for one schema pair, using PB1-HA
 as the example. Split counts are for one fold.
@@ -161,8 +206,8 @@ as the example. Split counts are for one fold.
 - Instead of "Select positives with "Hopcroft–Karp" consider "Reduce total
   positives with Hopcroft–Karp". This is will allow to say "HK reduction"
   instead "HK selection".
-- [Supp] The full table with columns "#, ..., Positives in folds" will go to
-  Supplementary Table.
+- [supp] Dataset construction counts for all 28 schema pairs, from eligible
+  isolates through positives in folds.
 
 ```text
 [1] Build the *negative blocker* from the whole corpus (co-occurrence set)
@@ -232,18 +277,6 @@ terminology (eg, population, eligible isolate, group-based stratification).
 See relevant text in:
   - "Dataset build steps" in paper plan v1
   - "Dataset construction and size" paper plan v2
-  - Alignment retention rule is in `docs/results/2026-11-09_protein_alignment.md`.
-    For each protein, keep CDS lengths that occur in more than 2% of its
-    unique complete CDS sequences. Align the proteins encoded by the retained
-    CDS. Drop CDS with gap patterns that occur in 2% or fewer of the unique
-    CDS sequences retained by the length filter. If any CDS are dropped,
-    realign the remaining proteins. Use the final alignment for codon
-    featurization.
-
-### [Optional] Per-site codon featurization (after protein sequence alignment)
-
-- Note. Not sure we need a separate section for this.
-- [Fig] A simple schematic showing that aligned codons are encoded into ids.
 
 ### A single metadata group dataset derived from the Task 2 population Task 2
 
@@ -300,7 +333,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 
 ### Sequence length analysis
 
-- [Table] Report sequence counts and lengths for the study population before
+- [supp] Report sequence counts and lengths for the study population before
   alignment. The draft rows below include counts from the full July 2025 source
   corpus. Replace them with study-population values before reporting this table.
   [Source-corpus CDS length survey](docs/results/2026-09-07_cds_length_survey.md)
@@ -318,14 +351,18 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
   position correspond (insertions and deletions can shift homologous residues).
   In HA and NA, the two largest gap patterns come from CDS of the same length,
   yet their gaps fall in different columns.
-- [Table] Report alignment results and decisions.
+- [Fig] Show one equal-length example from HA or NA, with the differing gap
+  columns marked in two short alignment excerpts.
+- [Text] The final NS1 alignment retained records of two different CDS lengths.
+  This illustrates how records of different lengths can share one set of sites.
+  [NS1 results](docs/results/2026-11-09_protein_alignment.md#ns1-segment-8)
+- [supp] Report counts before and after retention for each protein and the
+  breakdown by metadata group.
   - Stats of unique lengths (see the tables in `2026-11-09_protein_alignment.md`)
   - Dominant lengths per protein
   - Gap patterns per protein
-- [Fig] Interesting alignment patterns from Jalview.
-- [Text] Report the decisions about what sequences to drop, and final alignment.
 
-PB2 (segment 1).
+[supp] PB2 (segment 1). Detailed length and gap-pattern tables.
 
 | Source CDS length | Isolates | Unique CDS | Unique proteins | % of unique proteins | Leading AA-gap columns | Internal AA-gap columns | Trailing AA-gap columns |
 |---|---:|---:|---:|---:|---|---|---|
@@ -434,4 +471,4 @@ a score.
 
 ## Supplementary Materials
 
-- [Supp] Show alignment examples.
+- [supp] Additional alignment examples.
