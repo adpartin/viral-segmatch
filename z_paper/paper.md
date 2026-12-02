@@ -5,7 +5,6 @@ reference-section-title: References
 
 # Paper outline
 
-- Sections, figures and tables.
 - Before each new manuscript paragraph, add a short HTML comment naming its
   topic. Add a TODO in the same comment when a specific action is needed.
 - For each analysis described in Methods, indicate where its findings will appear
@@ -127,15 +126,19 @@ How the coding sequences were derived from the contigs.
 TODO: Identify the script used for the July 2025 release, link it here,
 and use it to verify the description.
 -->
-The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences (`nt_ctg`).
+The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences
+(`nt_ctg`).
 
 <!--
 Host, subtype, and collection-year filters defining the study population.
+Results: “Population coverage” reports the number and percentage of isolates
+that met these filters. Figure 2 shows their distribution by host, subtype, and
+year.
 -->
 To evaluate a classifier for each schema pair across multiple metadata groups,
 we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
-and ducks and classified as H1N1, H3N2, or H5N1. We counted each distinct
-isolate once.
+and ducks and classified as H1N1, H3N2, or H5N1 (see Fig. 2). We counted each
+distinct isolate once.
 
 <!-- Epidemiological context for including only H3N2, H1N1, H5N1. -->
 H1N1 and H3N2 circulate seasonally in humans, and both subtypes
@@ -264,7 +267,7 @@ See relevant text in:
 
 ### Model Training and Evaluation
 
-<!-- Topic: Model inputs and the fitting rule shared by both populations. -->
+<!-- Model inputs and the fitting rule shared by both populations. -->
 For each of the 28 schema pairs, we concatenated the aligned per-site codon features
 from slots A and B (Fig. 1c). In each of the five cross-validation folds, we fitted
 one multi-group and one single-group LightGBM classifier with the same settings.
@@ -272,7 +275,7 @@ Each fit used its own validation split for early stopping. We monitored validati
 AUC-ROC with a patience of 50 boosting rounds and a maximum of 5,000 rounds.
 The [supplementary table](#lightgbm-settings) lists the other model settings.
 
-<!-- Topic: Held-out test scores and the paired comparison within Human/H3N2/2024. -->
+<!-- Held-out test scores and the paired comparison within Human/H3N2/2024. -->
 We used a fixed probability threshold of 0.5 to assign predicted labels.
 For each schema pair, we report the mean and sample standard deviation of the five
 test-fold scores. The multi-group evaluation includes all retained metadata groups.
@@ -283,22 +286,36 @@ standard deviation.
 
 ## Results
 
-### Population coverage
+### Population Coverage
 
-The study population spans 2010–2025, with uneven coverage across host–subtype
-combinations and collection years. Of the 108,530 distinct isolates represented
-in the July 2025 protein table, 60,751 (56.0%) met the host, subtype, and
-collection-year filters.
+<!--
+Size of the study population after the metadata filters.
+The denominator counts distinct assembly_id values in protein_final.parquet.
+An isolate with several protein records is counted once.
 [Population count record](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
+-->
+The July 2025 collection contained protein sequences from 108,530 distinct IAV
+isolates. Of these, 60,751 (56.0%) met the host, HN subtype, and collection-year
+filters.
 
-The host × subtype heatmap (Fig. 2a) pools isolates across years. Four combinations are
-sparse: Chicken/H1N1, Chicken/H3N2, Human/H5N1, and Swine/H5N1. None contributes
-a host/subtype/year group that reaches the metadata group minimum for any schema
-pair.
-[See "population coverage" in paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
+<!--
+Host–subtype coverage and the metadata group minimum.
+[Population coverage in paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
+-->
+Across all years, human H3N2 was the largest host–subtype combination with
+29,467 isolates (Fig. 2a). Four combinations were sparse, with only 2 chicken
+H1N1, 17 chicken H3N2, 37 human H5N1, and 16 swine H5N1 isolates. For each of
+these four combinations, no collection year reached the metadata group minimum
+of 20 HK-selected positives for any schema pair.
 
-Both year plots show the same annual totals, grouped by HN subtype in Fig. 2b
-and by host in Fig. 2c.
+<!--
+Variation in annual isolate counts and partial coverage of 2025.
+[Counts underlying Fig 2](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/isolate_counts.csv)
+TODO: add comment of low count in 2019-2020 due to covid.
+-->
+The largest annual count was 11,108 isolates in 2024.
+Panels Fig. 3{b,c} show the same annual totals, grouped by HN subtype in
+Fig. 2b and by host in Fig. 2c. The July 2025 release covers only part of 2025.
 
 <table>
   <tr>
