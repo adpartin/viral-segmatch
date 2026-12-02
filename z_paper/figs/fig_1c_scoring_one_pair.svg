@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170pt" height="176pt" viewBox="0 0 170 176" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="7.0">
+  <title>Panel c: scoring one pair</title>
+  <desc>Two inputs, Slot A PB1 CDS and Slot B HA CDS, each become a row of aligned codon feature tiles. The two rows are joined end to end, A then B, into one feature vector, Concatenate [x_A, x_B]. One vertical path follows: LightGBM classifier, predicted probability of a positive pair, decision threshold 0.5, predicted label 1 or 0.</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <text x="0" y="9" font-size="9" font-weight="bold" fill="#000000">c</text>
+  <text x="11" y="9" font-size="8" font-weight="bold" fill="#000000">Scoring one pair</text>
+  <rect x="1.00" y="16.0" width="80.0" height="13.0" rx="1.5" fill="#e3eff4" stroke="#006d91" stroke-width="1.0"/>
+  <text x="41.00" y="25.00" text-anchor="middle" font-weight="bold" fill="#33373b">Slot A · PB1 CDS</text>
+  <line x1="41.00" y1="29.00" x2="41.00" y2="33.80" stroke="#006d91" stroke-width="0.8"/>
+  <path d="M41.00,36.80 L39.20,33.80 L42.80,33.80 Z" fill="#006d91"/>
+  <rect x="89.00" y="16.0" width="80.0" height="13.0" rx="1.5" fill="#f8ead9" stroke="#c8741a" stroke-width="1.0"/>
+  <text x="129.00" y="25.00" text-anchor="middle" font-weight="bold" fill="#33373b">Slot B · HA CDS</text>
+  <line x1="129.00" y1="29.00" x2="129.00" y2="33.80" stroke="#c8741a" stroke-width="0.8"/>
+  <path d="M129.00,36.80 L127.20,33.80 L130.80,33.80 Z" fill="#c8741a"/>
+  <rect x="8.80" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.95" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="17.00" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.45" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="25.20" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.75" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="33.40" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.3" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="41.60" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.85" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="49.80" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.55" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="58.00" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.35" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="66.20" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.7" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="96.80" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.5" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="105.00" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.9" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="113.20" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.35" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="121.40" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.7" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="129.60" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="1.0" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="137.80" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.4" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="146.00" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.65" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="154.20" y="38.00" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.8" stroke="#c8741a" stroke-width="0.5"/>
+  <text x="41.00" y="53.50" text-anchor="middle" fill="#33373b">Aligned codon features</text>
+  <text x="129.00" y="53.50" text-anchor="middle" fill="#33373b">Aligned codon features</text>
+  <line x1="41.00" y1="56.00" x2="49.89" y2="63.38" stroke="#006d91" stroke-width="0.8"/>
+  <path d="M52.20,65.30 L48.74,64.77 L51.04,62.00 Z" fill="#006d91"/>
+  <line x1="129.00" y1="56.00" x2="120.11" y2="63.38" stroke="#c8741a" stroke-width="0.8"/>
+  <path d="M117.80,65.30 L118.96,62.00 L121.26,64.77 Z" fill="#c8741a"/>
+  <rect x="20.00" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.95" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="28.20" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.45" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="36.40" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.75" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="44.60" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.3" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="52.80" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.85" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="61.00" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.55" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="69.20" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.35" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="77.40" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#006d91" fill-opacity="0.7" stroke="#006d91" stroke-width="0.5"/>
+  <rect x="85.60" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.5" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="93.80" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.9" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="102.00" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.35" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="110.20" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.7" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="118.40" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="1.0" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="126.60" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.4" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="134.80" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.65" stroke="#c8741a" stroke-width="0.5"/>
+  <rect x="143.00" y="66.50" width="7.0" height="7.0" rx="0.8" fill="#c8741a" fill-opacity="0.8" stroke="#c8741a" stroke-width="0.5"/>
+  <text x="85.00" y="82.50" text-anchor="middle" font-weight="bold" fill="#33373b">Concatenate [<tspan fill="#006d91">x<tspan font-size="5.5" dy="1.6">A</tspan></tspan><tspan dy="-1.6">,</tspan><tspan fill="#c8741a" dx="2.2">x<tspan font-size="5.5" dy="1.6">B</tspan></tspan><tspan dy="-1.6">]</tspan></text>
+  <line x1="85.00" y1="85.50" x2="85.00" y2="90.50" stroke="#77848c" stroke-width="0.8"/>
+  <path d="M85.00,93.50 L83.20,90.50 L86.80,90.50 Z" fill="#77848c"/>
+  <rect x="11.00" y="94.50" width="148.0" height="13.0" rx="1.5" fill="#33373b" stroke="#33373b" stroke-width="1.2"/>
+  <text x="85.00" y="103.50" text-anchor="middle" font-weight="bold" fill="#FFFFFF">LightGBM classifier</text>
+  <line x1="85.00" y1="107.50" x2="85.00" y2="112.50" stroke="#77848c" stroke-width="0.8"/>
+  <path d="M85.00,115.50 L83.20,112.50 L86.80,112.50 Z" fill="#77848c"/>
+  <rect x="11.00" y="116.50" width="148.0" height="13.0" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="85.00" y="125.50" text-anchor="middle" font-weight="normal" fill="#33373b">Predicted probability of a positive pair</text>
+  <line x1="85.00" y1="129.50" x2="85.00" y2="134.50" stroke="#77848c" stroke-width="0.8"/>
+  <path d="M85.00,137.50 L83.20,134.50 L86.80,134.50 Z" fill="#77848c"/>
+  <rect x="11.00" y="138.50" width="148.0" height="13.0" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="85.00" y="147.50" text-anchor="middle" font-weight="normal" fill="#33373b">Decision threshold: 0.5</text>
+  <line x1="85.00" y1="151.50" x2="85.00" y2="156.50" stroke="#77848c" stroke-width="0.8"/>
+  <path d="M85.00,159.50 L83.20,156.50 L86.80,156.50 Z" fill="#77848c"/>
+  <rect x="11.00" y="160.50" width="148.0" height="13.0" rx="1.5" fill="#f8fafb" stroke="#77848c" stroke-width="1.2"/>
+  <text x="85.00" y="169.50" text-anchor="middle" font-weight="bold" fill="#33373b">Predicted label: 1 or 0</text>
+</svg>

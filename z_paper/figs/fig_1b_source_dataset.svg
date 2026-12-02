@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170.0pt" height="140pt" viewBox="0 0 170.0 140" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="7.0">
+  <title>Panel b: source dataset</title>
+  <desc>A stack of files labeled about 108,000 GTO files; one file is expanded into an example record labeled One IAV isolate, with sections for contig sequences, protein sequences, quality information and isolate metadata. Metadata field names: Host, HN subtype and Collection date in solid outlines (commonly recorded); Passage and Location in dashed outlines (less commonly recorded).</desc>
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  <text x="0" y="9" font-size="9" font-weight="bold" fill="#000000">b</text>
+  <text x="11" y="9" font-size="8" font-weight="bold" fill="#000000">Source dataset</text>
+  <path d="M33.6,60.75 L52.0,16.0 V135.5 L33.6,85.75 Z" fill="#e3eff4" fill-opacity="0.6" stroke="none"/>
+  <line x1="33.6" y1="60.75" x2="52.0" y2="16.0" stroke="#006d91" stroke-width="0.5"/>
+  <line x1="33.6" y1="85.75" x2="52.0" y2="135.5" stroke="#006d91" stroke-width="0.5"/>
+  <path d="M0.5999999999999996,45.75 H18.6 L24.6,51.75 V76.75 H0.5999999999999996 Z" fill="#eef2f4" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/><path d="M18.6,45.75 V51.75 H24.6" fill="none" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M3.5999999999999996,48.75 H21.6 L27.6,54.75 V79.75 H3.5999999999999996 Z" fill="#eef2f4" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/><path d="M21.6,48.75 V54.75 H27.6" fill="none" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M6.6,51.75 H24.6 L30.6,57.75 V82.75 H6.6 Z" fill="#eef2f4" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/><path d="M24.6,51.75 V57.75 H30.6" fill="none" stroke="#77848c" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M9.6,54.75 H27.6 L33.6,60.75 V85.75 H9.6 Z" fill="#e3eff4" stroke="#006d91" stroke-width="1.0" stroke-linejoin="round"/><path d="M27.6,54.75 V60.75 H33.6" fill="none" stroke="#006d91" stroke-width="1.0" stroke-linejoin="round"/>
+  <line x1="14.6" y1="67.75" x2="25.6" y2="67.75" stroke="#006d91" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="14.6" y1="72.25" x2="28.6" y2="72.25" stroke="#006d91" stroke-width="0.9" stroke-linecap="round"/>
+  <line x1="14.6" y1="76.75" x2="24.1" y2="76.75" stroke="#006d91" stroke-width="0.9" stroke-linecap="round"/>
+  <text x="17.10" y="95.8" text-anchor="middle" font-weight="bold" fill="#33373b">~108,000</text>
+  <text x="17.10" y="104.2" text-anchor="middle" fill="#33373b">GTO files</text>
+  <path d="M52.0,16.0 H162.0 L169.0,23.0 V135.5 H52.0 Z" fill="#FFFFFF" stroke="#006d91" stroke-width="1.0" stroke-linejoin="round"/><path d="M162.0,16.0 V23.0 H169.0" fill="none" stroke="#006d91" stroke-width="1.0" stroke-linejoin="round"/>
+  <text x="57.0" y="26.0" font-weight="bold" fill="#006d91">One IAV isolate</text>
+  <rect x="57.0" y="31.0" width="107.0" height="12.0" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="61.0" y="39.4" font-weight="bold" fill="#33373b">Contig sequences</text>
+  <rect x="57.0" y="46.0" width="107.0" height="12.0" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="61.0" y="54.4" font-weight="bold" fill="#33373b">Protein sequences</text>
+  <rect x="57.0" y="61.0" width="107.0" height="12.0" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="61.0" y="69.4" font-weight="bold" fill="#33373b">Quality information</text>
+  <rect x="57.0" y="76.0" width="107.0" height="54.5" rx="1.5" fill="#f8fafb" stroke="#b6c2c8" stroke-width="0.6"/>
+  <text x="61.0" y="85.0" font-weight="bold" fill="#33373b">Isolate metadata</text>
+  <rect x="61.00" y="89.5" width="20.39" height="9.0" rx="4.5" fill="#eef2f4" stroke="#77848c" stroke-width="0.6"/>
+  <text x="64.00" y="96.1" fill="#33373b">Host</text>
+  <rect x="84.39" y="89.5" width="42.57" height="9.0" rx="4.5" fill="#eef2f4" stroke="#77848c" stroke-width="0.6"/>
+  <text x="87.39" y="96.1" fill="#33373b">HN subtype</text>
+  <rect x="61.00" y="101.5" width="52.31" height="9.0" rx="4.5" fill="#eef2f4" stroke="#77848c" stroke-width="0.6"/>
+  <text x="64.00" y="108.1" fill="#33373b">Collection date</text>
+  <rect x="61.00" y="116.5" width="33.24" height="9.0" rx="4.5" fill="#FFFFFF" stroke="#77848c" stroke-width="0.6" stroke-dasharray="1.6 1.1"/>
+  <text x="64.00" y="123.1" fill="#33373b">Passage</text>
+  <rect x="97.24" y="116.5" width="32.47" height="9.0" rx="4.5" fill="#FFFFFF" stroke="#77848c" stroke-width="0.6" stroke-dasharray="1.6 1.1"/>
+  <text x="100.24" y="123.1" fill="#33373b">Location</text>
+</svg>

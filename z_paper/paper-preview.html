@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Paper outline</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+</head>
+<body>
+<h1 id="paper-outline">Paper outline</h1>
+<ul>
+<li>Sections, figures and tables.</li>
+<li>Before each new manuscript paragraph, add a short HTML comment
+naming its topic. Add a TODO in the same comment when a specific action
+is needed.</li>
+<li>For each analysis described in Methods, indicate where its findings
+will appear in Results (in the text, a figure, or a table).</li>
+<li>Mark proposed supplementary material with [supp].</li>
+<li>Most of the methods and results are described in the <a
+href="../docs/plans/2026-11-24_paper_plan_v2.md">paper plan v2</a>.</li>
+<li>Use Task 2, Task 1A, and Task 1B as working labels in the plans and
+outline so results can be traced to their source. Use descriptive
+headings in the manuscript.</li>
+<li>Intsead of “influenza A” say IAV.</li>
+</ul>
+<p>Settings used throughout, unless a section says otherwise:</p>
+<ul>
+<li><strong>Task 2 population</strong>: The population covers 4 hosts
+(Human, Swine, Chicken, Duck), 3 HN subtypes (H3N2, H1N1, H5N1), and
+2010–2025. Eligibility is checked separately for each schema pair. The
+<em>multi-group model</em> is fitted using the training and validation
+splits from all retained metadata groups for that schema pair and
+fold.</li>
+<li><strong>Task 1 population</strong>: The Human/H3N2/2024 pairs are
+extracted from each Task 2 dataset, preserving their fold and split
+assignments. The <em>single-group model</em> is fitted using only the
+training and validation pairs from this metadata group.</li>
+<li><strong>Features</strong>: aligned per-site codons.</li>
+<li><strong>Model</strong>: LightGBM on the concatenated slot features
+<code>[x_A, x_B]</code>.</li>
+<li><strong>Negatives</strong>: matched balanced-usage negatives
+(<code>matched_balanced_usage_negatives</code>), one per positive, in
+task 2 and task 1 populations.</li>
+<li><strong>Metric</strong>: F1 macro, Precision, Recall, AUC-PR,
+AUC-ROC, Brier.</li>
+</ul>
+<h2 id="introduction">Introduction</h2>
+<!--
+1) Background (known info)
+2) Knowledge gap (unknown info)
+3) Background to the suggested solution (known info) - 
+4) Hypothesis, question, aim, purpose statement
+5) Approach, plan of attack, proposed solution
+-->
+<p><strong>1st para</strong>. Background (known info). - [JD] Why IAV is
+bad? – [AP] generic - [JD] What is being done to monitor IAV? – [AP]
+“monitoring” should be related to having the whole genome available. -
+[JD] Explain that it has 8 segments. – [AP] mention “whole genome” -
+[JD] Explain that H and N typing is done from segs 4 and 6. – [AP] why
+is it important to emphasize this? - [AP] <strong>Message</strong>: IAV
+is bad; whole genome consists of 8 segments; advances in sequencing
+technologies allow to utilize computational methods to study … , analyze
+…, prepare for … - [Fig_1a] IAV Anatomy (simple schematic). The goal is
+to show that an isolate consists of 8 segments, and each segment has a
+major protein representing it. - [AP] Finish with: …</p>
+<p><strong>2nd para</strong>. Knowledge gap (unknown info). - [JD] How
+wastewater monitoring is being done for flu? - [JD] What can and cannot
+be done? – [AP] What does it mean? - [AP] <strong>Message</strong>:
+provide reasons/applications why having seqs of the whole IAV genome is
+useful. - [AP] Balance “wastewater” with other “pain points” (data
+remidiation, evolutionary analysis/studies/understanding). Focusing on a
+specific application may trigger reviewers to request a use case
+demonstration with real data. - [AP] Finish with: …</p>
+<p><strong>3rd para</strong>. - [JD] What has been done in the past for
+metagenomic binning of segmented viruses? – [AP] does “metagenomic
+binning” refer to methods match segments? - [JD] If nothing has been
+done, explain what people do for bacteria and other organisms. – [AP] -
+[JD] Why this won’t work is because its usually done based on conserved
+genes … of which IAV has ~10. – [AP] I assume Jim is trying to say here
+that these methods won’t work for IAV. Correct? What does “~10” refer
+to? - [AP] <strong>Message</strong>: existing approaches in IAV and
+other organisms, and their problems. - [AP] Finish with: … ML
+methods</p>
+<p><strong>Last para</strong>. - [JD] This is the setup. - [JD] In this
+study we designed a ML experiment to: 1) determine if segments from the
+flu could be identified as belonging to the same genome or not.<br />
+- [AP] <strong>Message</strong>: We propose a simple ML approach. For
+each schema pair, we ask whether a classifier can distinguish CDS pairs
+observed in the same isolate from generated pairs unobserved in the
+corpus. - [AP] List the paper’s contributions. - [AP] Finish with: …</p>
+<table>
+<tr>
+<td valign="top">
+<img src="figs/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins">
+</td>
+<td valign="top">
+<img src="figs/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection">
+</td>
+<td valign="top">
+<img src="figs/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences">
+</td>
+</tr>
+</table>
+<p><strong>Figure 1. IAV genome organization, source data, and
+prediction task.</strong> <strong>(a)</strong> The eight genome segments
+and the protein selected to represent each one. <strong>(b)</strong> One
+isolate record from the collection of approximately 108,000 GTO files,
+showing contig sequences, protein sequences, quality information, and
+metadata. <strong>(c)</strong> For each schema pair, a LightGBM
+classifier uses aligned codon features from the two coding sequences to
+predict the probability of an observed same-isolate pair.</p>
+<h2 id="methods">Methods</h2>
+<h3 id="source-dataset-and-population-filters">Source Dataset and
+Population Filters</h3>
+<!--
+Source of the July 2025 GTO collection and what one isolate record contains.
+TODO: Ask Jim how the collection was compiled and which source to cite.
+-->
+<p>We used the July 2025 release of Jim’s curated GTO collection. Each
+file represents one IAV isolate and contains contig sequences, protein
+sequences, quality information, and isolate metadata (Fig. 1b).</p>
+<!--
+How the coding sequences were derived from the contigs.
+TODO: Identify the script used for the July 2025 release, link it here,
+and use it to verify the description.
+-->
+<p>The coding sequences (CDS) (<code>nt_cds</code>) are derived from the
+contig sequences (<code>nt_ctg</code>).</p>
+<!--
+Host, subtype, and collection-year filters defining the study population.
+-->
+<p>To evaluate a classifier for each schema pair across multiple
+metadata groups, we included IAV isolates collected during 2010–2025
+from humans, swine, chickens, and ducks and classified as H1N1, H3N2, or
+H5N1. We counted each distinct isolate once.</p>
+<!-- Epidemiological context for including only H3N2, H1N1, H5N1. -->
+<p>H1N1 and H3N2 circulate seasonally in humans, and both subtypes also
+circulate in swine <span class="citation"
+data-cites="cdc-flu-types aphis-swine-influenza">(Centers for Disease
+Control and Prevention 2025; USDA Animal and Plant Health Inspection
+Service 2026)</span>. H5N1 has caused recurrent outbreaks in poultry
+<span class="citation" data-cites="who-avian-influenza">(World Health
+Organization 2026)</span>.</p>
+<h3 id="protein-sequence-alignment-and-per-site-codon-features">Protein
+Sequence Alignment and Per-Site Codon Features</h3>
+<p>We applied the host, HN subtype, and collection-year filters before
+alignment. Within this study population, we considered complete CDS
+records separately for each protein. Aligning the translated proteins
+estimates which sites correspond across records, even when the CDS
+lengths differ. Equal length alone does not establish that residues at
+the same position correspond.</p>
+<p>For each protein, we retained CDS lengths found in more than 2% of
+its unique complete CDS sequences and aligned the distinct proteins they
+encoded. A gap pattern is the set of alignment columns in which a
+protein has a gap. We kept patterns found in more than 2% of the unique
+CDS sequences remaining after the length filter and realigned the
+retained proteins if any patterns were dropped. For each retained
+record, we placed the codon encoding each residue in the corresponding
+column of the final protein alignment. This gave all retained records
+for that protein a shared set of per-site codon features. <a
+href="../docs/results/2026-11-09_protein_alignment.md#method">Alignment
+retention rule</a></p>
+<ul>
+<li>[supp] Flowchart of the alignment retention rule, with the
+denominator for each percentage.</li>
+<li>[supp] Worked example mapping an aligned protein back to its codons.
+Show an internal gap (<code>GAP</code>), the stop codon itself, and a
+column after the stop (<code>AFTER_STOP</code>). <a
+href="../docs/methods/glossary.md#per-site-features">Feature
+definitions</a></li>
+</ul>
+<h3 id="dataset-construction-for-a-schema-pair">Dataset Construction for
+a Schema Pair</h3>
+<p>We built a dataset for each schema pair using the records retained
+for its two proteins. For PB1-HA, an isolate was eligible if both its
+PB1 and HA CDS records were retained in their respective final
+alignments.</p>
+<p>[Fig] The flowchart shows the Task 2 build for one schema pair, using
+PB1-HA as the example. Split counts are for one fold.</p>
+<ul>
+<li>Instead of “Select positives with”Hopcroft–Karp” consider “Reduce
+total positives with Hopcroft–Karp”. This is will allow to say “HK
+reduction” instead “HK selection”.</li>
+<li>[supp] Dataset construction counts for all 28 schema pairs, from
+eligible isolates through positives in folds.</li>
+</ul>
+<pre class="text"><code>[1] Build the *negative blocker* from the whole corpus (co-occurrence set)
+    Input:  X,XXX corpus isolates
+    Action: collect the distinct nt_cds pair keys observed in the same isolate
+    Output: X,XXX distinct observed pairs; used in [8] and [9]
+
+[2] Filter the *population*
+    Input:  X,XXX corpus isolates
+    Action: keep Human, Swine, Chicken and Duck isolates with HN subtype
+            H1N1, H3N2 or H5N1 and year from 2010 through 2025
+    Output: X,XXX isolates (in the Task 2 population)
+              ↓
+[3] Identify *eligible* isolates for PB1-HA
+    Input:  X,XXX isolates (in the Task 2 population)
+    Action: keep an isolate if its PB1 and HA CDS records were both retained
+            in their respective final alignments
+    Output: X,XXX eligible isolates
+              ↓
+[4] *Deduplicate* positives
+    Input:  X,XXX eligible isolates
+    Action: keep one row per nt_cds pair key
+    Output: X,XXX unique positive pairs
+              ↓
+[5] Select positives with *Hopcroft–Karp* (HK)
+    Input:  X,XXX unique positive pairs
+    Action: select the largest set that uses each CDS sequence at most
+            once per slot
+    Output: X,XXX HK-selected positives
+              ↓
+[6] Apply the *metadata group minimum* (population coverage)
+    Input:  X,XXX HK-selected positives for the schema pair
+    Action: count positives in each exact host/subtype/year group.
+            Drop any group with fewer than 20 positives.
+    Output: X,XXX positives kept
+              ↓
+[7] Make five *CV folds*
+    Input:  X,XXX positives kept
+    Action: assign each positive to one test fold. In each fold, split
+            the remaining positives into training and validation. Stratify
+            both assignments by metadata group.
+    Output: train/val/test = XXX/XXX/XXX positives before the feasibility check
+              ↓
+[8] Check split *feasibility*
+    Input:  split positives from [7] and distinct observed pairs from [1]
+    Action: check whether each group can supply the matched negatives
+            described in [9] in every split. If any split fails, exclude
+            that group from all three splits of all five folds for this
+            schema pair. Other positives keep their split assignments.
+    Output: train/val/test = XXX/XXX/XXX positives after the feasibility check
+              ↓
+[9] Draw negatives
+    Input:  split positives from [8] and distinct observed pairs from [1]
+    Action: within each split and metadata group, draw one negative per
+            positive. Use each selected sequence once per slot among the
+            negatives and exclude every pair observed in [1].
+    Output: train/val/test = XXX/XXX/XXX negatives
+              ↓
+[10] Combine negatives and positives
+     Input:  split positives from [8] and split negatives from [9]
+     Action: combine and assign labels 0 to negatives and 1 to positives
+     Output: train/val/test = XXX/XXX/XXX pairs</code></pre>
+<ul>
+<li>Text that describes the flowchart steps, including all the relevant
+terminology (eg, population, eligible isolate, group-based
+stratification). See relevant text in:
+<ul>
+<li>“Dataset build steps” in paper plan v1</li>
+<li>“Dataset construction and size” paper plan v2</li>
+</ul></li>
+</ul>
+<h3
+id="a-single-metadata-group-dataset-derived-from-the-task-2-population-task-2">A
+single metadata group dataset derived from the Task 2 population Task
+2</h3>
+<ul>
+<li>Para 1. Describe the objective.
+<ul>
+<li>On the same Human/H3N2/2024 test pairs, how does performance change
+when training and validation are restricted to that metadata group?</li>
+<li>How much do test scores and individual predictions vary when only
+the training negatives are redrawn?</li>
+</ul></li>
+<li>Para 2. Describe the process of extracting the Human/H3N2/2024 group
+Task 2 dataset.</li>
+</ul>
+<h3 id="model-training-and-evaluation">Model Training and
+Evaluation</h3>
+<!-- Topic: Model inputs and the fitting rule shared by both populations. -->
+<p>For each of the 28 schema pairs, we concatenated the aligned per-site
+codon features from slots A and B (Fig. 1c). In each of the five
+cross-validation folds, we fitted one multi-group and one single-group
+LightGBM classifier with the same settings. Each fit used its own
+validation split for early stopping. We monitored validation AUC-ROC
+with a patience of 50 boosting rounds and a maximum of 5,000 rounds. The
+<a href="#lightgbm-settings">supplementary table</a> lists the other
+model settings.</p>
+<!-- Topic: Held-out test scores and the paired comparison within Human/H3N2/2024. -->
+<p>We used a fixed probability threshold of 0.5 to assign predicted
+labels. For each schema pair, we report the mean and sample standard
+deviation of the five test-fold scores. The multi-group evaluation
+includes all retained metadata groups. For the comparison within
+Human/H3N2/2024, both models scored the same test pairs in each fold. We
+subtracted the multi-group score from the single-group score in each
+fold, then summarized the five paired differences by their mean and
+sample standard deviation.</p>
+<h2 id="results">Results</h2>
+<h3 id="population-coverage">Population coverage</h3>
+<p>The study population spans 2010–2025, with uneven coverage across
+host–subtype combinations and collection years. Of the 108,530 distinct
+isolates represented in the July 2025 protein table, 60,751 (56.0%) met
+the host, subtype, and collection-year filters. <a
+href="../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json">Population
+count record</a></p>
+<p>The host × subtype heatmap (Fig. 2a) pools isolates across years.
+Four combinations are sparse: Chicken/H1N1, Chicken/H3N2, Human/H5N1,
+and Swine/H5N1. None contributes a host/subtype/year group that reaches
+the metadata group minimum for any schema pair. <a
+href="../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels">See
+“population coverage” in paper plan v2</a></p>
+<p>Both year plots show the same annual totals, grouped by HN subtype in
+Fig. 2b and by host in Fig. 2c.</p>
+<table>
+<tr>
+<td rowspan="2" valign="middle">
+<strong>(a)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years">
+</td>
+<td>
+<strong>(b)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype">
+</td>
+</tr>
+<tr>
+<td>
+<strong>(c)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="500" alt="Annual isolate counts stacked by host">
+</td>
+</tr>
+</table>
+<p><strong>Figure 2. Study population by host, HN subtype, and
+collection year.</strong> <strong>(a)</strong> Isolate counts by host
+and HN subtype, pooled across 2010–2025. <strong>(b, c)</strong> Annual
+counts for the same isolates, grouped by HN subtype and host,
+respectively. Counts follow metadata filtering and precede CDS
+completeness checks, schema-pair eligibility, and sequence
+deduplication. The final bar in each year plot covers only part of 2025
+because the source is the July 2025 release.</p>
+<!--
+<img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
+-->
+<h3 id="sequence-length-analysis">Sequence length analysis</h3>
+<ul>
+<li>[supp] Report sequence counts and lengths for the study population
+before alignment. The draft rows below include counts from the full July
+2025 source corpus. Replace them with study-population values before
+reporting this table. <a
+href="../docs/results/2026-09-07_cds_length_survey.md">Source-corpus CDS
+length survey</a></li>
+</ul>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 7%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Segment ID</th>
+<th>Protein</th>
+<th style="text-align: right;">Unique CDS</th>
+<th style="text-align: right;">Complete CDS</th>
+<th style="text-align: right;">Min length</th>
+<th style="text-align: right;">Max length</th>
+<th style="text-align: right;">Mode length</th>
+<th style="text-align: right;">CDS lengths</th>
+<th style="text-align: right;">Complete CDS at mode</th>
+<th style="text-align: right;">Fraction @ mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>PB2</td>
+<td style="text-align: right;">67,341</td>
+<td style="text-align: right;">66,356</td>
+<td style="text-align: right;">2,199</td>
+<td style="text-align: right;">2,283</td>
+<td style="text-align: right;">2,280</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">66,210</td>
+<td style="text-align: right;">0.998</td>
+</tr>
+<tr>
+<td style="text-align: right;">…</td>
+<td>…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+<td style="text-align: right;">…</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>NS1</td>
+<td style="text-align: right;">38,039</td>
+<td style="text-align: right;">37,843</td>
+<td style="text-align: right;">609</td>
+<td style="text-align: right;">717</td>
+<td style="text-align: right;">693</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">21,576</td>
+<td style="text-align: right;">0.570</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alignment-results-and-decisions">Alignment results and
+decisions</h3>
+<ul>
+<li>Equal CDS or protein length does not guarantee that residues at the
+same position correspond (insertions and deletions can shift homologous
+residues). In HA and NA, the two largest gap patterns come from CDS of
+the same length, yet their gaps fall in different columns.</li>
+<li>[Fig] Show one equal-length example from HA or NA, with the
+differing gap columns marked in two short alignment excerpts.</li>
+<li>[Text] The final NS1 alignment retained records of two different CDS
+lengths. This illustrates how records of different lengths can share one
+set of sites. <a
+href="../docs/results/2026-11-09_protein_alignment.md#ns1-segment-8">NS1
+results</a></li>
+<li>[supp] Report counts before and after retention for each protein and
+the breakdown by metadata group.
+<ul>
+<li>Stats of unique lengths (see the tables in
+<code>2026-11-09_protein_alignment.md</code>)</li>
+<li>Dominant lengths per protein</li>
+<li>Gap patterns per protein</li>
+</ul></li>
+</ul>
+<p>[supp] PB2 (segment 1). Detailed length and gap-pattern tables.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>Source CDS length</th>
+<th style="text-align: right;">Isolates</th>
+<th style="text-align: right;">Unique CDS</th>
+<th style="text-align: right;">Unique proteins</th>
+<th style="text-align: right;">% of unique proteins</th>
+<th>Leading AA-gap columns</th>
+<th>Internal AA-gap columns</th>
+<th>Trailing AA-gap columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2280 nt</td>
+<td style="text-align: right;">60,413</td>
+<td style="text-align: right;">36,879</td>
+<td style="text-align: right;">15,230</td>
+<td style="text-align: right;">99.61%</td>
+<td>None</td>
+<td>7</td>
+<td>None</td>
+</tr>
+<tr>
+<td>17 other lengths</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.39%</td>
+<td>0 to 10</td>
+<td>6 to 31</td>
+<td>0 to 10</td>
+</tr>
+</tbody>
+</table>
+<p>The 759 aa sequences have 2 observed gap patterns:</p>
+<table>
+<thead>
+<tr>
+<th>Source CDS length</th>
+<th>AA gap columns</th>
+<th style="text-align: right;">AA residues</th>
+<th style="text-align: right;">Unique proteins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2280 nt</td>
+<td>42–45, 348, 575, 678</td>
+<td style="text-align: right;">759</td>
+<td style="text-align: right;">15,229</td>
+</tr>
+<tr>
+<td>2280 nt</td>
+<td>42–45, 348, 582, 678</td>
+<td style="text-align: right;">759</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="performance-across-hosts-subtypes-and-years">Performance across
+hosts, subtypes, and years <!-- Task 2 --></h3>
+<ul>
+<li>[Table] Dataset sizes and whole-population scores per schema pair.
+PB1-HA has five completed folds.</li>
+<li>[Fig] F1 macro matrix across schema pairs and a breakdown by
+metadata group with test counts.</li>
+</ul>
+<h3
+id="multi-group-and-single-group-models-on-humanh3n22024">Multi-group
+and single-group models on Human/H3N2/2024 <!-- Task 1A --></h3>
+<ul>
+<li>[Table] Task 1A scores and paired differences on the same
+Human/H3N2/2024 test pairs in each fold.</li>
+<li>[Table or supplementary figure] Task 1B sensitivity to the
+training-negative draw within a fold.</li>
+</ul>
+<h3 id="sensitivity-to-the-training-negative-draw">Sensitivity to the
+training-negative draw <!-- Task 1B --></h3>
+<ul>
+<li>…</li>
+<li>…</li>
+</ul>
+<h3 id="predicting-future-years.">Predicting future years.</h3>
+<p>TBD.</p>
+<h3 id="optional-or-supp-feature-importance">[Optional or Supp] Feature
+importance</h3>
+<ul>
+<li>Gain, SHAP and permutation importance
+(<code>plot_site_importance.py</code>)</li>
+<li>Shuffle and refit: shuffle the top-N gain-ranked sites in train, val
+and test, retrain, and report the share of above-chance AUC-ROC lost
+(<code>plot_site_shuffle_refit.py</code>).</li>
+</ul>
+<h2 id="discussion">Discussion</h2>
+<p>Explain what the results mean and why they matter to a reader outside
+our field.</p>
+<h3 id="main-finding-across-the-task-2-population">Main finding across
+the Task 2 population</h3>
+<p>Return to the question in the Intro: how well did each classifier
+distinguish observed same-isolate pairs from generated pairs unobserved
+in the corpus? Discuss how performance varied by schema pair and what
+the scores within individual metadata groups add to the whole-population
+scores.</p>
+<h3 id="performance-within-humanh3n22024-task-1">Performance within
+Human/H3N2/2024 (Task 1)</h3>
+<p>Discuss why it matters that the multi-group model had higher mean F1
+macro for most schema pairs when both models scored the same
+Human/H3N2/2024 test pairs. Once the Task 1B results are available,
+describe how much the single-group model’s scores and individual
+predictions varied when only its training negatives were redrawn.</p>
+<h3 id="findings-in-context">Findings in context</h3>
+<!-- - Here we can go into more detail that we avoided putting in the Intro.
+- Compare our results with other people's results (if applicable)
+- Do our results confirm other's results or contrast it? -->
+<p>First, check whether studies of metagenomic binning in IAV or other
+segmented viruses have addressed whether segments came from the same
+genome. Use comparable studies to discuss how their questions and
+results relate to ours, or draw on binning studies in bacteria and other
+organisms for context if the search finds no direct comparison.</p>
+<h3 id="strengths-and-limitations">Strengths and limitations</h3>
+<!-- Explain which comparisons the study design supports and where uncertainty remains. -->
+<p><strong>Meaning of a negative label.</strong> Further emphasize that
+a generated negative is a pair unobserved in the corpus. Its biological
+compatibility remains unknown.</p>
+<p><strong>Population coverage.</strong> Performance outside the study
+population remains untested, including for H1N2 in swine and H9N2 in
+poultry <span class="citation"
+data-cites="aphis-swine-influenza who-avian-influenza">(USDA Animal and
+Plant Health Inspection Service 2026; World Health Organization
+2026)</span>.</p>
+<p><strong>What the comparisons establish.</strong> Explain how matching
+negatives makes the two endpoints agree on host, subtype and year for
+both labels. In Task 1A, identical test pairs allow a direct comparison,
+while the size and composition of the training and validation sets
+change together.</p>
+<p><strong>Scope of the proof of concept.</strong> Discuss what the
+study establishes for separate classifiers trained on aligned per-site
+codons. Leave open whether one classifier could serve all schema pairs
+and how scores would change with another sequence representation, such
+as k-mers.</p>
+<h3 id="whats-next">What’s next</h3>
+<p>Explain what remains unknown about performance in later years and how
+the planned Task 3 evaluation addresses that question.</p>
+<h2 id="conclusion">Conclusion</h2>
+<!-- - Restate our main findings
+- Give a final take-home message -->
+<p>Close with what the study shows about using two coding sequences to
+recognize an observed same-isolate pair, and why the schema pair matters
+when interpreting a score.</p>
+<h2 id="supplementary-materials">Supplementary Materials</h2>
+<ul>
+<li>[supp] Additional alignment examples.</li>
+</ul>
+<h3 id="lightgbm-settings">LightGBM settings</h3>
+<p>[supp] Settings shared by the multi-group and single-group
+models.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning rate</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr>
+<td>Maximum leaves per tree</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td>Minimum samples per leaf</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>Fraction of features sampled per tree</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr>
+<td>Fraction of training rows sampled each boosting round</td>
+<td style="text-align: right;">0.70</td>
+</tr>
+<tr>
+<td>L1 regularization</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+<tr>
+<td>L2 regularization</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+</tbody>
+</table>
+<h1 class="unnumbered" id="bibliography">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-cdc-flu-types" class="csl-entry" role="listitem">
+Centers for Disease Control and Prevention. 2025. <em>Types of Influenza
+Viruses</em>. <a
+href="https://www.cdc.gov/flu/about/viruses-types.html">https://www.cdc.gov/flu/about/viruses-types.html</a>.
+</div>
+<div id="ref-aphis-swine-influenza" class="csl-entry" role="listitem">
+USDA Animal and Plant Health Inspection Service. 2026. <em>Swine
+Influenza</em>. <a
+href="https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus">https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus</a>.
+</div>
+<div id="ref-who-avian-influenza" class="csl-entry" role="listitem">
+World Health Organization. 2026. <em>Influenza (Avian and Other
+Zoonotic)</em>. <a
+href="https://www.who.int/news-room/fact-sheets/detail/influenza-(avian-and-other-zoonotic)">https://www.who.int/news-room/fact-sheets/detail/influenza-(avian-and-other-zoonotic)</a>.
+</div>
+</div>
+</body>
+</html>

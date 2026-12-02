@@ -1,3 +1,8 @@
+---
+bibliography: references.bib
+reference-section-title: References
+---
+
 # Paper outline
 
 - Sections, figures and tables.
@@ -7,7 +12,7 @@
   in Results (in the text, a figure, or a table).
 - Mark proposed supplementary material with [supp].
 - Most of the methods and results are described in the
-  [paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md).
+  [paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md).
 - Use Task 2, Task 1A, and Task 1B as working labels in the plans and outline so
   results can be traced to their source. Use descriptive headings in the manuscript.
 - Intsead of "influenza A" say IAV.
@@ -89,9 +94,9 @@ Settings used throughout, unless a section says otherwise:
 
 <table>
   <tr>
-    <td valign="top"><img src="z_paper/figs/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
-    <td valign="top"><img src="z_paper/figs/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
-    <td valign="top"><img src="z_paper/figs/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
+    <td valign="top"><img src="figs/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
+    <td valign="top"><img src="figs/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
+    <td valign="top"><img src="figs/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
   </tr>
 </table>
 
@@ -110,7 +115,7 @@ same-isolate pair.
 ### Source Dataset and Population Filters
 
 <!--
-Topic: Source of the July 2025 GTO collection and what one isolate record contains.
+Source of the July 2025 GTO collection and what one isolate record contains.
 TODO: Ask Jim how the collection was compiled and which source to cite.
 -->
 We used the July 2025 release of Jim’s curated GTO collection. Each file
@@ -118,57 +123,24 @@ represents one IAV isolate and contains contig sequences, protein sequences,
 quality information, and isolate metadata (Fig. 1b).
 
 <!--
-Topic: How the coding sequences were obtained from the contigs.
+How the coding sequences were derived from the contigs.
 TODO: Identify the script used for the July 2025 release, link it here,
 and use it to verify the description.
 -->
 The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences (`nt_ctg`).
 
 <!--
-Topic: Host, subtype, and collection-year filters defining the study population.
+Host, subtype, and collection-year filters defining the study population.
 -->
 To evaluate a classifier for each schema pair across multiple metadata groups,
 we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
 and ducks and classified as H1N1, H3N2, or H5N1. We counted each distinct
 isolate once.
 
-<!-- Topic: Epidemiological context for the three included subtypes. -->
+<!-- Epidemiological context for including only H3N2, H1N1, H5N1. -->
 H1N1 and H3N2 circulate seasonally in humans, and both subtypes
-also circulate in swine. [CDC on seasonal IAV subtypes](https://www.cdc.gov/flu/about/viruses-types.html) · [USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus)
-H5N1 has caused recurrent outbreaks in poultry. [WHO on avian influenza](https://www.who.int/news-room/fact-sheets/detail/influenza-%28avian-and-other-zoonotic%29)
-
-### ML Modeling Approach
-
-- For each of the 28 schema pairs, we train and evaluate a separate classifier
-  in each of the five cross-validation folds.
-- [Fig_1c] ML model Anatomy. Schematic of the prediction model: codon features
-  for slots A and B, concatenated, LightGBM classifier, threshold.
-
-Schematic from the [paper plan v1](docs/plans/2026-10-08_paper_plan.md#flu-a-data).
-
-```text
-        Slot A CDS                Slot B CDS
-            |                         |
-            v                         v
-     x_A feature rep.          x_B feature rep.
-            |                         |
-            +------------+------------+
-                         |
-                         v
-              concatenate: [x_A, x_B]
-                         |
-                         v
-                LightGBM classifier
-                         |
-                         v
-           probability of a positive pair
-                         |
-                         v
-                     threshold
-                         |
-                         v
-              predicted label: 1 or 0
-```
+also circulate in swine [@cdc-flu-types; @aphis-swine-influenza].
+H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
 
 ### Protein Sequence Alignment and Per-Site Codon Features
 
@@ -186,13 +158,13 @@ length filter and realigned the retained proteins if any patterns were dropped.
 For each retained record, we placed the codon encoding each residue in the
 corresponding column of the final protein alignment. This gave all retained
 records for that protein a shared set of per-site codon features.
-[Alignment retention rule](docs/results/2026-11-09_protein_alignment.md#method)
+[Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
 
 - [supp] Flowchart of the alignment retention rule, with the denominator for
   each percentage.
 - [supp] Worked example mapping an aligned protein back to its codons. Show
   an internal gap (`GAP`), the stop codon itself, and a column after the stop
-  (`AFTER_STOP`). [Feature definitions](docs/methods/glossary.md#per-site-features)
+  (`AFTER_STOP`). [Feature definitions](../docs/methods/glossary.md#per-site-features)
 
 ### Dataset Construction for a Schema Pair
 
@@ -290,6 +262,25 @@ See relevant text in:
 
 
 
+### Model Training and Evaluation
+
+<!-- Topic: Model inputs and the fitting rule shared by both populations. -->
+For each of the 28 schema pairs, we concatenated the aligned per-site codon features
+from slots A and B (Fig. 1c). In each of the five cross-validation folds, we fitted
+one multi-group and one single-group LightGBM classifier with the same settings.
+Each fit used its own validation split for early stopping. We monitored validation
+AUC-ROC with a patience of 50 boosting rounds and a maximum of 5,000 rounds.
+The [supplementary table](#lightgbm-settings) lists the other model settings.
+
+<!-- Topic: Held-out test scores and the paired comparison within Human/H3N2/2024. -->
+We used a fixed probability threshold of 0.5 to assign predicted labels.
+For each schema pair, we report the mean and sample standard deviation of the five
+test-fold scores. The multi-group evaluation includes all retained metadata groups.
+For the comparison within Human/H3N2/2024, both models scored the same test pairs
+in each fold. We subtracted the multi-group score from the single-group score in
+each fold, then summarized the five paired differences by their mean and sample
+standard deviation.
+
 ## Results
 
 ### Population coverage
@@ -298,24 +289,24 @@ The study population spans 2010–2025, with uneven coverage across host–subty
 combinations and collection years. Of the 108,530 distinct isolates represented
 in the July 2025 protein table, 60,751 (56.0%) met the host, subtype, and
 collection-year filters.
-[Population count record](results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
+[Population count record](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
 
 The host × subtype heatmap (Fig. 2a) pools isolates across years. Four combinations are
 sparse: Chicken/H1N1, Chicken/H3N2, Human/H5N1, and Swine/H5N1. None contributes
 a host/subtype/year group that reaches the metadata group minimum for any schema
 pair.
-[See "population coverage" in paper plan v2](docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
+[See "population coverage" in paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
 
 Both year plots show the same annual totals, grouped by HN subtype in Fig. 2b
 and by host in Fig. 2c.
 
 <table>
   <tr>
-  <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
-  <td><strong>(b)</strong><br><img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype"></td>
+  <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
+  <td><strong>(b)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype"></td>
   </tr>
   <tr>
-  <td><strong>(c)</strong><br><img src="docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="500" alt="Annual isolate counts stacked by host"></td>
+  <td><strong>(c)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="500" alt="Annual isolate counts stacked by host"></td>
   </tr>
 </table>
 
@@ -327,7 +318,7 @@ checks, schema-pair eligibility, and sequence deduplication. The final bar in
 each year plot covers only part of 2025 because the source is the July 2025 release.
 
 <!--
-<img src="docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
+<img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
 -->
 
 
@@ -336,7 +327,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 - [supp] Report sequence counts and lengths for the study population before
   alignment. The draft rows below include counts from the full July 2025 source
   corpus. Replace them with study-population values before reporting this table.
-  [Source-corpus CDS length survey](docs/results/2026-09-07_cds_length_survey.md)
+  [Source-corpus CDS length survey](../docs/results/2026-09-07_cds_length_survey.md)
 
 | Segment ID | Protein | Unique CDS | Complete CDS | Min length | Max length | Mode length | CDS lengths | Complete CDS at mode | Fraction @ mode | 
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -355,7 +346,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
   columns marked in two short alignment excerpts.
 - [Text] The final NS1 alignment retained records of two different CDS lengths.
   This illustrates how records of different lengths can share one set of sites.
-  [NS1 results](docs/results/2026-11-09_protein_alignment.md#ns1-segment-8)
+  [NS1 results](../docs/results/2026-11-09_protein_alignment.md#ns1-segment-8)
 - [supp] Report counts before and after retention for each protein and the
   breakdown by metadata group.
   - Stats of unique lengths (see the tables in `2026-11-09_protein_alignment.md`)
@@ -440,8 +431,8 @@ if the search finds no direct comparison.
 is a pair unobserved in the corpus. Its biological compatibility remains unknown.
 
 **Population coverage.** Performance outside the study population remains
-untested, including for H1N2 in swine and H9N2 in poultry.
-[USDA APHIS on swine influenza](https://www.aphis.usda.gov/livestock-poultry-disease/swine/influenza-a-virus) · [WHO on avian influenza](https://www.who.int/news-room/fact-sheets/detail/influenza-%28avian-and-other-zoonotic%29)
+untested, including for H1N2 in swine and H9N2 in poultry
+[@aphis-swine-influenza; @who-avian-influenza].
 
 **What the comparisons establish.** Explain how matching negatives makes the
 two endpoints agree on host, subtype and year for both labels. In Task 1A,
@@ -472,3 +463,17 @@ a score.
 ## Supplementary Materials
 
 - [supp] Additional alignment examples.
+
+### LightGBM settings
+
+[supp] Settings shared by the multi-group and single-group models.
+
+| Setting | Value |
+|---|---:|
+| Learning rate | 0.05 |
+| Maximum leaves per tree | 31 |
+| Minimum samples per leaf | 20 |
+| Fraction of features sampled per tree | 0.25 |
+| Fraction of training rows sampled each boosting round | 0.70 |
+| L1 regularization | 0.1 |
+| L2 regularization | 0.1 |
