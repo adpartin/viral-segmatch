@@ -8,7 +8,7 @@ This is the current paper plan. The task numbers follow the [October methods-dev
 
 | Task | Question | Test pairs |
 |---|---|---|
-| 2. Performance across hosts, subtypes and years | How well does one classifier per schema pair perform across a wide population and within each metadata group? | All test pairs for that schema pair, then the same test pairs grouped by host, subtype and exact year. |
+| 2. Performance across hosts, subtypes and years | How well does one classifier per schema pair perform across a wide population and within each metadata group? | All test pairs for that schema pair, then the same test pairs grouped by host/subtype/year combination. |
 | 1A. Performance within Human/H3N2/2024 | How well does a classifier trained within this one metadata group perform? How does its performance compare with the wide model on the same pairs? | The Human/H3N2/2024 test pairs from each Task 2 fold. |
 | 1B. Sensitivity to the sampling of training negatives | How much do test scores and individual predictions vary when the training negatives change? | The same Task 1A test pairs for every draw within a fold. |
 | 3. Test on future-year pairs | How well does a classifier trained on past years perform on held-out future years? | A separate holdout, reported by test year. |
@@ -17,17 +17,19 @@ This is the current paper plan. The task numbers follow the [October methods-dev
 
 ### Population and labels
 
-A *schema pair* names the two slots, such as PB1 in slot A and HA in slot B. A *pair* is one instance with a CDS sequence in each slot. A *positive pair* is an observed same-isolate segment pair. A *negative pair* is a generated pair unobserved in any isolate in the corpus. This label describes the corpus observation. Biological incompatibility is a different question.
+A *schema pair* names the two slots, such as PB1 in slot A and HA in slot B. A *pair* is one instance with a CDS sequence in each slot. A *positive pair* is an observed same-isolate segment pair. A *negative pair* is a generated pair unobserved in any isolate in the corpus. This label describes the corpus observation. It does not mean that the negatives are biologically incompatible.
 
-The *population* contains the isolates selected by the dataset filters. Task 2 covers 4 hosts (Human, Swine, Chicken, Duck), 3 subtypes (H3N2, H1N1, H5N1), and years 2010–2025 inclusive. A *metadata group* contains one exact combination of host group, subtype and year (e.g., Human/H3N2/2023 and Human/H3N2/2024 are different groups). The population filters select 61,635 isolates in the July 2025 corpus before *eligibility* is checked for either slot.
+The *population* contains the isolates selected by the metadata filters. Task 2 covers 4 hosts (Human, Swine, Chicken, Duck), 3 subtypes (H3N2, H1N1, H5N1), and years 2010–2025 inclusive. A *metadata group* contains one exact combination of host/subtype/year (e.g., Human/H3N2/2023 and Human/H3N2/2024 are different groups).
 
-**Population coverage.** The host × subtype heatmap counts isolates across 2010–2025, before CDS completeness checks or sequence deduplication. It shows four sparse combinations: Chicken/H1N1, Chicken/H3N2, Human/H5N1 and Swine/H5N1. Before the CV folds are assigned, the metadata group minimum is applied separately for each schema pair: each exact host/subtype/year group needs at least 20 HK-selected positives. None of the four sparse combinations has a year that reaches 20 for any schema pair, so no separate host/subtype filter is needed. Give group counts alongside group scores. When comparing hosts, name the subtype and years covered. [Heatmap](../results/figs/2026-11-12_full_population_host_subtype_heatmap.png) · [Counts after the metadata group minimum](2026-10-08_paper_plan.md#build-settings)
+We used the metadata table to filter the 108,530 distinct isolates represented in the July 2025 protein table by host, HN subtype, and collection year. This selected 60,751 isolates (56.0%) before schema-pair eligibility was checked. The same filters match 61,635 distinct isolate IDs in the metadata table alone, including 884 with no matching ID in the protein table.
+
+**Population coverage.** The host × subtype heatmap counts isolates across 2010–2025, before CDS completeness and sequence deduplication steps (see dataset construction flowchart). It shows 4 sparse combinations: Chicken/H1N1, Chicken/H3N2, Human/H5N1 and Swine/H5N1. Before the CV folds are assigned, the metadata group minimum is applied separately for each schema pair: each exact host/subtype/year group needs at least 20 HK-selected positives. None of the 4 sparse combinations has a year that reaches 20 for any schema pair, so no separate host/subtype filter is needed. [Heatmap](../results/figs/2026-11-12_full_population_host_subtype_heatmap.png) · [Counts after the metadata group minimum](2026-10-08_paper_plan.md#build-settings)
 
 ### Dataset construction and size
 
-An *eligible isolate* has a record kept by the alignment retention rule for both slots. *Unique positives* counts distinct `nt_cds` pair keys among eligible isolates. The pair key uses the two CDS nucleotide hashes, so different CDS sequences remain distinct even when they encode the same protein sequence. *Unique A* and *Unique B* count distinct CDS sequences in their respective slots among the unique positives. [Aligned codon features plan](2026-11-17_aligned_codon_features_plan.md)
+An *eligible isolate* has a record kept by the *alignment retention rule* for both slots. *Unique positives* counts distinct `nt_cds` pair keys among eligible isolates. The pair key uses the two CDS nucleotide hashes, so different CDS sequences remain distinct even when they encode the same protein sequence. *Unique A* and *Unique B* count distinct CDS sequences in their respective slots among the unique positives. [Aligned codon features plan](2026-11-17_aligned_codon_features_plan.md)
 
-*HK selected* counts the largest set of positives in which each CDS sequence occurs at most once per slot, selected by Hopcroft–Karp (HK). Selection takes place across the wide population for each schema pair. When the same pair key occurs in several metadata groups, deduplication keeps one row. The source isolate in slot A of that row (`assembly_id_a`) determines the positive's metadata group. The *metadata group minimum* drops whole groups with fewer than 20 HK-selected positives. *Positives kept* counts the positives remaining after the metadata group minimum.
+*HK selected* counts the largest set of positives in which each CDS sequence occurs at most once per slot, selected by Hopcroft–Karp (HK). The HK selection is applied for each schema pair across the wide population determined by the metadata filters. When the same pair key occurs in several metadata groups, deduplication keeps one row. The source isolate in slot A of that row (`assembly_id_a`) determines the positive's metadata group. The *metadata group minimum* drops whole groups with fewer than 20 HK-selected positives. The *positives kept* (see column in the table below) is a count of the positives remaining after the metadata group minimum.
 
 The test folds and the validation split are stratified by metadata group. Within each split, matched balanced-usage negatives give one negative per positive. Both endpoints of each negative belong to the same metadata group. Each sequence used in a positive occurs once in a negative in the same slot and split. Observed pair keys from the whole corpus are excluded from the negative draw.
 
@@ -78,16 +80,16 @@ The columns through *HK selected* come from the capacity table. *Positives kept*
 
 ### Build status of the 28 datasets
 
-The November 26 build at commit `faa3f44` contains five folds for each of the 28 schema pairs. The audit reported zero failures across all 28 datasets, including the check for excluded groups in training, validation and test. [Build manifest](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_manifest.json) · [Audit log](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_audit.log)
+The November 26 build at commit `faa3f44` contains five folds for each of the 28 schema pairs. The audit reported zero failures across all 28 datasets, including the check for excluded groups in train/val/test splits. [Build manifest](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_manifest.json) · [Audit log](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_audit.log)
 
-**Split feasibility.** The metadata group minimum remains 20. If a retained metadata group cannot supply valid matched negatives in any split, Task 2 excludes that group from all three splits of all five folds for that schema pair. Positives from the other groups keep their original fold and split assignments. [Glossary](../methods/glossary.md)
+**Split feasibility.** The metadata group minimum remains 20. If a retained metadata group cannot supply valid matched negatives in any split, Task 2 excludes that group from all three splits of all 5 folds for that schema pair. Positives from the other groups keep their original fold and split assignments. [Glossary](../methods/glossary.md)
+
+The following were the only two exclusions after the metadata group minimum. PB1-NP retained 79 of the 80 groups that passed the minimum. NP-M1 retained 75 of 76. [PB1-NP exclusion record](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_pb1_np/metadata_groups_infeasible.json) · [NP-M1 exclusion record](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_np_m1/metadata_groups_infeasible.json)
 
 | Schema pair | Metadata group excluded | Split where matching failed | Positives kept after minimum | Positives excluded | Positives in folds |
 |---|---|---|---:|---:|---:|
 | PB1-NP | Duck/H1N1/2012 | `fold_2` validation | 22,012 | 20 | 21,992 |
 | NP-M1 | Duck/H1N1/2014 | `fold_0` validation | 11,610 | 20 | 11,590 |
-
-These were the only two exclusions after the metadata group minimum. PB1-NP retained 79 of the 80 groups that passed the minimum. NP-M1 retained 75 of 76. [PB1-NP exclusion record](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_pb1_np/metadata_groups_infeasible.json) · [NP-M1 exclusion record](../../data/datasets/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_np_m1/metadata_groups_infeasible.json)
 
 ### Performance per schema pair
 

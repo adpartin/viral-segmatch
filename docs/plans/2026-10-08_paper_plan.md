@@ -26,10 +26,7 @@ Main parts:
         Slot A CDS                Slot B CDS
             |                         |
             v                         v
-    generate features         generate features
-            |                         |
-            v                         v
-           x_A                       x_B
+     x_A feature rep.          x_B feature rep.
             |                         |
             +------------+------------+
                          |
@@ -97,7 +94,7 @@ for PB1-HA, fold 0. The aligned build of the same pair is under
 [1] Build the negative blocker from the whole corpus (co-occurrence set)
     Input:  108,530 corpus isolates
     Action: collect the same-isolate nt_cds pair key from each isolate
-    Output: 82,657 distinct observed pair keys ───────────────────────┐
+    Output: 82,657 distinct observed pairs ───────────────────────────┐
                                                                       │
 [2] Filter the population                                             │
     Input:  108,530 corpus isolates                                   │
@@ -125,7 +122,7 @@ for PB1-HA, fold 0. The aligned build of the same pair is under
     Output: train/val/test = 973/140/279 positives                    │
               ↓                                                       │
 [7] Draw negatives                                                    │
-    Input:  split positives + observed pair keys from [1] <───────────┘
+    Input:  split positives + distinct observed pairs from [1] <──────┘
     Action: one matched, one-use negative per positive
     Output: train/val/test = 973/140/279 negatives
               ↓
@@ -172,8 +169,9 @@ records the aligned codon caches hold. The counts are for
 ```text
 [1] Build the negative blocker from the whole corpus (co-occurrence set)
     Input:  108,530 corpus isolates
-    Action: collect the same-isolate nt_cds pair key from each isolate
-    Output: 82,657 distinct observed pair keys ───────────────────────┐
+    Action: identify and collect same-isolate distinct sequence pairs (use
+            nt_cds to generate the pair keys)
+    Output: 82,657 distinct observed pairs ───────────────────────────┐
                                                                       │
 [2] Filter the population                                             │
     Input:  108,530 corpus isolates                                   │
@@ -201,7 +199,7 @@ records the aligned codon caches hold. The counts are for
     Output: train/val/test = 980/140/281 positives                    │
               ↓                                                       │
 [7] Draw negatives                                                    │
-    Input:  split positives + observed pair keys from [1] <───────────┘
+    Input:  split positives + distinct observed pairs from [1] <──────┘
     Action: one matched, one-use negative per positive
     Output: train/val/test = 980/140/281 negatives
               ↓
