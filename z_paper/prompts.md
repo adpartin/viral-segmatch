@@ -199,7 +199,7 @@ Each arrow is a 0.8 pt line ending in a filled triangle head, 3 pt long and 3.6 
 -----------------------------------------------------------------
 # Dataset Generation Flowchart (with Task 2 filters)
 
-Create one editable PowerPoint slide from the flowchart text below. Use native PowerPoint shapes, text boxes, and connectors attached to the shapes. Preserve the step order, wording, cross-references, and count placeholders. Size the text for readability at manuscript width. Deliver the .pptx with every element editable.
+Create one editable PowerPoint slide from the step descriptions below. Use one short action label per step and preserve the step numbers cited in Methods. Show the ≥20 selected positives per group at step 6 and connect the whole-corpus observed pairs in step 1 to steps 8 and 9. Keep a single line for the final split counts. The Input, Action, and Output lines below are design notes. Use native PowerPoint shapes and connectors, with text readable at manuscript width.
 
 ```text
 [1] Build the *negative blocker* from the whole corpus (co-occurrence set)

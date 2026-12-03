@@ -28,7 +28,7 @@ Settings used throughout, unless a section says otherwise:
   The Human/H3N2/2024 pairs are extracted from each Task 2 dataset, preserving
   their fold and split assignments. The *single-group model* is fitted using only
   the training and validation pairs from this metadata group.
-- **Features**: aligned per-site codons.
+- **Features**: codon features from the protein alignments.
 - **Model**: LightGBM on the concatenated slot features `[x_A, x_B]`.
 - **Negatives**: matched balanced-usage negatives (`matched_balanced_usage_negatives`),
   one per positive, in task 2 and task 1 populations.
@@ -115,6 +115,11 @@ same-isolate pair.
 ### Source Dataset and Population Filters
 
 <!--
+The unit of focus here is a specific protein. I.e., we apply metadata filters
+and alignment per proteins.
+-->
+
+<!--
 Source of the July 2025 GTO collection and what one isolate record contains.
 TODO: Ask Jim how the collection was compiled and which source to cite.
 -->
@@ -147,7 +152,7 @@ also circulate in swine [@cdc-flu-types; @aphis-swine-influenza].
 H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
 
 
-### Protein Sequence Alignment and Per-Site Codon Features
+### Protein Sequence Alignment and Codon Features
 
 <!--
 Why we align the translated proteins before comparing codons.
@@ -197,133 +202,121 @@ protein sequences to obtain the final alignment.
 Converting sequences into features.
 [Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
 -->
-Each column of the final protein alignment defined one per-site codon feature.
+Each column of the final protein alignment defined one codon feature.
 For each retained record with a residue in that column, the feature value was
 the original codon encoding the residue. Two records could therefore have the
 same amino acid at a corresponding position but different codon values. We added
 one column after the final alignment column to accommodate terminal stop codons.
 Empty positions before a record’s stop codon were coded as `GAP` and those
 after it as `AFTER_STOP`.
+See section S# for an illustrated example of protein alignment and codon encoding
+(`TODO`).
 
 <img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns.">
 
-**Figure X. From complete CDS sequences to codon features for one protein.**
-
-- [supp] Worked example mapping an aligned protein back to its codons. Show
-  an internal gap (`GAP`), the stop codon itself, and a column after the stop
-  (`AFTER_STOP`). [Feature definitions](../docs/methods/glossary.md#per-site-features)
+**Figure X. A flowchart showing the process of selecting complete CDS records for one protein and using the protein alignment to encode their codons as features.**
 
 
 ### Dataset Construction for a Schema Pair
 
-<!--
-...
+<!-- The unit of focus here is a schema pair. -->
+
+<!-- Eligible isolates, distinct positive pairs, and positive selection. -->
+We built a dataset for each schema pair. For PB1-HA, an isolate was eligible
+if both its PB1 and HA CDS records were retained in their respective final
+alignments ([Fig. Y, steps 3–5](#fig-dataset-build)). The two CDS sequences
+from that isolate formed a positive pair. If several isolates contributed the
+same pair of nucleotide sequences, we counted it once. From the distinct pairs,
+we used Hopcroft–Karp matching to select the largest set in which each PB1
+sequence and each HA sequence occurred at most once in its respective slot.
+
+<!-- What a negative label means and how negatives were matched to positives. -->
+A negative pair was a combination of CDS sequences that had never been observed
+together in an isolate in the source corpus. We identified the observed pairs
+using the whole corpus, before applying the study population filters
+([Fig. Y, step 1](#fig-dataset-build)). Within each training, validation, or
+test split, we drew one negative per positive by pairing sequences from the
+same host, HN subtype, and collection year. Each sequence used in a positive
+appeared exactly once in the same slot among the negatives in that split
+([step 9](#fig-dataset-build)).
+
+<!-- When the metadata group minimum and split feasibility were checked. -->
+Before assigning folds, we retained each metadata group with at least 20
+selected positives for that schema pair ([Fig. Y, steps 6–8](#fig-dataset-build)).
+We assigned each positive to one of five test folds. Within each fold, we
+divided the remaining positives between training and validation. Both
+assignments were stratified by metadata group. We then checked whether each
+group could supply a full set of matched negatives in every split. If matching
+failed in any split, we removed the group from training, validation, and test
+in all five folds for that schema pair. The other groups kept their assignments.
+
+<!-- How to read the dataset build figure.
+TODO: Once the design and results are agreed, illustrate one schema pair from
+eligible isolates to labeled pairs in one fold. Show which sequences are paired.
+The editable slide and PNG are in figs/fig_dataset_build/. The detailed step
+descriptions are in prompts.md. Recheck the in-text step references if the
+numbering changes. Revisit the wording “HK selection” versus “HK reduction”.
 -->
-We built a dataset for each schema pair using the records retained for its
-two proteins. For PB1-HA, an isolate was eligible if both its PB1 and HA CDS
-records were retained in their respective final alignments.
+<figure id="fig-dataset-build">
+  <img src="figs/fig_dataset_build/workflow.png" width="800" alt="PB1-HA example showing how eligible isolates contribute positive pairs and how the training, validation, and test splits receive matched negatives.">
+  <figcaption><strong>Figure Y. A flowchart showing how a dataset is built for one schema pair.</strong> PB1-HA is the example. Split counts refer to one fold.</figcaption>
+</figure>
 
-[Fig] The flowchart shows the Task 2 build for one schema pair, using PB1-HA
-as the example. Split counts are for one fold.
-
-- Instead of "Select positives with "Hopcroft–Karp" consider "Reduce total
-  positives with Hopcroft–Karp". This is will allow to say "HK reduction"
-  instead "HK selection".
-- [supp] Dataset construction counts for all 28 schema pairs, from eligible
-  isolates through positives in folds.
-
-```text
-[1] Build the *negative blocker* from the whole corpus (co-occurrence set)
-    Input:  X,XXX corpus isolates
-    Action: collect the distinct nt_cds pair keys observed in the same isolate
-    Output: X,XXX distinct observed pairs; used in [8] and [9]
-
-[2] Filter the *population*
-    Input:  X,XXX corpus isolates
-    Action: keep Human, Swine, Chicken and Duck isolates with HN subtype
-            H1N1, H3N2 or H5N1 and year from 2010 through 2025
-    Output: X,XXX isolates (in the Task 2 population)
-              ↓
-[3] Identify *eligible* isolates for PB1-HA
-    Input:  X,XXX isolates (in the Task 2 population)
-    Action: keep an isolate if its PB1 and HA CDS records were both retained
-            in their respective final alignments
-    Output: X,XXX eligible isolates
-              ↓
-[4] *Deduplicate* positives
-    Input:  X,XXX eligible isolates
-    Action: keep one row per nt_cds pair key
-    Output: X,XXX unique positive pairs
-              ↓
-[5] Select positives with *Hopcroft–Karp* (HK)
-    Input:  X,XXX unique positive pairs
-    Action: select the largest set that uses each CDS sequence at most
-            once per slot
-    Output: X,XXX HK-selected positives
-              ↓
-[6] Apply the *metadata group minimum* (population coverage)
-    Input:  X,XXX HK-selected positives for the schema pair
-    Action: count positives in each exact host/subtype/year group.
-            Drop any group with fewer than 20 positives.
-    Output: X,XXX positives kept
-              ↓
-[7] Make five *CV folds*
-    Input:  X,XXX positives kept
-    Action: assign each positive to one test fold. In each fold, split
-            the remaining positives into training and validation. Stratify
-            both assignments by metadata group.
-    Output: train/val/test = XXX/XXX/XXX positives before the feasibility check
-              ↓
-[8] Check split *feasibility*
-    Input:  split positives from [7] and distinct observed pairs from [1]
-    Action: check whether each group can supply the matched negatives
-            described in [9] in every split. If any split fails, exclude
-            that group from all three splits of all five folds for this
-            schema pair. Other positives keep their split assignments.
-    Output: train/val/test = XXX/XXX/XXX positives after the feasibility check
-              ↓
-[9] Draw negatives
-    Input:  split positives from [8] and distinct observed pairs from [1]
-    Action: within each split and metadata group, draw one negative per
-            positive. Use each selected sequence once per slot among the
-            negatives and exclude every pair observed in [1].
-    Output: train/val/test = XXX/XXX/XXX negatives
-              ↓
-[10] Combine negatives and positives
-     Input:  split positives from [8] and split negatives from [9]
-     Action: combine and assign labels 0 to negatives and 1 to positives
-     Output: train/val/test = XXX/XXX/XXX pairs
-```
-
-- Text that describes the flowchart steps, including all the relevant
-terminology (eg, population, eligible isolate, group-based stratification).
-See relevant text in:
-  - "Dataset build steps" in paper plan v1
-  - "Dataset construction and size" paper plan v2
+<!-- Source: “Dataset construction and size” in paper plan v2. -->
 
 
-### A single metadata group dataset derived from the Task 2 population Task 2
+### Deriving the Human/H3N2/2024 Datasets
 
-- Para 1. Describe the objective.
-  - On the same Human/H3N2/2024 test pairs, how does performance change when
-    training and validation are restricted to that metadata group?
-  - How much do test scores and individual predictions vary when only the
-    training negatives are redrawn?
-- Para 2. Describe the process of extracting the Human/H3N2/2024 group Task 2
-  dataset.
+<!--
+Why we are doing this:
+1. Measure performance within one metadata group. For each schema pair, how well does a classifier perform when training, validation, and testing all use Human/H3N2/2024? Host, HN subtype, and collection year are constant throughout this analysis.
+2. How the inclusion of multiple groups affect per-group performance? The comparison is between the single-group and multi-group models on the same Human/H3N2/2024 test pairs. Both training-set size and group composition change, and validation also expands because it determines early stopping.
+3. Derive the datasets to make the comparison interpretable. An independent build can select different positives, draw different negatives, and assign different folds. Extracting the group preserves the actual pairs, labels, and split assignments, so each model scores exactly the same examples. Extraction design (docs/plans/2026-11-24_paper_plan_v2.md:133)
+4. Measure sensitivity to the choice of training negatives. The observed positives are fixed, but more than one matched negative assignment is possible. The derived datasets provide the basis for asking how much test scores and individual predictions vary across
+training-negative draws. This is the separate Task 1B objective. Current plan, Tasks 1A and 1B (docs/plans/2026-11-24_paper_plan_v2.md:12)
+-->
+
+The datasets described in the previous section span multiple hosts, HN subtypes,
+and collection years. We selected Human/H3N2/2024, the largest metadata group
+by isolate count in the study population, to ask how well each classifier
+performed when trained and evaluated within one group. We also asked whether
+including other groups in training and validation changed performance on the
+same Human/H3N2/2024 test pairs. The smaller datasets make it practical to
+examine how much test scores and individual predictions vary when only the
+training negatives are redrawn.
+
+<!--
+How the datasets for one metadata group were derived from the existing folds.
+-->
+For each schema pair, we extracted the Human/H3N2/2024 positives and matched
+negatives from the training, validation, and test splits of each of the five
+folds. Each pair kept its original label, fold, and split assignment.
+
+<!-- What the paired comparison measures. -->
+Within each fold, both models used the same Human/H3N2/2024 pairs for training
+and validation. The multi-group model also used pairs from the other retained
+metadata groups, so its training and validation splits were both larger and
+more diverse. We evaluated both models on the identical Human/H3N2/2024 test
+pairs in that fold.
 
 
 ### Model Training and Evaluation
 
-<!-- Model inputs and the fitting rule shared by both populations. -->
-For each of the 28 schema pairs, we concatenated the aligned per-site codon features
-from slots A and B (Fig. 1c). In each of the five cross-validation folds, we fitted
-one multi-group and one single-group LightGBM classifier with the same settings.
-Each fit used its own validation split for early stopping. We monitored validation
-AUC-ROC with a patience of 50 boosting rounds and a maximum of 5,000 rounds.
-The [supplementary table](#lightgbm-settings) lists the other model settings.
+<!--
+Model inputs and the fitting rule shared by both populations.
+-->
+For each of the 28 schema pairs, we concatenated the codon
+features from slots A and B (Fig. 1c). In each of the five cross-validation
+(CV) folds, we fitted one multi-group and one single-group LightGBM classifier
+with the same settings. Each fit used its own validation split for early
+stopping. We monitored validation AUC-ROC with a patience of 50 boosting rounds
+and a maximum of 5,000 rounds.
+The [supplementary table](#lightgbm-settings) lists the model settings.
 
-<!-- Held-out test scores and the paired comparison within Human/H3N2/2024. -->
+<!--
+Held-out test scores and the paired comparison within Human/H3N2/2024.
+TODO: Consider moving the details of how MG and SG are compared to Results.
+-->
 We used a fixed probability threshold of 0.5 to assign predicted labels.
 For each schema pair, we report the mean and sample standard deviation of the five
 test-fold scores. The multi-group evaluation includes all retained metadata groups.
@@ -425,14 +418,113 @@ Choose two records with the same CDS length and mark the columns where their
 gap patterns differ.
 
 
-### Performance across hosts, subtypes, and years <!-- Task 2 -->
-- [Table] Dataset sizes and whole-population scores per schema pair. PB1-HA has five completed folds.
-- [Fig] F1 macro matrix across schema pairs and a breakdown by metadata group with test counts.
+### Dataset Sizes across Schema Pairs
 
+<!-- How many positives entered the folds and how often split feasibility affected the count. -->
+We built datasets for all 28 schema pairs. The number of distinct positives
+in the five test folds ranged from 8,964 for M1-NS1 to 28,435 for PB2-PA.
+After applying the metadata group minimum, only two schema pairs lost a group
+at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
+Duck/H1N1/2014. Each exclusion removed 20 positives. Final counts appear
+alongside the model scores below. The [supplementary table](#dataset-construction-counts)
+shows the counts at each stage.
 
-### Multi-group and single-group models on Human/H3N2/2024 <!-- Task 1A -->
-- [Table] Task 1A scores and paired differences on the same Human/H3N2/2024 test pairs in each fold.
-- [Table or supplementary figure] Task 1B sensitivity to the training-negative draw within a fold.
+### Performance across Hosts, Subtypes, and Years
+
+<!-- Task 2. Whole-population scores per schema pair.
+Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pair”.
+-->
+We evaluated the multi-group model for each schema pair by five-fold cross-validation. Within
+each fold, the test score included all retained metadata groups for that schema
+pair. Mean test F1 macro ranged from 0.756 for M1-NS1 to 0.868 for PB2-HA.
+Groups with more test pairs contributed more observations to these scores.
+
+**Dataset size, codon feature count, and multi-group model performance by schema pair.**
+“Test positives” counts distinct positives across the five test folds. Each
+positive occurred in one test fold, and each fold had as many test negatives
+as positives. “Features” counts the codon features from both slots combined.
+Scores are the mean ± sample standard deviation across the five folds.
+
+| Schema pair | Test positives | Features | F1 macro | Precision | Recall | AUC-ROC | AUC-PR | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PB2-PB1 | 27,769 | 1,519 | 0.865 ± 0.004 | 0.812 ± 0.005 | 0.952 ± 0.002 | 0.923 ± 0.004 | 0.895 ± 0.004 | 0.105 ± 0.003 |
+| PB2-PA | 28,435 | 1,477 | 0.860 ± 0.005 | 0.806 ± 0.007 | 0.951 ± 0.001 | 0.919 ± 0.003 | 0.890 ± 0.004 | 0.108 ± 0.003 |
+| PB2-HA | 28,028 | 1,342 | 0.868 ± 0.002 | 0.816 ± 0.002 | 0.953 ± 0.004 | 0.921 ± 0.002 | 0.890 ± 0.006 | 0.105 ± 0.002 |
+| PB2-NP | 22,962 | 1,259 | 0.847 ± 0.005 | 0.792 ± 0.007 | 0.946 ± 0.006 | 0.906 ± 0.004 | 0.873 ± 0.007 | 0.118 ± 0.003 |
+| PB2-NA | 25,346 | 1,254 | 0.857 ± 0.004 | 0.805 ± 0.007 | 0.943 ± 0.004 | 0.915 ± 0.003 | 0.883 ± 0.005 | 0.111 ± 0.003 |
+| PB2-M1 | 13,049 | 1,013 | 0.797 ± 0.008 | 0.751 ± 0.009 | 0.897 ± 0.002 | 0.868 ± 0.005 | 0.836 ± 0.005 | 0.148 ± 0.005 |
+| PB2-NS1 | 15,366 | 991 | 0.803 ± 0.006 | 0.752 ± 0.007 | 0.911 ± 0.006 | 0.874 ± 0.004 | 0.843 ± 0.003 | 0.143 ± 0.004 |
+| PB1-PA | 26,891 | 1,476 | 0.863 ± 0.003 | 0.808 ± 0.004 | 0.956 ± 0.003 | 0.921 ± 0.003 | 0.891 ± 0.007 | 0.106 ± 0.002 |
+| PB1-HA | 26,613 | 1,341 | 0.862 ± 0.006 | 0.807 ± 0.010 | 0.955 ± 0.003 | 0.918 ± 0.004 | 0.884 ± 0.003 | 0.107 ± 0.004 |
+| PB1-NP | 21,992 | 1,258 | 0.849 ± 0.008 | 0.794 ± 0.010 | 0.946 ± 0.003 | 0.909 ± 0.005 | 0.875 ± 0.007 | 0.116 ± 0.005 |
+| PB1-NA | 24,227 | 1,253 | 0.854 ± 0.005 | 0.800 ± 0.006 | 0.947 ± 0.003 | 0.912 ± 0.004 | 0.880 ± 0.007 | 0.112 ± 0.003 |
+| PB1-M1 | 12,637 | 1,012 | 0.789 ± 0.007 | 0.741 ± 0.011 | 0.896 ± 0.010 | 0.861 ± 0.007 | 0.824 ± 0.010 | 0.151 ± 0.005 |
+| PB1-NS1 | 14,788 | 990 | 0.808 ± 0.012 | 0.755 ± 0.013 | 0.920 ± 0.004 | 0.877 ± 0.007 | 0.843 ± 0.010 | 0.141 ± 0.006 |
+| PA-HA | 27,163 | 1,299 | 0.864 ± 0.005 | 0.810 ± 0.007 | 0.954 ± 0.003 | 0.920 ± 0.003 | 0.888 ± 0.003 | 0.106 ± 0.004 |
+| PA-NP | 22,496 | 1,216 | 0.847 ± 0.003 | 0.793 ± 0.003 | 0.944 ± 0.011 | 0.909 ± 0.002 | 0.876 ± 0.001 | 0.116 ± 0.001 |
+| PA-NA | 24,746 | 1,211 | 0.852 ± 0.005 | 0.799 ± 0.007 | 0.944 ± 0.003 | 0.913 ± 0.005 | 0.880 ± 0.006 | 0.113 ± 0.005 |
+| PA-M1 | 12,888 | 970 | 0.784 ± 0.009 | 0.737 ± 0.011 | 0.890 ± 0.005 | 0.857 ± 0.008 | 0.825 ± 0.009 | 0.156 ± 0.007 |
+| PA-NS1 | 15,050 | 948 | 0.806 ± 0.009 | 0.755 ± 0.008 | 0.910 ± 0.008 | 0.877 ± 0.006 | 0.843 ± 0.007 | 0.140 ± 0.005 |
+| HA-NP | 22,041 | 1,081 | 0.847 ± 0.007 | 0.792 ± 0.010 | 0.945 ± 0.002 | 0.904 ± 0.007 | 0.868 ± 0.012 | 0.119 ± 0.006 |
+| HA-NA | 24,515 | 1,076 | 0.864 ± 0.005 | 0.808 ± 0.006 | 0.957 ± 0.002 | 0.919 ± 0.005 | 0.885 ± 0.007 | 0.106 ± 0.004 |
+| HA-M1 | 12,587 | 835 | 0.790 ± 0.007 | 0.740 ± 0.008 | 0.901 ± 0.003 | 0.858 ± 0.007 | 0.819 ± 0.009 | 0.154 ± 0.006 |
+| HA-NS1 | 14,762 | 813 | 0.798 ± 0.009 | 0.746 ± 0.010 | 0.910 ± 0.002 | 0.867 ± 0.004 | 0.827 ± 0.003 | 0.146 ± 0.004 |
+| NP-NA | 20,509 | 993 | 0.839 ± 0.003 | 0.785 ± 0.003 | 0.937 ± 0.003 | 0.899 ± 0.003 | 0.862 ± 0.004 | 0.123 ± 0.002 |
+| NP-M1 | 11,590 | 752 | 0.778 ± 0.013 | 0.730 ± 0.013 | 0.891 ± 0.009 | 0.854 ± 0.010 | 0.823 ± 0.011 | 0.156 ± 0.007 |
+| NP-NS1 | 13,326 | 730 | 0.788 ± 0.008 | 0.738 ± 0.008 | 0.901 ± 0.007 | 0.866 ± 0.006 | 0.831 ± 0.008 | 0.148 ± 0.004 |
+| NA-M1 | 12,109 | 747 | 0.781 ± 0.003 | 0.735 ± 0.006 | 0.886 ± 0.012 | 0.851 ± 0.007 | 0.814 ± 0.009 | 0.158 ± 0.003 |
+| NA-NS1 | 14,016 | 725 | 0.803 ± 0.006 | 0.753 ± 0.007 | 0.907 ± 0.003 | 0.872 ± 0.007 | 0.836 ± 0.010 | 0.145 ± 0.003 |
+| M1-NS1 | 8,964 | 484 | 0.756 ± 0.005 | 0.713 ± 0.007 | 0.864 ± 0.006 | 0.834 ± 0.007 | 0.804 ± 0.008 | 0.166 ± 0.003 |
+
+<!-- TODO: Prepare the F1 macro matrix across schema pairs and the
+metadata-group figure with test counts. Use the 28-pair metadata report. -->
+
+### Multi-Group and Single-Group Models on Human/H3N2/2024
+
+<!-- Task 1A. Size of the extracted datasets and direction of the paired comparison.
+Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Extracted datasets” and
+“Paired scores for all 28 schema pairs”.
+-->
+Across the five test folds, the Human/H3N2/2024 datasets contained from 365
+distinct positives for M1-NS1 to 1,911 for PB2-HA. On the same test pairs,
+the multi-group model had higher mean F1 macro for 23 of the 28 schema pairs,
+and the single-group model had higher mean F1 macro for the other five.
+
+**Paired performance on the Human/H3N2/2024 test pairs.**
+Both score columns use only this group's test pairs. The paired difference is
+the single-group score minus the multi-group score within each fold. Values
+are the mean ± sample standard deviation across the five folds.
+
+| Schema pair | Test positives | SG F1 macro | MG F1 macro | Paired F1 macro difference | Paired AUC-ROC difference |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PB2-PB1 | 1,325 | 0.888 ± 0.016 | 0.890 ± 0.021 | −0.002 ± 0.023 | −0.008 ± 0.008 |
+| PB2-PA | 1,895 | 0.832 ± 0.014 | 0.802 ± 0.011 | +0.029 ± 0.017 | +0.017 ± 0.007 |
+| PB2-HA | 1,911 | 0.891 ± 0.015 | 0.888 ± 0.012 | +0.003 ± 0.010 | −0.002 ± 0.008 |
+| PB2-NP | 1,381 | 0.815 ± 0.020 | 0.820 ± 0.012 | −0.005 ± 0.021 | −0.006 ± 0.013 |
+| PB2-NA | 1,609 | 0.871 ± 0.018 | 0.879 ± 0.010 | −0.008 ± 0.021 | −0.012 ± 0.012 |
+| PB2-M1 | 623 | 0.752 ± 0.041 | 0.767 ± 0.032 | −0.015 ± 0.030 | −0.013 ± 0.027 |
+| PB2-NS1 | 871 | 0.696 ± 0.042 | 0.708 ± 0.030 | −0.012 ± 0.057 | −0.011 ± 0.033 |
+| PB1-PA | 1,257 | 0.844 ± 0.025 | 0.840 ± 0.017 | +0.004 ± 0.024 | +0.001 ± 0.019 |
+| PB1-HA | 1,305 | 0.899 ± 0.014 | 0.900 ± 0.017 | −0.002 ± 0.014 | −0.001 ± 0.006 |
+| PB1-NP | 963 | 0.807 ± 0.051 | 0.807 ± 0.019 | +0.001 ± 0.057 | −0.002 ± 0.035 |
+| PB1-NA | 1,140 | 0.872 ± 0.020 | 0.880 ± 0.014 | −0.007 ± 0.013 | −0.010 ± 0.005 |
+| PB1-M1 | 432 | 0.696 ± 0.021 | 0.748 ± 0.013 | −0.052 ± 0.021 | −0.057 ± 0.012 |
+| PB1-NS1 | 619 | 0.700 ± 0.035 | 0.738 ± 0.032 | −0.038 ± 0.050 | −0.035 ± 0.034 |
+| PA-HA | 1,793 | 0.834 ± 0.003 | 0.849 ± 0.015 | −0.015 ± 0.014 | −0.001 ± 0.010 |
+| PA-NP | 1,325 | 0.768 ± 0.048 | 0.772 ± 0.009 | −0.003 ± 0.055 | −0.007 ± 0.037 |
+| PA-NA | 1,567 | 0.807 ± 0.028 | 0.831 ± 0.012 | −0.024 ± 0.032 | −0.021 ± 0.027 |
+| PA-M1 | 595 | 0.649 ± 0.052 | 0.676 ± 0.023 | −0.027 ± 0.042 | −0.027 ± 0.033 |
+| PA-NS1 | 826 | 0.579 ± 0.016 | 0.699 ± 0.030 | −0.120 ± 0.025 | −0.106 ± 0.036 |
+| HA-NP | 1,333 | 0.813 ± 0.036 | 0.806 ± 0.009 | +0.007 ± 0.033 | +0.003 ± 0.020 |
+| HA-NA | 1,555 | 0.883 ± 0.025 | 0.891 ± 0.012 | −0.007 ± 0.019 | −0.004 ± 0.010 |
+| HA-M1 | 610 | 0.711 ± 0.056 | 0.769 ± 0.038 | −0.058 ± 0.043 | −0.037 ± 0.041 |
+| HA-NS1 | 836 | 0.682 ± 0.032 | 0.744 ± 0.015 | −0.063 ± 0.040 | −0.064 ± 0.043 |
+| NP-NA | 1,163 | 0.791 ± 0.038 | 0.812 ± 0.018 | −0.022 ± 0.026 | −0.018 ± 0.019 |
+| NP-M1 | 531 | 0.610 ± 0.056 | 0.661 ± 0.061 | −0.051 ± 0.045 | −0.041 ± 0.039 |
+| NP-NS1 | 709 | 0.611 ± 0.044 | 0.660 ± 0.025 | −0.049 ± 0.038 | −0.047 ± 0.026 |
+| NA-M1 | 550 | 0.732 ± 0.024 | 0.776 ± 0.026 | −0.043 ± 0.020 | −0.035 ± 0.029 |
+| NA-NS1 | 738 | 0.691 ± 0.031 | 0.716 ± 0.021 | −0.026 ± 0.034 | −0.029 ± 0.019 |
+| M1-NS1 | 365 | 0.575 ± 0.040 | 0.668 ± 0.018 | −0.093 ± 0.041 | −0.065 ± 0.057 |
 
 
 ### Sensitivity to the training-negative draw <!-- Task 1B -->
@@ -456,20 +548,20 @@ TBD.
 
 Explain what the results mean and why they matter to a reader outside our field.
 
-### Main finding across the Task 2 population
+### `main finding across the Task 2 population`
 Return to the question in the Intro: how well did each classifier distinguish
 observed same-isolate pairs from generated pairs unobserved in the corpus?
 Discuss how performance varied by schema pair and what the scores within
 individual metadata groups add to the whole-population scores.
 
-### Performance within Human/H3N2/2024 (Task 1)
+### `performance within Human/H3N2/2024 (Task 1)`
 Discuss why it matters that the multi-group model had higher mean F1 macro for
 most schema pairs when both models scored the same Human/H3N2/2024 test pairs.
 Once the Task 1B results are available, describe how much the single-group
 model’s scores and individual predictions varied when only its training negatives
 were redrawn.
 
-### Findings in context
+### `findings in context`
 <!-- - Here we can go into more detail that we avoided putting in the Intro.
 - Compare our results with other people's results (if applicable)
 - Do our results confirm other's results or contrast it? -->
@@ -480,7 +572,7 @@ Use comparable studies to discuss how their questions and results relate to
 ours, or draw on binning studies in bacteria and other organisms for context
 if the search finds no direct comparison.
 
-### Strengths and limitations
+### `strengths and limitations`
 <!-- Explain which comparisons the study design supports and where uncertainty remains. -->
 
 **Meaning of a negative label.** Further emphasize that a generated negative
@@ -496,11 +588,11 @@ identical test pairs allow a direct comparison, while the size and composition
 of the training and validation sets change together.
 
 **Scope of the proof of concept.** Discuss what the study establishes for separate
-classifiers trained on aligned per-site codons. Leave open whether one classifier
+classifiers trained on codon features from the protein alignments. Leave open whether one classifier
 could serve all schema pairs and how scores would change with another sequence
 representation, such as k-mers.
 
-### What’s next
+### `future work`
 Explain what remains unknown about performance in later years and how the planned
 Task 3 evaluation addresses that question.
 
@@ -519,6 +611,22 @@ a score.
 ## Supplementary Materials
 
 - [supp] Additional alignment examples.
+
+### Illustrated example of protein alignment and codon encoding
+
+[supp] An illustration showing the process.
+
+Consider showing:
+1) A few raw CDS and protein seqs. It should include:
+  1a) Several that are naturally aligned
+  1b) Several that require alignment and a internal gap column `GAP`
+  1c) Several that require alignment and insertion of column `AFTER_STOP`
+2) Alignment results in Jalview. Probably for each of 1{a-c}
+3) Use Jalview visuals to explain the concept of gap pattern
+4) Visualize the mapping from aligned protein seqs to CDS, encoding of codon
+    using GenSLM vocabulary, insertion of GAP and AFTER_STOP
+
+This might be useful [Feature definitions](../docs/methods/glossary.md#per-site-features)
 
 ### CDS lengths and retention by protein
 
@@ -542,6 +650,45 @@ column counts isolates remaining after both the length and gap-pattern filters.
 Supplementary material to consider: retention by metadata group and detailed
 length and gap-pattern tables, including the PB2 example in the source report.
 -->
+
+### Dataset construction counts
+
+[supp] Each row follows one schema pair from eligible isolates to distinct
+test positives across the five folds. Unique positives count distinct CDS pairs
+observed in eligible isolates. HK-selected positives use each CDS sequence at
+most once per slot. The last two columns show the counts after applying the
+metadata group minimum and after checking split feasibility, respectively.
+
+| Schema pair | Eligible isolates | Unique positives | HK-selected positives | After group minimum | Test positives |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PB2-PB1 | 55,903 | 44,382 | 28,203 | 27,769 | 27,769 |
+| PB2-PA | 60,105 | 46,906 | 28,879 | 28,435 | 28,435 |
+| PB2-HA | 59,606 | 46,455 | 28,485 | 28,028 | 28,028 |
+| PB2-NP | 59,833 | 43,798 | 23,428 | 22,962 | 22,962 |
+| PB2-NA | 58,960 | 44,568 | 25,635 | 25,346 | 25,346 |
+| PB2-M1 | 60,307 | 40,737 | 13,506 | 13,049 | 13,049 |
+| PB2-NS1 | 58,768 | 40,518 | 15,727 | 15,366 | 15,366 |
+| PB1-PA | 55,833 | 43,798 | 27,372 | 26,891 | 26,891 |
+| PB1-HA | 55,294 | 43,315 | 27,060 | 26,613 | 26,613 |
+| PB1-NP | 55,615 | 40,991 | 22,475 | 22,012 | 21,992 |
+| PB1-NA | 55,018 | 41,750 | 24,527 | 24,227 | 24,227 |
+| PB1-M1 | 55,992 | 38,043 | 13,092 | 12,637 | 12,637 |
+| PB1-NS1 | 54,421 | 37,803 | 15,148 | 14,788 | 14,788 |
+| PA-HA | 59,492 | 45,769 | 27,650 | 27,163 | 27,163 |
+| PA-NP | 59,728 | 42,912 | 22,982 | 22,496 | 22,496 |
+| PA-NA | 58,932 | 43,739 | 25,064 | 24,746 | 24,746 |
+| PA-M1 | 60,273 | 39,475 | 13,369 | 12,888 | 12,888 |
+| PA-NS1 | 58,677 | 39,568 | 15,423 | 15,050 | 15,050 |
+| HA-NP | 59,262 | 42,407 | 22,487 | 22,041 | 22,041 |
+| HA-NA | 58,522 | 43,256 | 24,783 | 24,515 | 24,515 |
+| HA-M1 | 59,675 | 38,856 | 13,017 | 12,587 | 12,587 |
+| HA-NS1 | 58,246 | 38,986 | 15,115 | 14,762 | 14,762 |
+| NP-NA | 58,767 | 39,902 | 20,786 | 20,509 | 20,509 |
+| NP-M1 | 59,938 | 33,079 | 12,078 | 11,610 | 11,590 |
+| NP-NS1 | 58,439 | 33,708 | 13,670 | 13,326 | 13,326 |
+| NA-M1 | 59,083 | 35,431 | 12,366 | 12,109 | 12,109 |
+| NA-NS1 | 57,839 | 36,087 | 14,298 | 14,016 | 14,016 |
+| M1-NS1 | 58,905 | 26,157 | 9,296 | 8,964 | 8,964 |
 
 ### LightGBM settings
 
