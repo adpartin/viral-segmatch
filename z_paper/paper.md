@@ -94,9 +94,9 @@ Settings used throughout, unless a section says otherwise:
 
 <table>
   <tr>
-    <td valign="top"><img src="figs/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
-    <td valign="top"><img src="figs/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
-    <td valign="top"><img src="figs/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
   </tr>
 </table>
 
@@ -149,52 +149,65 @@ H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
 ### Protein Sequence Alignment and Per-Site Codon Features
 
 <!--
-...
-TODO: consider clarifying what "correspond" mean. We might have in our paper plans v1 and v2, and 2026-11-17_aligned_codon_features_plan.md.
+Why we align the translated proteins before comparing codons.
+Status: Done.
 -->
 We applied the host, HN subtype, and collection-year filters before alignment
-(see Section #). The alignment was applied within each protein. Aligning protein
-proteins sequences estimates which positions correspond across records, even
-when the CDS lengths differ. Note that equal length alone does not establish that
-residues at the same position correspond.
+(see Section #). For each protein, we aligned the amino acid sequences encoded
+by the complete CDSs to estimate which positions correspond across isolates. We
+used this alignment to place codons from corresponding positions in the same
+feature column. Even in two amino acid sequences of equal length, residues at
+the same position before alignment may fall in different alignment columns.
 
 <!--
-...
+Which CDS records were retained for each protein, and how was the final protein
+alignment obtained?
 TODO:
-- Readers might be confused when we discuss CDS and proteins in the same sentence.
-  We retain records based on CDS lengths but align protein seqs.
-- Consider a flowchart of the alignment workflow that also includes the codon featurization.
-- Consider an illustration to help understand the definition of "gap pattern", or
-  maybe directly refer to Results.
-- Specify the alignment tool used.
+- Consider creating a flowchart with the following steps:
+1. Choose one protein to illustrate the workflow. Start with isolates that
+    passed the population filters.
+2. Select complete CDS records for that protein. Count each distinct CDS sequence
+    once when calculating percentages. The observation that some proteins have
+    several common CDS lengths belongs in Results.
+3. Retain CDS lengths found in more than 2% of that protein’s unique complete
+    CDS sequences. The comment currently says “at least 2%.” A length at exactly
+    2% is excluded.
+4. Align the distinct amino acid sequences encoded by the retained CDSs. A gap
+    pattern is the set of columns in which an aligned protein sequence has a gap.
+    Several distinct CDSs can encode proteins with the same gap pattern.
+5. Retain gap patterns found in more than 2% of the unique CDS sequences that
+    passed step 3. This denominator matters because the length filter has already
+    been applied.
+6. If any gap patterns were dropped, realign the remaining protein sequences.
+    Otherwise, the alignment from step 4 is final.
+7. Place the original codons in the feature columns using the final protein
+    alignment. Show the stop codon and distinguish an empty position before it
+    (GAP) from one after it (AFTER_STOP).
 -->
-Consider designing the follwing flowchart:
-1. Consider a protein. Eg., NS1
-2. Retain unique complete CDSs; For certain proteins, the vast majority of CDSs
-will have the same length, while for others there will be a spread with several
-dominant lengths.
-3. Retain CDSs with lengths that represent at least 2% of the remained CDSs set.
-4. Apply the alignment which will results in one or more *gap patterns*. Each gap
-  pattern is represented by a set of CDSs.
-5. Retain patterns found in more than 2% of the unique CDSs.
-6. Realign the retained CDSs.
-7. Featurize codons and define GAP and AFTER_STOP.
-For each protein, we retained CDSs lengths found in more than 2% of its unique
-complete CDS sequences and aligned the distinct proteins they encoded. A *gap
-pattern* is the set of alignment columns in which a protein has a gap. We kept
-patterns found in more than 2% of the unique CDS sequences remaining after the
-length filter and realigned the retained proteins if any patterns were dropped.
+For each protein, we first retained CDS lengths found in more than 2% of its
+unique complete CDS sequences (Fig. X). We aligned the distinct amino acid
+sequences encoded by those CDSs using MAFFT. A *gap pattern* is the set of
+columns in which an aligned protein sequence has a gap. We retained gap
+patterns found in more than 2% of the unique CDS sequences that passed the
+length filter. If any patterns were excluded, we realigned the remaining
+protein sequences to obtain the final alignment.
 
 <!--
-Featurization of codons.
--->
-For each retained record, we placed the codon encoding each residue in the
-corresponding column of the final protein alignment. This gave all retained
-records for that protein a shared set of per-site codon features.
+Converting sequences into features.
 [Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
+-->
+Each column of the final protein alignment defined one per-site codon feature.
+For each retained record with a residue in that column, the feature value was
+the original codon encoding the residue. Two records could therefore have the
+same amino acid at a corresponding position but different codon values. We added
+one column after the final alignment column to accommodate terminal stop codons.
+Empty positions before a record’s stop codon were coded as `GAP` and those
+after it as `AFTER_STOP`.
 
-- [supp] Flowchart of the alignment retention rule, with the denominator for
-  each percentage.
+<img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns.">
+
+**Figure X. From complete CDS sequences to codon features for one protein.**
+
 - [supp] Worked example mapping an aligned protein back to its codons. Show
   an internal gap (`GAP`), the stop codon itself, and a column after the stop
   (`AFTER_STOP`). [Feature definitions](../docs/methods/glossary.md#per-site-features)
@@ -352,11 +365,11 @@ Fig. 2b and by host in Fig. 2c. The July 2025 release covers only part of 2025.
 
 <table>
   <tr>
-  <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_host_subtype_heatmap.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
-  <td><strong>(b)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype"></td>
+  <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="figs/fig_population_coverage/host_by_subtype.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
+  <td><strong>(b)</strong><br><img src="figs/fig_population_coverage/year_by_subtype.png" width="500" alt="Annual isolate counts stacked by HN subtype"></td>
   </tr>
   <tr>
-  <td><strong>(c)</strong><br><img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year_by_host.png" width="500" alt="Annual isolate counts stacked by host"></td>
+  <td><strong>(c)</strong><br><img src="figs/fig_population_coverage/year_by_host.png" width="500" alt="Annual isolate counts stacked by host"></td>
   </tr>
 </table>
 
