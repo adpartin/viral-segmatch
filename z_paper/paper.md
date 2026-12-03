@@ -102,8 +102,9 @@ Settings used throughout, unless a section says otherwise:
 
 **Figure 1. IAV genome organization, source data, and prediction task.**
 **(a)** The eight genome segments and the protein selected to represent each one.
-**(b)** One isolate record from the collection of approximately 108,000 GTO files,
-showing contig sequences, protein sequences, quality information, and metadata.
+**(b)** One isolate record from the collection of approximately 108,000 Genome
+Typed Object (GTO) files, showing contig sequences, protein sequences, quality
+information, and metadata.
 **(c)** For each schema pair, a LightGBM classifier uses aligned codon features
 from the two coding sequences to predict the probability of an observed
 same-isolate pair.
@@ -115,25 +116,22 @@ same-isolate pair.
 ### Source Dataset and Population Filters
 
 <!--
-The unit of focus here is a specific protein. I.e., we apply metadata filters
-and alignment per proteins.
+The unit here is the isolate. Host, HN subtype, and collection year define
+the study population.
 -->
 
 <!--
 Source of the July 2025 GTO collection and what one isolate record contains.
-TODO: Ask Jim how the collection was compiled and which source to cite.
--->
-We used the July 2025 release of Jim’s curated GTO collection. Each file
-represents one IAV isolate and contains contig sequences, protein sequences,
-quality information, and isolate metadata (Fig. 1b).
-
-<!--
 How the coding sequences were derived from the contigs.
-TODO: Identify the script used for the July 2025 release, link it here,
-and use it to verify the description.
+TODO:
+- (awaiting details from Jim): Describe how the July 2025 GTO collection was
+assembled and curated, and add the source Jim recommends citing.
+- Find script that derives nt_cds from nt_ctg, and explain the process here.
 -->
-The coding sequences (CDS) (`nt_cds`) are derived from the contig sequences
-(`nt_ctg`).
+We used the July 2025 GTO collection. Each file represents one IAV isolate
+and contains its contig sequences, protein sequences, quality information,
+and isolate metadata (Fig. 1b). The coding sequences (CDSs) used in this
+study were derived from the contig sequences.
 
 <!--
 Host, subtype, and collection-year filters defining the study population.
@@ -141,15 +139,16 @@ Results: “Population coverage” reports the number and percentage of isolates
 that met these filters. Figure 2 shows their distribution by host, subtype, and
 year.
 -->
-To evaluate a classifier for each schema pair across multiple metadata groups,
-we included IAV isolates collected during 2010–2025 from humans, swine, chickens,
-and ducks and classified as H1N1, H3N2, or H5N1 (see Fig. 2). We counted each
-distinct isolate once.
+We included IAV isolates collected from humans, swine, chickens, and ducks
+during 2010–2025. We restricted the analysis to three HN subtypes (H1N1, H3N2,
+and H5N1) and counted each distinct isolate once (Fig. 2).
 
 <!-- Epidemiological context for including only H3N2, H1N1, H5N1. -->
-H1N1 and H3N2 circulate seasonally in humans, and both subtypes
-also circulate in swine [@cdc-flu-types; @aphis-swine-influenza].
-H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
+This population allowed us to evaluate each schema-pair classifier across
+metadata groups spanning mammalian and avian hosts. H3N2 and H1N1 are the two
+seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
+@aphis-swine-influenza]. H5N1 is associated with recurrent outbreaks in poultry
+[@who-avian-influenza].
 
 
 ### Protein Sequence Alignment and Codon Features
