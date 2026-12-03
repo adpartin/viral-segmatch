@@ -304,13 +304,11 @@ the study population.
 -->
 <!--
 Source of the July 2025 GTO collection and what one isolate record contains.
-TODO (awaiting details from Jim): Describe how the July 2025 GTO collection
-was assembled and curated, and add the source Jim recommends citing.
--->
-<!--
 How the coding sequences were derived from the contigs.
-TODO: Identify and link the July 2025 processing script. Verify how the coding
-sequences (`nt_cds`) were derived from the contig sequences (`nt_ctg`).
+TODO:
+  * (awaiting details from Jim): Describe how the July 2025 GTO collection
+    was assembled and curated, and add the source Jim recommends citing.
+  * Find script that derives nt_cds from nt_ctg, and explain the process here.
 -->
 <p>We used the July 2025 GTO collection. Each file represents one IAV
 isolate and contains its contig sequences, protein sequences, quality
@@ -340,15 +338,14 @@ Health Organization 2026)</span>.</p>
 Alignment and Codon Features</h3>
 <!--
 Why we align the translated proteins before comparing codons.
-Status: Done.
 -->
 <p>We applied the host, HN subtype, and collection-year filters before
 alignment (see Section #). For each protein, we aligned the amino acid
 sequences encoded by the complete CDSs to estimate which positions
-correspond across isolates. We used this alignment to place codons from
-corresponding positions in the same feature column. Even in two amino
-acid sequences of equal length, residues at the same position before
-alignment may fall in different alignment columns.</p>
+correspond across isolates. Even in two amino acid sequences of equal
+length, residues at the same position before alignment may fall in
+different alignment columns. We used this alignment to place codons from
+corresponding positions in the same feature column.</p>
 <!--
 Which CDS records were retained for each protein, and how was the final protein
 alignment obtained?
@@ -374,14 +371,16 @@ TODO:
     alignment. Show the stop codon and distinguish an empty position before it
     (GAP) from one after it (AFTER_STOP).
 -->
-<p>For each protein, we first retained CDS lengths found in more than 2%
-of its unique complete CDS sequences (Fig. X). We aligned the distinct
-amino acid sequences encoded by those CDSs using MAFFT. A <em>gap
-pattern</em> is the set of columns in which an aligned protein sequence
-has a gap. We retained gap patterns found in more than 2% of the unique
-CDS sequences that passed the length filter. If any patterns were
-excluded, we realigned the remaining protein sequences to obtain the
-final alignment.</p>
+<p>Figure X shows how we selected complete CDS records for each protein
+and used the final protein alignment to encode their codons as features.
+For each protein, we first retained CDS lengths found in more than 2% of
+its unique complete CDS sequences. We aligned the distinct amino acid
+sequences encoded by those CDSs using MAFFT. A <em>gap pattern</em> is
+the set of columns in which an aligned protein sequence has a gap. We
+retained gap patterns found in more than 2% of the unique CDS sequences
+that passed the length filter. If any patterns were excluded, we
+realigned the remaining protein sequences to obtain the final
+alignment.</p>
 <!--
 Converting sequences into features.
 [Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
@@ -532,9 +531,9 @@ Variation in annual isolate counts and partial coverage of 2025.
 [Counts underlying Fig 2](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/isolate_counts.csv)
 TODO: add comment of low count in 2019-2020 due to covid.
 -->
-<p>The largest annual count was 11,108 isolates in 2024. Panels Fig.
-3{b,c} show the same annual totals, grouped by HN subtype in Fig. 2b and
-by host in Fig. 2c. The July 2025 release covers only part of 2025.</p>
+<p>The largest annual count was 11,108 isolates in 2024. Both panels
+show the same annual totals, grouped by HN subtype in Fig. 2b and by
+host in Fig. 2c. The July 2025 release covers only part of 2025.</p>
 <table>
 <tr>
 <td rowspan="2" valign="middle">

@@ -124,9 +124,9 @@ the study population.
 Source of the July 2025 GTO collection and what one isolate record contains.
 How the coding sequences were derived from the contigs.
 TODO:
-- (awaiting details from Jim): Describe how the July 2025 GTO collection was
-assembled and curated, and add the source Jim recommends citing.
-- Find script that derives nt_cds from nt_ctg, and explain the process here.
+  * (awaiting details from Jim): Describe how the July 2025 GTO collection
+    was assembled and curated, and add the source Jim recommends citing.
+  * Find script that derives nt_cds from nt_ctg, and explain the process here.
 -->
 We used the July 2025 GTO collection. Each file represents one IAV isolate
 and contains its contig sequences, protein sequences, quality information,
@@ -155,14 +155,13 @@ seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
 
 <!--
 Why we align the translated proteins before comparing codons.
-Status: Done.
 -->
 We applied the host, HN subtype, and collection-year filters before alignment
 (see Section #). For each protein, we aligned the amino acid sequences encoded
-by the complete CDSs to estimate which positions correspond across isolates. We
-used this alignment to place codons from corresponding positions in the same
-feature column. Even in two amino acid sequences of equal length, residues at
-the same position before alignment may fall in different alignment columns.
+by the complete CDSs to estimate which positions correspond across isolates.
+Even in two amino acid sequences of equal length, residues at the same position
+before alignment may fall in different alignment columns. We used this alignment
+to place codons from corresponding positions in the same feature column.
 
 <!--
 Which CDS records were retained for each protein, and how was the final protein
@@ -189,8 +188,10 @@ TODO:
     alignment. Show the stop codon and distinguish an empty position before it
     (GAP) from one after it (AFTER_STOP).
 -->
-For each protein, we first retained CDS lengths found in more than 2% of its
-unique complete CDS sequences (Fig. X). We aligned the distinct amino acid
+Figure X shows how we selected complete CDS records for each protein and used
+the final protein alignment to encode their codons as features. For each
+protein, we first retained CDS lengths found in more than 2% of its unique
+complete CDS sequences. We aligned the distinct amino acid
 sequences encoded by those CDSs using MAFFT. A *gap pattern* is the set of
 columns in which an aligned protein sequence has a gap. We retained gap
 patterns found in more than 2% of the unique CDS sequences that passed the
@@ -356,8 +357,8 @@ Variation in annual isolate counts and partial coverage of 2025.
 TODO: add comment of low count in 2019-2020 due to covid.
 -->
 The largest annual count was 11,108 isolates in 2024.
-Panels Fig. 3{b,c} show the same annual totals, grouped by HN subtype in
-Fig. 2b and by host in Fig. 2c. The July 2025 release covers only part of 2025.
+Both panels show the same annual totals, grouped by HN subtype in Fig. 2b and
+by host in Fig. 2c. The July 2025 release covers only part of 2025.
 
 <table>
   <tr>
