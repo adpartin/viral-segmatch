@@ -386,7 +386,7 @@ different codon values. We added one column after the final alignment
 column to accommodate terminal stop codons. Empty positions before a
 record’s stop codon were coded as <code>GAP</code> and those after it as
 <code>AFTER_STOP</code>.</p>
-<p><img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="800" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns."></p>
+<p><img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns."></p>
 <p><strong>Figure X. From complete CDS sequences to codon features for
 one protein.</strong></p>
 <ul>
@@ -573,176 +573,39 @@ because the source is the July 2025 release.</p>
 <!--
 <img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
 -->
-<h3 id="sequence-length-analysis">Sequence Length Analysis</h3>
-<ul>
-<li>[supp] Report sequence counts and lengths for the study population
-before alignment. The draft rows below include counts from the full July
-2025 source corpus. Replace them with study-population values before
-reporting this table. <a
-href="../docs/results/2026-09-07_cds_length_survey.md">Source-corpus CDS
-length survey</a></li>
-</ul>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 10%" />
-<col style="width: 7%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: right;">Segment ID</th>
-<th>Protein</th>
-<th style="text-align: right;">Unique CDS</th>
-<th style="text-align: right;">Complete CDS</th>
-<th style="text-align: right;">Min length</th>
-<th style="text-align: right;">Max length</th>
-<th style="text-align: right;">Mode length</th>
-<th style="text-align: right;">CDS lengths</th>
-<th style="text-align: right;">Complete CDS at mode</th>
-<th style="text-align: right;">Fraction @ mode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">1</td>
-<td>PB2</td>
-<td style="text-align: right;">67,341</td>
-<td style="text-align: right;">66,356</td>
-<td style="text-align: right;">2,199</td>
-<td style="text-align: right;">2,283</td>
-<td style="text-align: right;">2,280</td>
-<td style="text-align: right;">18</td>
-<td style="text-align: right;">66,210</td>
-<td style="text-align: right;">0.998</td>
-</tr>
-<tr>
-<td style="text-align: right;">…</td>
-<td>…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-<td style="text-align: right;">…</td>
-</tr>
-<tr>
-<td style="text-align: right;">8</td>
-<td>NS1</td>
-<td style="text-align: right;">38,039</td>
-<td style="text-align: right;">37,843</td>
-<td style="text-align: right;">609</td>
-<td style="text-align: right;">717</td>
-<td style="text-align: right;">693</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">21,576</td>
-<td style="text-align: right;">0.570</td>
-</tr>
-</tbody>
-</table>
-<h3 id="alignment-results-and-decisions">Alignment Results and
-Decisions</h3>
-<ul>
-<li>Equal CDS or protein length does not guarantee that residues at the
-same position correspond (insertions and deletions can shift homologous
-residues). In HA and NA, the two largest gap patterns come from CDS of
-the same length, yet their gaps fall in different columns.</li>
-<li>[Fig] Show one equal-length example from HA or NA, with the
-differing gap columns marked in two short alignment excerpts.</li>
-<li>[Text] The final NS1 alignment retained records of two different CDS
-lengths. This illustrates how records of different lengths can share one
-set of sites. <a
-href="../docs/results/2026-11-09_protein_alignment.md#ns1-segment-8">NS1
-results</a></li>
-<li>[supp] Report counts before and after retention for each protein and
-the breakdown by metadata group.
-<ul>
-<li>Stats of unique lengths (see the tables in
-<code>2026-11-09_protein_alignment.md</code>)</li>
-<li>Dominant lengths per protein</li>
-<li>Gap patterns per protein</li>
-</ul></li>
-</ul>
-<p>[supp] PB2 (segment 1). Detailed length and gap-pattern tables.</p>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 10%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-<col style="width: 10%" />
-</colgroup>
-<thead>
-<tr>
-<th>Source CDS length</th>
-<th style="text-align: right;">Isolates</th>
-<th style="text-align: right;">Unique CDS</th>
-<th style="text-align: right;">Unique proteins</th>
-<th style="text-align: right;">% of unique proteins</th>
-<th>Leading AA-gap columns</th>
-<th>Internal AA-gap columns</th>
-<th>Trailing AA-gap columns</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2280 nt</td>
-<td style="text-align: right;">60,413</td>
-<td style="text-align: right;">36,879</td>
-<td style="text-align: right;">15,230</td>
-<td style="text-align: right;">99.61%</td>
-<td>None</td>
-<td>7</td>
-<td>None</td>
-</tr>
-<tr>
-<td>17 other lengths</td>
-<td style="text-align: right;">61</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">60</td>
-<td style="text-align: right;">0.39%</td>
-<td>0 to 10</td>
-<td>6 to 31</td>
-<td>0 to 10</td>
-</tr>
-</tbody>
-</table>
-<p>The 759 aa sequences have 2 observed gap patterns:</p>
-<table>
-<thead>
-<tr>
-<th>Source CDS length</th>
-<th>AA gap columns</th>
-<th style="text-align: right;">AA residues</th>
-<th style="text-align: right;">Unique proteins</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2280 nt</td>
-<td>42–45, 348, 575, 678</td>
-<td style="text-align: right;">759</td>
-<td style="text-align: right;">15,229</td>
-</tr>
-<tr>
-<td>2280 nt</td>
-<td>42–45, 348, 582, 678</td>
-<td style="text-align: right;">759</td>
-<td style="text-align: right;">1</td>
-</tr>
-</tbody>
-</table>
+<h3 id="cds-lengths-and-protein-alignment">CDS Lengths and Protein
+Alignment</h3>
+<!--
+What the reader should learn: how much CDS length varied before filtering and
+how many isolates with a complete CDS for each protein were retained.
+How to present it: report the range here and give all eight proteins in the supplementary table.
+[Study-population counts](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+-->
+<p>Within the study population, the number of distinct complete CDS
+lengths ranged from 2 for NP and M1 to 18 for PB2 and PB1. For each of
+the eight proteins, the length and gap-pattern filters retained more
+than 97% of the isolates with a complete CDS for that protein. Retention
+was lowest for NS1, with 59,059 of 60,654 isolates retained (97.37%).
+The <a href="#cds-lengths-and-retention-by-protein">supplementary
+table</a> gives the counts for all eight proteins.</p>
+<!--
+What the reader should learn: equal CDS lengths can yield different gap patterns,
+and records of different CDS lengths can share corresponding positions.
+How to present it: illustrate the first finding with one alignment excerpt and
+use NS1 as the example of the second finding.
+[Alignment findings](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+-->
+<p>For both HA and NA, some amino acid sequences encoded by CDSs of
+equal length had gaps in different alignment columns. Thus, the same
+position in two unaligned sequences could correspond to different
+positions in the alignment. For NS1, the final alignment retained
+records with CDS lengths of both 660 and 693 nucleotides. The proteins
+encoded by the shorter CDSs had gaps only at the end of the alignment,
+so the shared portion could be represented by the same codon feature
+columns.</p>
+<p>[Figure placeholder] Show two short excerpts from the final HA or NA
+alignment. Choose two records with the same CDS length and mark the
+columns where their gap patterns differ.</p>
 <h3 id="performance-across-hosts-subtypes-and-years">Performance across
 hosts, subtypes, and years <!-- Task 2 --></h3>
 <ul>
@@ -837,6 +700,83 @@ when interpreting a score.</p>
 <ul>
 <li>[supp] Additional alignment examples.</li>
 </ul>
+<h3 id="cds-lengths-and-retention-by-protein">CDS lengths and retention
+by protein</h3>
+<p>[supp] Each row counts study isolates with a complete CDS for the
+indicated protein. Distinct CDS lengths were counted before the length
+filter. The last column counts isolates remaining after both the length
+and gap-pattern filters.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Protein</th>
+<th style="text-align: right;">Distinct CDS lengths</th>
+<th style="text-align: right;">Isolates with a complete CDS</th>
+<th style="text-align: right;">Isolates retained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PB2</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">60,474</td>
+<td style="text-align: right;">60,412</td>
+</tr>
+<tr>
+<td>PB1</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">56,093</td>
+<td style="text-align: right;">56,040</td>
+</tr>
+<tr>
+<td>PA</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">60,396</td>
+<td style="text-align: right;">60,332</td>
+</tr>
+<tr>
+<td>HA</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">60,282</td>
+<td style="text-align: right;">59,807</td>
+</tr>
+<tr>
+<td>NP</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60,040</td>
+<td style="text-align: right;">60,039</td>
+</tr>
+<tr>
+<td>NA</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">59,856</td>
+<td style="text-align: right;">59,129</td>
+</tr>
+<tr>
+<td>M1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">60,566</td>
+<td style="text-align: right;">60,565</td>
+</tr>
+<tr>
+<td>NS1</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">60,654</td>
+<td style="text-align: right;">59,059</td>
+</tr>
+</tbody>
+</table>
+<!--
+[Source for both counts and lengths](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+Supplementary material to consider: retention by metadata group and detailed
+length and gap-pattern tables, including the PB2 example in the source report.
+-->
 <h3 id="lightgbm-settings">LightGBM settings</h3>
 <p>[supp] Settings shared by the multi-group and single-group
 models.</p>

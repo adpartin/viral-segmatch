@@ -146,6 +146,7 @@ H1N1 and H3N2 circulate seasonally in humans, and both subtypes
 also circulate in swine [@cdc-flu-types; @aphis-swine-influenza].
 H5N1 has caused recurrent outbreaks in poultry [@who-avian-influenza].
 
+
 ### Protein Sequence Alignment and Per-Site Codon Features
 
 <!--
@@ -211,6 +212,7 @@ after it as `AFTER_STOP`.
 - [supp] Worked example mapping an aligned protein back to its codons. Show
   an internal gap (`GAP`), the stop codon itself, and a column after the stop
   (`AFTER_STOP`). [Feature definitions](../docs/methods/glossary.md#per-site-features)
+
 
 ### Dataset Construction for a Schema Pair
 
@@ -299,6 +301,7 @@ See relevant text in:
   - "Dataset build steps" in paper plan v1
   - "Dataset construction and size" paper plan v2
 
+
 ### A single metadata group dataset derived from the Task 2 population Task 2
 
 - Para 1. Describe the objective.
@@ -308,7 +311,6 @@ See relevant text in:
     training negatives are redrawn?
 - Para 2. Describe the process of extracting the Human/H3N2/2024 group Task 2
   dataset.
-
 
 
 ### Model Training and Evaluation
@@ -329,6 +331,8 @@ For the comparison within Human/H3N2/2024, both models scored the same test pair
 in each fold. We subtracted the multi-group score from the single-group score in
 each fold, then summarized the five paired differences by their mean and sample
 standard deviation.
+
+
 
 ## Results
 
@@ -385,51 +389,40 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 -->
 
 
-### Sequence Length Analysis
+### CDS Lengths and Protein Alignment
 
-- [supp] Report sequence counts and lengths for the study population before
-  alignment. The draft rows below include counts from the full July 2025 source
-  corpus. Replace them with study-population values before reporting this table.
-  [Source-corpus CDS length survey](../docs/results/2026-09-07_cds_length_survey.md)
+<!--
+How much CDS length varied before filtering and how many isolates with a
+complete CDS for each protein were retained.
+How to present it: report the range here and give all eight proteins in the
+supplementary table.
+[Study-population counts](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+-->
+Within the study population, the number of distinct complete CDS lengths ranged
+from 2 for NP and M1 to 18 for PB2 and PB1. For each of the eight proteins, the
+length and gap-pattern filters retained more than 97% of the isolates with a
+complete CDS for that protein. Retention was lowest for NS1, with 59,059 of
+60,654 isolates retained (97.37%). The [supplementary table](#cds-lengths-and-retention-by-protein)
+gives the counts for all eight proteins.
 
-| Segment ID | Protein | Unique CDS | Complete CDS | Min length | Max length | Mode length | CDS lengths | Complete CDS at mode | Fraction @ mode | 
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | PB2 | 67,341 | 66,356 | 2,199 | 2,283 | 2,280 | 18 | 66,210 | 0.998 |
-| ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
-| 8 | NS1 | 38,039 | 37,843 | 609 | 717 | 693 | 16 | 21,576 | 0.570 |
+<!--
+Equal CDS lengths can yield different gap patterns, and records of different
+CDS lengths can share corresponding positions.
+How to present it: illustrate the first finding with one alignment excerpt and
+use NS1 as the example of the second finding.
+[Alignment findings](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+-->
+For both HA and NA, some amino acid sequences encoded by CDSs of equal length
+had gaps in different alignment columns. Thus, the same position in two
+unaligned sequences could correspond to different positions in the alignment.
+For NS1, the final alignment retained records with CDS lengths of both 660 and
+693 nucleotides. The proteins encoded by the shorter CDSs had gaps only at the
+end of the alignment, so the shared portion could be represented by the same
+codon feature columns.
 
-
-### Alignment Results and Decisions
-
-- Equal CDS or protein length does not guarantee that residues at the same
-  position correspond (insertions and deletions can shift homologous residues).
-  In HA and NA, the two largest gap patterns come from CDS of the same length,
-  yet their gaps fall in different columns.
-- [Fig] Show one equal-length example from HA or NA, with the differing gap
-  columns marked in two short alignment excerpts.
-- [Text] The final NS1 alignment retained records of two different CDS lengths.
-  This illustrates how records of different lengths can share one set of sites.
-  [NS1 results](../docs/results/2026-11-09_protein_alignment.md#ns1-segment-8)
-- [supp] Report counts before and after retention for each protein and the
-  breakdown by metadata group.
-  - Stats of unique lengths (see the tables in `2026-11-09_protein_alignment.md`)
-  - Dominant lengths per protein
-  - Gap patterns per protein
-
-[supp] PB2 (segment 1). Detailed length and gap-pattern tables.
-
-| Source CDS length | Isolates | Unique CDS | Unique proteins | % of unique proteins | Leading AA-gap columns | Internal AA-gap columns | Trailing AA-gap columns |
-|---|---:|---:|---:|---:|---|---|---|
-| 2280 nt | 60,413 | 36,879 | 15,230 | 99.61% | None | 7 | None |
-| 17 other lengths | 61 | 60 | 60 | 0.39% | 0 to 10 | 6 to 31 | 0 to 10 |
-
-The 759 aa sequences have 2 observed gap patterns:
-
-| Source CDS length | AA gap columns | AA residues | Unique proteins |
-|---|---|---:|---:|
-| 2280 nt | 42–45, 348, 575, 678 | 759 | 15,229 |
-| 2280 nt | 42–45, 348, 582, 678 | 759 | 1 |
-
+[`Figure placeholder`] Show two short excerpts from the final HA or NA alignment.
+Choose two records with the same CDS length and mark the columns where their
+gap patterns differ.
 
 
 ### Performance across hosts, subtypes, and years <!-- Task 2 -->
@@ -526,6 +519,29 @@ a score.
 ## Supplementary Materials
 
 - [supp] Additional alignment examples.
+
+### CDS lengths and retention by protein
+
+[supp] Each row counts study isolates with a complete CDS for the indicated
+protein. Distinct CDS lengths were counted before the length filter. The last
+column counts isolates remaining after both the length and gap-pattern filters.
+
+| Protein | Distinct CDS lengths | Isolates with a complete CDS | Isolates retained |
+|---|---:|---:|---:|
+| PB2 | 18 | 60,474 | 60,412 |
+| PB1 | 18 | 56,093 | 56,040 |
+| PA | 14 | 60,396 | 60,332 |
+| HA | 10 | 60,282 | 59,807 |
+| NP | 2 | 60,040 | 60,039 |
+| NA | 16 | 59,856 | 59,129 |
+| M1 | 2 | 60,566 | 60,565 |
+| NS1 | 16 | 60,654 | 59,059 |
+
+<!--
+[Source for both counts and lengths](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+Supplementary material to consider: retention by metadata group and detailed
+length and gap-pattern tables, including the PB2 example in the source report.
+-->
 
 ### LightGBM settings
 
