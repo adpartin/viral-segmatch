@@ -191,41 +191,39 @@
     }  </style>
 </head>
 <body>
-<h1 id="paper-outline">Paper outline</h1>
+<h1 id="paper-segment-matching">Paper: Segment Matching</h1>
+<h2 id="notes">Notes</h2>
 <ul>
-<li>Before each new manuscript paragraph, add a short HTML comment
-naming its topic. Add a TODO in the same comment when a specific action
-is needed.</li>
-<li>For each analysis described in Methods, indicate where its findings
-will appear in Results (in the text, a figure, or a table).</li>
+<li>For each paragraph, a short HTML comment should be added that
+describes the main idea. A TODO in the same comment is a work remained
+to be done.</li>
 <li>Mark proposed supplementary material with [supp].</li>
-<li>Most of the methods and results are described in the <a
-href="../docs/plans/2026-11-24_paper_plan_v2.md">paper plan v2</a>.</li>
-<li>Use Task 2, Task 1A, and Task 1B as working labels in the plans and
-outline so results can be traced to their source. Use descriptive
-headings in the manuscript.</li>
-<li>Intsead of “influenza A” say IAV.</li>
-<li>Coding Sequence (CDS); Coding Sequences (CDSs);</li>
+<li>Most of the methods and results are described in paper plans <a
+href="../docs/plans/2026-10-08_paper_plan.md">v1</a> and <a
+href="../docs/plans/2026-11-24_paper_plan_v2.md">v2</a></li>
+<li>We can use Task 2, Task 1A, and Task 1B as working labels in the
+plans and comments paper.md so results can be traced to their source.
+But in the actual text of paper.md we’ll alternative a different
+terminology.</li>
+<li>Abbreviations: Influenza A (IAV), Coding Sequence (CDS), Coding
+Sequences (CDSs), …</li>
 </ul>
 <p>Settings used throughout, unless a section says otherwise:</p>
 <ul>
 <li><strong>Task 2 population</strong>: The population covers 4 hosts
 (Human, Swine, Chicken, Duck), 3 HN subtypes (H3N2, H1N1, H5N1), and
-2010–2025. Eligibility is checked separately for each schema pair. The
-<em>multi-group model</em> is fitted using the training and validation
-splits from all retained metadata groups for that schema pair and
-fold.</li>
-<li><strong>Task 1 population</strong>: The Human/H3N2/2024 pairs are
+2010–2025. The <em>multi-group model</em> is fitted on this
+population.</li>
+<li><strong>Task 1 population</strong>: The Human/H3N2/2024 pairs
 extracted from each Task 2 dataset, preserving their fold and split
-assignments. The <em>single-group model</em> is fitted using only the
-training and validation pairs from this metadata group.</li>
-<li><strong>Features</strong>: codon features from the protein
-alignments.</li>
+assignments. The <em>single-group model</em> is fitted on this
+population.</li>
+<li><strong>Features</strong>: encoded codon features after protein
+sequence alignments.</li>
 <li><strong>Model</strong>: LightGBM on the concatenated slot features
 <code>[x_A, x_B]</code>.</li>
 <li><strong>Negatives</strong>: matched balanced-usage negatives
-(<code>matched_balanced_usage_negatives</code>), one per positive, in
-task 2 and task 1 populations.</li>
+(<code>matched_balanced_usage_negatives</code>), one per positive.</li>
 <li><strong>Metric</strong>: F1 macro, Precision, Recall, AUC-PR,
 AUC-ROC, Brier.</li>
 </ul>
@@ -238,24 +236,32 @@ AUC-ROC, Brier.</li>
 5) Approach, plan of attack, proposed solution
 -->
 <p><strong>1st para</strong>. Background (known info). - [JD] Why IAV is
-bad? – [AP] generic - [JD] What is being done to monitor IAV? – [AP]
-“monitoring” should be related to having the whole genome available. -
-[JD] Explain that it has 8 segments. – [AP] mention “whole genome” -
-[JD] Explain that H and N typing is done from segs 4 and 6. – [AP] why
-is it important to emphasize this? - [AP] <strong>Message</strong>: IAV
-is bad; whole genome consists of 8 segments; advances in sequencing
-technologies allow to utilize computational methods to study … , analyze
-…, prepare for … - [Fig_1a] IAV Anatomy (simple schematic). The goal is
-to show that an isolate consists of 8 segments, and each segment has a
-major protein representing it. - [AP] Finish with: …</p>
+bad? - [JD] What is being done to monitor IAV? – [AP] Clarify what
+“monitoring” refers to. Whatever it covers, frame it around the need for
+whole-genome sequences. [Ask JD] - [JD] Explain that it has 8 segments.
+– [AP] Use the phrase “whole genome”. - [JD] Explain that H and N typing
+is done from segs 4 and 6. – [AP] Ask JD: The HN label comes from
+segments 4 and 6. Do you mean that the other six segments are less
+sequenced or studied? - [AP] <strong>Message</strong>: IAV causes
+recurring epidemics in humans and outbreaks in animals. Its whole genome
+is 8 segments, each encoding a major protein (Fig_1a). The HxNy subtype
+is read from segments 4 and 6, so it labels 2 of the 8. Sequencing
+advances have produced large public collections of IAV sequences, which
+makes computational analysis at whole-genome scale possible. - TODO:
+cite the claims on epidemics, outbreaks and collection size. - [AP]
+Finish with: whole-genome analysis depends on knowing which segments
+belong to the same isolate.</p>
 <p><strong>2nd para</strong>. Knowledge gap (unknown info). - [JD] How
 wastewater monitoring is being done for flu? - [JD] What can and cannot
-be done? – [AP] What does it mean? - [AP] <strong>Message</strong>:
-provide reasons/applications why having seqs of the whole IAV genome is
-useful. - [AP] Balance “wastewater” with other “pain points” (data
-remidiation, evolutionary analysis/studies/understanding). Focusing on a
-specific application may trigger reviewers to request a use case
-demonstration with real data. - [AP] Finish with: …</p>
+be done? – [AP] Ask JD: “Does this refer to wastewater specifically,
+meaning what wastewater sequencing can recover versus what it cannot,
+such as assigning segments to individual isolates? Or did you mean
+surveillance more broadly?” - [AP] <strong>Message</strong>: provide
+reasons/applications why having seqs of the whole IAV genome is useful.
+- [AP] Balance “wastewater” with other “pain points” (data remidiation,
+evolutionary analysis/studies/understanding). Focusing on a specific
+application may trigger reviewers to request a use case demonstration
+with real data. - [AP] Finish with: …</p>
 <p><strong>3rd para</strong>. - [JD] What has been done in the past for
 metagenomic binning of segmented viruses? – [AP] does “metagenomic
 binning” refer to methods match segments? - [JD] If nothing has been
@@ -341,11 +347,12 @@ Why we align the translated proteins before comparing codons.
 -->
 <p>We applied the host, HN subtype, and collection-year filters before
 alignment (see Section #). For each protein, we aligned the amino acid
-sequences encoded by the complete CDSs to estimate which positions
-correspond across isolates. Even in two amino acid sequences of equal
-length, residues at the same position before alignment may fall in
-different alignment columns. We used this alignment to place codons from
-corresponding positions in the same feature column.</p>
+sequences translated from complete CDSs to estimate which positions
+correspond across isolates. Even when two amino acid sequences have the
+same length, residues at the same position in the unaligned sequences
+may fall in different columns after alignment. We used this alignment to
+place codons from corresponding positions in the same feature
+column.</p>
 <!--
 Which CDS records were retained for each protein, and how was the final protein
 alignment obtained?
@@ -372,11 +379,13 @@ TODO:
     (GAP) from one after it (AFTER_STOP).
 -->
 <p>Figure X shows how we selected complete CDS records for each protein
-and used the final protein alignment to encode their codons as features.
-For each protein, we first retained CDS lengths found in more than 2% of
-its unique complete CDS sequences. We aligned the distinct amino acid
-sequences encoded by those CDSs using MAFFT. A <em>gap pattern</em> is
-the set of columns in which an aligned protein sequence has a gap. We
+and used the final protein alignment to place their codons in feature
+columns. For each protein, we first retained CDS lengths found in more
+than 2% of its unique complete CDS sequences. We used MAFFT to align the
+distinct amino acid sequences translated from those CDSs. A <em>gap
+pattern</em> is defined by the columns in which an aligned protein
+sequence has gaps. Sequences with gaps in exactly the same columns share
+a pattern. Sequences with no gaps also share a single pattern. We
 retained gap patterns found in more than 2% of the unique CDS sequences
 that passed the length filter. If any patterns were excluded, we
 realigned the remaining protein sequences to obtain the final
@@ -386,18 +395,18 @@ Converting sequences into features.
 [Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
 -->
 <p>Each column of the final protein alignment defined one codon feature.
-For each retained record with a residue in that column, the feature
-value was the original codon encoding the residue. Two records could
-therefore have the same amino acid at a corresponding position but
-different codon values. We added one column after the final alignment
-column to accommodate terminal stop codons. Empty positions before a
-record’s stop codon were coded as <code>GAP</code> and those after it as
+For each retained record, we placed the original codon for each residue
+in the corresponding alignment column. Two records could therefore have
+the same amino acid at a corresponding position but different codon
+values. We added one column after the final alignment column to
+accommodate terminal stop codons. Empty positions before a record’s stop
+codon were coded as <code>GAP</code> and those after it as
 <code>AFTER_STOP</code>. See section S# for an illustrated example of
 protein alignment and codon encoding (<code>TODO</code>).</p>
 <p><img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns."></p>
 <p><strong>Figure X. A flowchart showing the process of selecting
-complete CDS records for one protein and using the protein alignment to
-encode their codons as features.</strong></p>
+complete CDS records for one protein and placing their original codons
+in the corresponding alignment columns.</strong></p>
 <h3 id="dataset-construction-for-a-schema-pair">Dataset Construction for
 a Schema Pair</h3>
 <!-- The unit of focus here is a schema pair. -->
@@ -408,7 +417,7 @@ respective final alignments (<a href="#fig-dataset-build">Fig. Y, steps
 3–5</a>). The two CDS sequences from that isolate formed a positive
 pair. If several isolates contributed the same pair of nucleotide
 sequences, we counted it once. From the distinct pairs, we used
-Hopcroft–Karp matching to select the largest set in which each PB1
+Hopcroft–Karp (HK) matching to select the largest set in which each PB1
 sequence and each HA sequence occurred at most once in its respective
 slot.</p>
 <!-- What a negative label means and how negatives were matched to positives. -->
