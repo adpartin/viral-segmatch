@@ -235,7 +235,7 @@ AUC-ROC, Brier.</li>
 4) Hypothesis, question, aim, purpose statement
 5) Approach, plan of attack, proposed solution
 -->
-<p><strong>1st para</strong>. Background (known info). - [JD] Why IAV is
+<p><code>Paragraph 1. Background (known info).</code> - [JD] Why IAV is
 bad? - [JD] What is being done to monitor IAV? – [AP] Clarify what
 “monitoring” refers to. Whatever it covers, frame it around the need for
 whole-genome sequences. [Ask JD] - [JD] Explain that it has 8 segments.
@@ -248,20 +248,24 @@ is 8 segments, each encoding a major protein (Fig_1a). The HxNy subtype
 is read from segments 4 and 6, so it labels 2 of the 8. Sequencing
 advances have produced large public collections of IAV sequences, which
 makes computational analysis at whole-genome scale possible. - TODO:
-cite the claims on epidemics, outbreaks and collection size. - [AP]
-Finish with: whole-genome analysis depends on knowing which segments
-belong to the same isolate.</p>
-<p><strong>2nd para</strong>. Knowledge gap (unknown info). - [JD] How
+find relevant citations. - TODO: cite the claims on epidemics, outbreaks
+and collection size. - [AP] Finish with: whole-genome analysis depends
+on knowing which segments belong to the same isolate.</p>
+<p><code>Paragraph 2. Knowledge gap (unknown info).</code> - [JD] How
 wastewater monitoring is being done for flu? - [JD] What can and cannot
-be done? – [AP] Ask JD: “Does this refer to wastewater specifically,
-meaning what wastewater sequencing can recover versus what it cannot,
-such as assigning segments to individual isolates? Or did you mean
-surveillance more broadly?” - [AP] <strong>Message</strong>: provide
-reasons/applications why having seqs of the whole IAV genome is useful.
-- [AP] Balance “wastewater” with other “pain points” (data remidiation,
-evolutionary analysis/studies/understanding). Focusing on a specific
-application may trigger reviewers to request a use case demonstration
-with real data. - [AP] Finish with: …</p>
+be done? – [AP] Ask JD: Does this refer to wastewater specifically,
+meaning what wastewater sequencing can recover, such as assigning
+segments to individual isolates? - [AP] <strong>Message</strong>: Whole
+genomes could be essential for reassortment and evolutionary analysis.
+Moreover, segments often arrive without a reliable link to an isolate.
+This happens in mixed or environmental samples such as wastewater, where
+several isolates contribute sequences to one sample, and in public
+records where segments were assembled or deposited separately. No
+established method decides whether two segments came from the same
+isolate. - TODO: find relevant citations. - TODO: keep wastewater as one
+example among several to balance it with other “pain points”. - [AP]
+Finish with: this leaves the pairing question open. Given two segments,
+did they come from the same isolate?</p>
 <p><strong>3rd para</strong>. - [JD] What has been done in the past for
 metagenomic binning of segmented viruses? – [AP] does “metagenomic
 binning” refer to methods match segments? - [JD] If nothing has been
@@ -351,8 +355,8 @@ sequences translated from complete CDSs to estimate which positions
 correspond across isolates. Even when two amino acid sequences have the
 same length, residues at the same position in the unaligned sequences
 may fall in different columns after alignment. We used this alignment to
-place codons from corresponding positions in the same feature
-column.</p>
+place codons from corresponding positions in the same feature column
+(further discussed in Section #).</p>
 <!--
 Which CDS records were retained for each protein, and how was the final protein
 alignment obtained?
@@ -382,13 +386,13 @@ TODO:
 and used the final protein alignment to place their codons in feature
 columns. For each protein, we first retained CDS lengths found in more
 than 2% of its unique complete CDS sequences. We used MAFFT to align the
-distinct amino acid sequences translated from those CDSs. A <em>gap
-pattern</em> is defined by the columns in which an aligned protein
-sequence has gaps. Sequences with gaps in exactly the same columns share
-a pattern. Sequences with no gaps also share a single pattern. We
-retained gap patterns found in more than 2% of the unique CDS sequences
-that passed the length filter. If any patterns were excluded, we
-realigned the remaining protein sequences to obtain the final
+distinct amino acid sequences translated from those CDSs. Within each
+protein alignment, we grouped sequences by their <em>gap pattern</em>,
+defined as the set of columns in which a sequence has a gap. If all
+sequences aligned without gaps, we counted this scenario as one pattern.
+We retained gap patterns found in more than 2% of the unique CDS
+sequences that passed the length filter. If any patterns were excluded,
+we realigned the remaining protein sequences to obtain the final
 alignment.</p>
 <!--
 Converting sequences into features.
@@ -630,20 +634,24 @@ positives across the five test folds. Each positive occurred in one test
 fold, and each fold had as many test negatives as positives. “Features”
 counts the codon features from both slots combined. Scores are the mean
 ± sample standard deviation across the five folds.</p>
-<table>
+<table style="width:100%;">
 <colgroup>
-<col style="width: 8%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
-<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
 </colgroup>
 <thead>
 <tr>
+<th style="text-align: right;">#</th>
+<th>Pair ID</th>
 <th>Schema pair</th>
 <th style="text-align: right;">Test positives</th>
 <th style="text-align: right;">Features</th>
@@ -657,6 +665,8 @@ counts the codon features from both slots combined. Scores are the mean
 </thead>
 <tbody>
 <tr>
+<td style="text-align: right;">1</td>
+<td>1-2</td>
 <td>PB2-PB1</td>
 <td style="text-align: right;">27,769</td>
 <td style="text-align: right;">1,519</td>
@@ -668,6 +678,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.105 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">2</td>
+<td>1-3</td>
 <td>PB2-PA</td>
 <td style="text-align: right;">28,435</td>
 <td style="text-align: right;">1,477</td>
@@ -679,6 +691,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.108 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">3</td>
+<td>1-4</td>
 <td>PB2-HA</td>
 <td style="text-align: right;">28,028</td>
 <td style="text-align: right;">1,342</td>
@@ -690,6 +704,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.105 ± 0.002</td>
 </tr>
 <tr>
+<td style="text-align: right;">4</td>
+<td>1-5</td>
 <td>PB2-NP</td>
 <td style="text-align: right;">22,962</td>
 <td style="text-align: right;">1,259</td>
@@ -701,6 +717,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.118 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">5</td>
+<td>1-6</td>
 <td>PB2-NA</td>
 <td style="text-align: right;">25,346</td>
 <td style="text-align: right;">1,254</td>
@@ -712,6 +730,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.111 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">6</td>
+<td>1-7</td>
 <td>PB2-M1</td>
 <td style="text-align: right;">13,049</td>
 <td style="text-align: right;">1,013</td>
@@ -723,6 +743,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.148 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">7</td>
+<td>1-8</td>
 <td>PB2-NS1</td>
 <td style="text-align: right;">15,366</td>
 <td style="text-align: right;">991</td>
@@ -734,6 +756,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.143 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">8</td>
+<td>2-3</td>
 <td>PB1-PA</td>
 <td style="text-align: right;">26,891</td>
 <td style="text-align: right;">1,476</td>
@@ -745,6 +769,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.106 ± 0.002</td>
 </tr>
 <tr>
+<td style="text-align: right;">9</td>
+<td>2-4</td>
 <td>PB1-HA</td>
 <td style="text-align: right;">26,613</td>
 <td style="text-align: right;">1,341</td>
@@ -756,6 +782,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.107 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">10</td>
+<td>2-5</td>
 <td>PB1-NP</td>
 <td style="text-align: right;">21,992</td>
 <td style="text-align: right;">1,258</td>
@@ -767,6 +795,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.116 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">11</td>
+<td>2-6</td>
 <td>PB1-NA</td>
 <td style="text-align: right;">24,227</td>
 <td style="text-align: right;">1,253</td>
@@ -778,6 +808,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.112 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">12</td>
+<td>2-7</td>
 <td>PB1-M1</td>
 <td style="text-align: right;">12,637</td>
 <td style="text-align: right;">1,012</td>
@@ -789,6 +821,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.151 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">13</td>
+<td>2-8</td>
 <td>PB1-NS1</td>
 <td style="text-align: right;">14,788</td>
 <td style="text-align: right;">990</td>
@@ -800,6 +834,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.141 ± 0.006</td>
 </tr>
 <tr>
+<td style="text-align: right;">14</td>
+<td>3-4</td>
 <td>PA-HA</td>
 <td style="text-align: right;">27,163</td>
 <td style="text-align: right;">1,299</td>
@@ -811,6 +847,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.106 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">15</td>
+<td>3-5</td>
 <td>PA-NP</td>
 <td style="text-align: right;">22,496</td>
 <td style="text-align: right;">1,216</td>
@@ -822,6 +860,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.116 ± 0.001</td>
 </tr>
 <tr>
+<td style="text-align: right;">16</td>
+<td>3-6</td>
 <td>PA-NA</td>
 <td style="text-align: right;">24,746</td>
 <td style="text-align: right;">1,211</td>
@@ -833,6 +873,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.113 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">17</td>
+<td>3-7</td>
 <td>PA-M1</td>
 <td style="text-align: right;">12,888</td>
 <td style="text-align: right;">970</td>
@@ -844,6 +886,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.156 ± 0.007</td>
 </tr>
 <tr>
+<td style="text-align: right;">18</td>
+<td>3-8</td>
 <td>PA-NS1</td>
 <td style="text-align: right;">15,050</td>
 <td style="text-align: right;">948</td>
@@ -855,6 +899,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.140 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">19</td>
+<td>4-5</td>
 <td>HA-NP</td>
 <td style="text-align: right;">22,041</td>
 <td style="text-align: right;">1,081</td>
@@ -866,6 +912,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.119 ± 0.006</td>
 </tr>
 <tr>
+<td style="text-align: right;">20</td>
+<td>4-6</td>
 <td>HA-NA</td>
 <td style="text-align: right;">24,515</td>
 <td style="text-align: right;">1,076</td>
@@ -877,6 +925,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.106 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">21</td>
+<td>4-7</td>
 <td>HA-M1</td>
 <td style="text-align: right;">12,587</td>
 <td style="text-align: right;">835</td>
@@ -888,6 +938,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.154 ± 0.006</td>
 </tr>
 <tr>
+<td style="text-align: right;">22</td>
+<td>4-8</td>
 <td>HA-NS1</td>
 <td style="text-align: right;">14,762</td>
 <td style="text-align: right;">813</td>
@@ -899,6 +951,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.146 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">23</td>
+<td>5-6</td>
 <td>NP-NA</td>
 <td style="text-align: right;">20,509</td>
 <td style="text-align: right;">993</td>
@@ -910,6 +964,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.123 ± 0.002</td>
 </tr>
 <tr>
+<td style="text-align: right;">24</td>
+<td>5-7</td>
 <td>NP-M1</td>
 <td style="text-align: right;">11,590</td>
 <td style="text-align: right;">752</td>
@@ -921,6 +977,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.156 ± 0.007</td>
 </tr>
 <tr>
+<td style="text-align: right;">25</td>
+<td>5-8</td>
 <td>NP-NS1</td>
 <td style="text-align: right;">13,326</td>
 <td style="text-align: right;">730</td>
@@ -932,6 +990,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.148 ± 0.004</td>
 </tr>
 <tr>
+<td style="text-align: right;">26</td>
+<td>6-7</td>
 <td>NA-M1</td>
 <td style="text-align: right;">12,109</td>
 <td style="text-align: right;">747</td>
@@ -943,6 +1003,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.158 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">27</td>
+<td>6-8</td>
 <td>NA-NS1</td>
 <td style="text-align: right;">14,016</td>
 <td style="text-align: right;">725</td>
@@ -954,6 +1016,8 @@ counts the codon features from both slots combined. Scores are the mean
 <td style="text-align: right;">0.145 ± 0.003</td>
 </tr>
 <tr>
+<td style="text-align: right;">28</td>
+<td>7-8</td>
 <td>M1-NS1</td>
 <td style="text-align: right;">8,964</td>
 <td style="text-align: right;">484</td>
@@ -985,17 +1049,21 @@ pairs.</strong> Both score columns use only this group’s test pairs. The
 paired difference is the single-group score minus the multi-group score
 within each fold. Values are the mean ± sample standard deviation across
 the five folds.</p>
-<table>
+<table style="width:100%;">
 <colgroup>
 <col style="width: 13%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
-<col style="width: 17%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
 </colgroup>
 <thead>
 <tr>
+<th style="text-align: right;">#</th>
+<th>Pair ID</th>
 <th>Schema pair</th>
 <th style="text-align: right;">Test positives</th>
 <th style="text-align: right;">SG F1 macro</th>
@@ -1006,6 +1074,8 @@ the five folds.</p>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: right;">1</td>
+<td>1-2</td>
 <td>PB2-PB1</td>
 <td style="text-align: right;">1,325</td>
 <td style="text-align: right;">0.888 ± 0.016</td>
@@ -1014,6 +1084,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.008 ± 0.008</td>
 </tr>
 <tr>
+<td style="text-align: right;">2</td>
+<td>1-3</td>
 <td>PB2-PA</td>
 <td style="text-align: right;">1,895</td>
 <td style="text-align: right;">0.832 ± 0.014</td>
@@ -1022,6 +1094,8 @@ the five folds.</p>
 <td style="text-align: right;">+0.017 ± 0.007</td>
 </tr>
 <tr>
+<td style="text-align: right;">3</td>
+<td>1-4</td>
 <td>PB2-HA</td>
 <td style="text-align: right;">1,911</td>
 <td style="text-align: right;">0.891 ± 0.015</td>
@@ -1030,6 +1104,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.002 ± 0.008</td>
 </tr>
 <tr>
+<td style="text-align: right;">4</td>
+<td>1-5</td>
 <td>PB2-NP</td>
 <td style="text-align: right;">1,381</td>
 <td style="text-align: right;">0.815 ± 0.020</td>
@@ -1038,6 +1114,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.006 ± 0.013</td>
 </tr>
 <tr>
+<td style="text-align: right;">5</td>
+<td>1-6</td>
 <td>PB2-NA</td>
 <td style="text-align: right;">1,609</td>
 <td style="text-align: right;">0.871 ± 0.018</td>
@@ -1046,6 +1124,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.012 ± 0.012</td>
 </tr>
 <tr>
+<td style="text-align: right;">6</td>
+<td>1-7</td>
 <td>PB2-M1</td>
 <td style="text-align: right;">623</td>
 <td style="text-align: right;">0.752 ± 0.041</td>
@@ -1054,6 +1134,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.013 ± 0.027</td>
 </tr>
 <tr>
+<td style="text-align: right;">7</td>
+<td>1-8</td>
 <td>PB2-NS1</td>
 <td style="text-align: right;">871</td>
 <td style="text-align: right;">0.696 ± 0.042</td>
@@ -1062,6 +1144,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.011 ± 0.033</td>
 </tr>
 <tr>
+<td style="text-align: right;">8</td>
+<td>2-3</td>
 <td>PB1-PA</td>
 <td style="text-align: right;">1,257</td>
 <td style="text-align: right;">0.844 ± 0.025</td>
@@ -1070,6 +1154,8 @@ the five folds.</p>
 <td style="text-align: right;">+0.001 ± 0.019</td>
 </tr>
 <tr>
+<td style="text-align: right;">9</td>
+<td>2-4</td>
 <td>PB1-HA</td>
 <td style="text-align: right;">1,305</td>
 <td style="text-align: right;">0.899 ± 0.014</td>
@@ -1078,6 +1164,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.001 ± 0.006</td>
 </tr>
 <tr>
+<td style="text-align: right;">10</td>
+<td>2-5</td>
 <td>PB1-NP</td>
 <td style="text-align: right;">963</td>
 <td style="text-align: right;">0.807 ± 0.051</td>
@@ -1086,6 +1174,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.002 ± 0.035</td>
 </tr>
 <tr>
+<td style="text-align: right;">11</td>
+<td>2-6</td>
 <td>PB1-NA</td>
 <td style="text-align: right;">1,140</td>
 <td style="text-align: right;">0.872 ± 0.020</td>
@@ -1094,6 +1184,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.010 ± 0.005</td>
 </tr>
 <tr>
+<td style="text-align: right;">12</td>
+<td>2-7</td>
 <td>PB1-M1</td>
 <td style="text-align: right;">432</td>
 <td style="text-align: right;">0.696 ± 0.021</td>
@@ -1102,6 +1194,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.057 ± 0.012</td>
 </tr>
 <tr>
+<td style="text-align: right;">13</td>
+<td>2-8</td>
 <td>PB1-NS1</td>
 <td style="text-align: right;">619</td>
 <td style="text-align: right;">0.700 ± 0.035</td>
@@ -1110,6 +1204,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.035 ± 0.034</td>
 </tr>
 <tr>
+<td style="text-align: right;">14</td>
+<td>3-4</td>
 <td>PA-HA</td>
 <td style="text-align: right;">1,793</td>
 <td style="text-align: right;">0.834 ± 0.003</td>
@@ -1118,6 +1214,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.001 ± 0.010</td>
 </tr>
 <tr>
+<td style="text-align: right;">15</td>
+<td>3-5</td>
 <td>PA-NP</td>
 <td style="text-align: right;">1,325</td>
 <td style="text-align: right;">0.768 ± 0.048</td>
@@ -1126,6 +1224,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.007 ± 0.037</td>
 </tr>
 <tr>
+<td style="text-align: right;">16</td>
+<td>3-6</td>
 <td>PA-NA</td>
 <td style="text-align: right;">1,567</td>
 <td style="text-align: right;">0.807 ± 0.028</td>
@@ -1134,6 +1234,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.021 ± 0.027</td>
 </tr>
 <tr>
+<td style="text-align: right;">17</td>
+<td>3-7</td>
 <td>PA-M1</td>
 <td style="text-align: right;">595</td>
 <td style="text-align: right;">0.649 ± 0.052</td>
@@ -1142,6 +1244,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.027 ± 0.033</td>
 </tr>
 <tr>
+<td style="text-align: right;">18</td>
+<td>3-8</td>
 <td>PA-NS1</td>
 <td style="text-align: right;">826</td>
 <td style="text-align: right;">0.579 ± 0.016</td>
@@ -1150,6 +1254,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.106 ± 0.036</td>
 </tr>
 <tr>
+<td style="text-align: right;">19</td>
+<td>4-5</td>
 <td>HA-NP</td>
 <td style="text-align: right;">1,333</td>
 <td style="text-align: right;">0.813 ± 0.036</td>
@@ -1158,6 +1264,8 @@ the five folds.</p>
 <td style="text-align: right;">+0.003 ± 0.020</td>
 </tr>
 <tr>
+<td style="text-align: right;">20</td>
+<td>4-6</td>
 <td>HA-NA</td>
 <td style="text-align: right;">1,555</td>
 <td style="text-align: right;">0.883 ± 0.025</td>
@@ -1166,6 +1274,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.004 ± 0.010</td>
 </tr>
 <tr>
+<td style="text-align: right;">21</td>
+<td>4-7</td>
 <td>HA-M1</td>
 <td style="text-align: right;">610</td>
 <td style="text-align: right;">0.711 ± 0.056</td>
@@ -1174,6 +1284,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.037 ± 0.041</td>
 </tr>
 <tr>
+<td style="text-align: right;">22</td>
+<td>4-8</td>
 <td>HA-NS1</td>
 <td style="text-align: right;">836</td>
 <td style="text-align: right;">0.682 ± 0.032</td>
@@ -1182,6 +1294,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.064 ± 0.043</td>
 </tr>
 <tr>
+<td style="text-align: right;">23</td>
+<td>5-6</td>
 <td>NP-NA</td>
 <td style="text-align: right;">1,163</td>
 <td style="text-align: right;">0.791 ± 0.038</td>
@@ -1190,6 +1304,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.018 ± 0.019</td>
 </tr>
 <tr>
+<td style="text-align: right;">24</td>
+<td>5-7</td>
 <td>NP-M1</td>
 <td style="text-align: right;">531</td>
 <td style="text-align: right;">0.610 ± 0.056</td>
@@ -1198,6 +1314,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.041 ± 0.039</td>
 </tr>
 <tr>
+<td style="text-align: right;">25</td>
+<td>5-8</td>
 <td>NP-NS1</td>
 <td style="text-align: right;">709</td>
 <td style="text-align: right;">0.611 ± 0.044</td>
@@ -1206,6 +1324,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.047 ± 0.026</td>
 </tr>
 <tr>
+<td style="text-align: right;">26</td>
+<td>6-7</td>
 <td>NA-M1</td>
 <td style="text-align: right;">550</td>
 <td style="text-align: right;">0.732 ± 0.024</td>
@@ -1214,6 +1334,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.035 ± 0.029</td>
 </tr>
 <tr>
+<td style="text-align: right;">27</td>
+<td>6-8</td>
 <td>NA-NS1</td>
 <td style="text-align: right;">738</td>
 <td style="text-align: right;">0.691 ± 0.031</td>
@@ -1222,6 +1344,8 @@ the five folds.</p>
 <td style="text-align: right;">−0.029 ± 0.019</td>
 </tr>
 <tr>
+<td style="text-align: right;">28</td>
+<td>7-8</td>
 <td>M1-NS1</td>
 <td style="text-align: right;">365</td>
 <td style="text-align: right;">0.575 ± 0.040</td>
@@ -1299,6 +1423,18 @@ representation, such as k-mers.</p>
 <h3 id="future-work"><code>future work</code></h3>
 <p>Explain what remains unknown about performance in later years and how
 the planned Task 3 evaluation addresses that question.</p>
+<!--
+Topic: Using the classifier to flag public records for curation.
+TODO: State this as a possible application, not a demonstrated one. We have not
+tested the classifier on records with known errors.
+-->
+<p>A classifier that scores segment pairs could be used to flag public
+records for review. A segment that does not match the rest of the genome
+may indicate a mis-assembled record or mislabeled metadata. The
+classifier predicts whether two segments came from the same isolate, and
+it does not predict the host, subtype or collection year, so a low score
+marks a record to re-examine rather than naming the field that is
+wrong.</p>
 <h2 id="conclusion">Conclusion</h2>
 <!-- - Restate our main findings
 - Give a final take-home message -->
