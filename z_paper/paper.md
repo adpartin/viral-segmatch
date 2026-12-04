@@ -83,7 +83,7 @@ Settings used throughout, unless a section says otherwise:
 - [AP] Finish with: this leaves the pairing question open. Given two segments,
   did they come from the same isolate?
 
-**3rd para**.
+`Paragraph 3.`
 - [JD] What has been done in the past for metagenomic binning of segmented
   viruses? -- [AP] does "metagenomic binning" refer to methods match segments?
 - [JD] If nothing has been done, explain what people do for bacteria and other
@@ -95,7 +95,7 @@ Settings used throughout, unless a section says otherwise:
   problems.
 - [AP] Finish with: ... ML methods
 
-**Last para**.
+`Paragraph 4. Proposed solution.`
 - [JD] This is the setup.
 - [JD] In this study we designed a ML experiment to: 1) determine if segments from
   the flu could be identified as belonging to the same genome or not.  
