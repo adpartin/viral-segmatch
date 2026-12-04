@@ -61,8 +61,8 @@ Settings used throughout, unless a section says otherwise:
   (Fig_1a). The HxNy subtype is read from segments 4 and 6, so it labels 2 of
   the 8. Sequencing advances have produced large public collections of IAV
   sequences, which makes computational analysis at whole-genome scale possible.
-  - TODO: find relevant citations.
-  - TODO: cite the claims on epidemics, outbreaks and collection size.
+  - `TODO`: find relevant citations.
+  - `TODO`: cite the claims on epidemics, outbreaks and collection size.
 - [AP] Finish with: whole-genome analysis depends on knowing which segments
   belong to the same isolate.
 
@@ -77,8 +77,8 @@ Settings used throughout, unless a section says otherwise:
   wastewater, where several isolates contribute sequences to one sample, and
   in public records where segments were assembled or deposited separately. No
   established method decides whether two segments came from the same isolate.
-  - TODO: find relevant citations.
-  - TODO: keep wastewater as one example among several to balance it with other
+  - `TODO`: find relevant citations.
+  - `TODO`: keep wastewater as one example among several to balance it with other
     "pain points".
 - [AP] Finish with: this leaves the pairing question open. Given two segments,
   did they come from the same isolate?
@@ -107,9 +107,9 @@ Settings used throughout, unless a section says otherwise:
 
 <table>
   <tr>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1a_iav_genome.svg" width="360" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1b_source_dataset.svg" width="240" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1c_scoring_one_pair.svg" width="240" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1a_iav_genome.svg" width="390" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1b_source_dataset.svg" width="270" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1c_scoring_one_pair.svg" width="270" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
   </tr>
 </table>
 
