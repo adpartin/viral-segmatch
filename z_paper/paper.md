@@ -8,7 +8,8 @@ reference-section-title: References
 ## Notes
 
 - For each paragraph, a short HTML comment should be added that describes the
-  main idea. A TODO in the same comment is a work remained to be done.
+  main idea. A `TODO` in the same comment is a work remained to be done. A
+  `Results` in the comment is an associated artifact in the Results section.
 - Mark proposed supplementary material with [supp].
 - Most of the methods and results are described in paper plans
   [v1](../docs/plans/2026-10-08_paper_plan.md) and
@@ -129,13 +130,13 @@ same-isolate pair.
 ### Source Dataset and Population Filters
 
 <!--
-The unit here is the isolate. Host, HN subtype, and collection year define
-the study population.
+The unit here is the isolate. The metadata fields Host, HN subtype, and
+collection year, define the study population.
 -->
 
 <!--
 Source of the July 2025 GTO collection and what one isolate record contains.
-How the coding sequences were derived from the contigs.
+Describes how CDSs were derived from the contigs.
 TODO:
   * (awaiting details from Jim): Describe how the July 2025 GTO collection
     was assembled and curated, and add the source Jim recommends citing.
@@ -147,16 +148,16 @@ and isolate metadata (Fig. 1b). The coding sequences (CDSs) used in this
 study were derived from the contig sequences.
 
 <!--
-Host, subtype, and collection-year filters defining the study population.
+Host, subtype, and collection-year filters define the study population.
 Results: “Population coverage” reports the number and percentage of isolates
-that met these filters. Figure 2 shows their distribution by host, subtype, and
+that met these filters. Figure 2 shows the distribution by host, subtype, and
 year.
 -->
 We included IAV isolates collected from humans, swine, chickens, and ducks
 during 2010–2025. We restricted the analysis to three HN subtypes (H1N1, H3N2,
 and H5N1) and counted each distinct isolate once (Fig. 2).
 
-<!-- Epidemiological context for including only H3N2, H1N1, H5N1. -->
+<!-- Epidemiological context for including the specific hosts and subtypes. -->
 This population allowed us to evaluate each schema-pair classifier across
 metadata groups spanning mammalian and avian hosts. H3N2 and H1N1 are the two
 seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
@@ -167,21 +168,27 @@ seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
 ### Protein Sequence Alignment and Codon Features
 
 <!--
-Why we align the translated proteins before comparing codons.
+Explain why we align protein sequences before encoding codon features. Alignment
+places codons from corresponding amino acid positions in the same feature columns
+and lets us retain variats of several common lengths in a shared feature
+representation.
+Results/TODO:
+  * Show example where alignment allow to retain.
 -->
 We applied the host, HN subtype, and collection-year filters before alignment
 (see Section #). For each protein, we aligned the amino acid sequences translated
-from complete CDSs to estimate which positions correspond across isolates.
+from complete CDSs to identify corresponding positions across isolates.
 Even when two amino acid sequences have the same length, residues at the same
-position in the unaligned sequences may fall in different columns after alignment.
-We used this alignment to place codons from corresponding positions in the same
-feature column (further discussed in Section #).
+position in the unaligned sequences may fall in different alignment columns.
+We used amino acid alignment to place codons from corresponding positions in the
+same feature column (further discussed in Section #). Alignment also allows to
+retain variants of several common lengths.
 
 <!--
-Which CDS records were retained for each protein, and how was the final protein
-alignment obtained?
-TODO:
-- Consider creating a flowchart with the following steps:
+The process of going from CDS records to the final set of set of CDS for a given
+protein. This includes dropping rare lengths seqs, alignment, dropping rare gap
+patterns, and final re-alignment (if needed).
+Flowchart steps:
 1. Choose one protein to illustrate the workflow. Start with isolates that
     passed the population filters.
 2. Select complete CDS records for that protein. Count each distinct CDS sequence
@@ -201,14 +208,17 @@ TODO:
 7. Place the original codons in the feature columns using the final protein
     alignment. Show the stop codon and distinguish an empty position before it
     (GAP) from one after it (AFTER_STOP).
+TODO:
+  * The last block should say "Codon features for all records of the given protein"
+  * This section would benefit from a corresponding artifact in Results or Supp.
 -->
-Figure X shows how we selected complete CDS records for each protein and used
-the final protein alignment to place their codons in feature columns. For each
-protein, we first retained CDS lengths found in more than 2% of its unique
-complete CDS sequences. We used MAFFT to align the distinct amino acid
-sequences translated from those CDSs. Within each protein alignment, we grouped
-sequences by their *gap pattern*, defined as the set of columns in which a
-sequence has a gap. If all sequences aligned without gaps, we counted this
+For each protein, we selected CDS records for codon encoding using two filters,
+one based on CDS length and one based on gap patterns in the protein alignment
+(Fig. X). For each protein, we first retained CDS lengths found in more than 2%
+of its unique complete CDS sequences. We used MAFFT to align the distinct amino
+acid sequences translated from those CDSs. Within each protein alignment, we
+grouped sequences by their *gap pattern*, defined as the set of columns in which
+a sequence has a gap. If all sequences aligned without gaps, we counted this
 scenario as one pattern. We retained gap patterns found in more than 2% of the
 unique CDS sequences that passed the length filter. If any patterns were
 excluded, we realigned the remaining protein sequences to obtain the final
@@ -237,10 +247,12 @@ columns.**
 
 ### Dataset Construction for a Schema Pair
 
-<!-- The unit of focus here is a schema pair. -->
+<!--
+The unit of focus here is a schema pair (rather than a protein or a segment).
+-->
 
 <!-- Eligible isolates, distinct positive pairs, and positive selection. -->
-We built a dataset for each schema pair. For PB1-HA, an isolate was eligible
+We built a dataset for each schema pair. For PB1-HA, an isolate is eligible
 if both its PB1 and HA CDS records were retained in their respective final
 alignments ([Fig. Y, steps 3–5](#fig-dataset-build)). The two CDS sequences
 from that isolate formed a positive pair. If several isolates contributed the
@@ -269,10 +281,11 @@ failed in any split, we removed the group from training, validation, and test
 in all five folds for that schema pair. The other groups kept their assignments.
 
 <!-- How to read the dataset build figure.
-TODO: Once the design and results are agreed, illustrate one schema pair from
-eligible isolates to labeled pairs in one fold. Show which sequences are paired.
-The editable slide and PNG are in figs/fig_dataset_build/. The detailed step
-descriptions are in prompts.md. Recheck the in-text step references if the
+TODO: Once the design and results are finalized, choose a schema pair and
+illustrate the intermediate results starting from eligible isolates to labeled
+pairs in one fold. Show which sequences are paired.
+The editable pptx slide and PNG are in figs/fig_dataset_build/. The flowchart
+step descriptions are in prompts.md. Recheck the in-text step references if the
 numbering changes. Revisit the wording “HK selection” versus “HK reduction”.
 -->
 <figure id="fig-dataset-build">
