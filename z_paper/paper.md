@@ -251,34 +251,49 @@ columns.**
 The unit of focus here is a schema pair (rather than a protein or a segment).
 -->
 
-<!-- Eligible isolates, distinct positive pairs, and positive selection. -->
-We built a dataset for each schema pair. For PB1-HA, an isolate is eligible
-if both its PB1 and HA CDS records were retained in their respective final
-alignments ([Fig. Y, steps 3–5](#fig-dataset-build)). The two CDS sequences
-from that isolate formed a positive pair. If several isolates contributed the
-same pair of nucleotide sequences, we counted it once. From the distinct pairs,
-we used Hopcroft–Karp (HK) matching to select the largest set in which each PB1
-sequence and each HA sequence occurred at most once in its respective slot.
+<!-- Schema pair definition and use of pairs observed in the whole corpus. -->
+We built one dataset for each schema pair. A *schema pair* specifies the protein
+represented in each of two CDS slots. In the case of PB1–HA, PB1 occupies slot
+A and HA occupies slot B. The flowchart in [Fig. Y](#fig-dataset-build) describes
+this process. First (step 1), we listed all PB1–HA CDS pairs observed together in
+any isolate in the source corpus. Only pairs absent from this list were allowed
+as negatives. We applied this rule in the feasibility check (step 8) and the
+matched negative draw (step 9), both described below.
 
-<!-- What a negative label means and how negatives were matched to positives. -->
-A negative pair was a combination of CDS sequences that had never been observed
-together in an isolate in the source corpus. We identified the observed pairs
-using the whole corpus, before applying the study population filters
-([Fig. Y, step 1](#fig-dataset-build)). Within each training, validation, or
-test split, we drew one negative per positive by pairing sequences from the
-same host, HN subtype, and collection year. Each sequence used in a positive
-appeared exactly once in the same slot among the negatives in that split
-([step 9](#fig-dataset-build)).
+<!-- Isolate eligibility, deduplication, and positive pair selection. -->
+Then, we filtered the study population by host, HN subtype, and collection year
+and identified eligible isolates for the schema pair (steps 2 and 3).
+For PB1–HA, an isolate is eligible if both its PB1 and HA CDS records passed
+their respective length and gap-pattern filters (see Section XX).
+The two CDSs from each eligible isolate formed a positive pair. When
+multiple isolates contributed the same pair of nucleotide sequences, we kept
+the first occurrence in the input and used that isolate’s metadata for the pair
+(step 4). We used Hopcroft–Karp (HK) matching to select the largest set of
+distinct positive pairs in which each CDS occurred at most once in its
+respective slot (step 5).
 
-<!-- When the metadata group minimum and split feasibility were checked. -->
-Before assigning folds, we retained each metadata group with at least 20
-selected positives for that schema pair ([Fig. Y, steps 6–8](#fig-dataset-build)).
-We assigned each positive to one of five test folds. Within each fold, we
-divided the remaining positives between training and validation. Both
-assignments were stratified by metadata group. We then checked whether each
-group could supply a full set of matched negatives in every split. If matching
-failed in any split, we removed the group from training, validation, and test
-in all five folds for that schema pair. The other groups kept their assignments.
+<!-- Minimum metadata group size and stratified fold and split assignments. -->
+A *metadata group* corresponds to one combination of host, HN subtype, and
+collection year. Before assigning folds, we kept metadata groups with at least
+20 HK-selected positives for that schema pair (step 6). We assigned each positive
+to one of five test folds (step 7). Within each fold, we divided the remaining
+positives into training and validation splits. We stratified both assignments by
+metadata group.
+
+<!--
+Feasibility check, matched negatives, and assembly of the final splits.
+Results/TODO:
+  * We should report how many groups were dropped due to step 8.
+-->
+We checked whether each metadata group could supply a full set of matched
+negatives in every split (step 8). If a group failed this check in even one
+split, we removed it from all splits of all five folds for that schema pair.
+The other groups kept their assignments. We then drew a full set of matched
+negatives within each retained group and split (step 9). A full set contains
+one negative per positive. Each CDS used in a positive appears exactly once
+among the negatives in the same slot, and every negative pair must be absent
+from the list in step 1. We combined the positives and negatives in each split
+(step 10).
 
 <!-- How to read the dataset build figure.
 TODO: Once the design and results are finalized, choose a schema pair and
