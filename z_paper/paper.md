@@ -10,15 +10,20 @@ reference-section-title: References
 - For each paragraph, a short HTML comment should be added that describes the
   main idea. A `TODO` in the same comment is a work remained to be done. A
   `Results` in the comment is an associated artifact in the Results section.
-- Mark proposed supplementary material with [supp].
+- Mark proposed supplementary material with `[supp]`.
 - Most of the methods and results are described in paper plans
   [v1](../docs/plans/2026-10-08_paper_plan.md) and
   [v2](../docs/plans/2026-11-24_paper_plan_v2.md)
 - We can use Task 2, Task 1A, and Task 1B as working labels in the plans and
   comments paper.md so results can be traced to their source. But in the actual
   text of paper.md we'll alternative a different terminology.
+- Every table in the main or supp text that lists the 28 pairs should have "#"
+  and "Pair ID" columns.
 - Abbreviations: Influenza A (IAV), Coding Sequence (CDS), Coding Sequences
   (CDSs), ...
+- `TODO`: consider simplying terminology.
+  - Avoid "multi-group" model.
+  - Avoid "Overall" multi-group scores. 
 
 ## Writing style
 Methods style favors short, direct sentences that make the procedure easy to follow.
@@ -393,21 +398,35 @@ recall. Precision and recall refer to the positive class. We used the predicted
 probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
 
 <!--
-Fold summaries and paired comparison.
+Test score aggregation and paired comparison.
 Results/TODO:
   * Revise this paragraph once I know how I'll present the results.
   * Consider moving the details of how single-group and multi-group are compared to Results.
 -->
-For the overall multi-group evaluation, we calculated each fold’s scores using
-the test pairs from all retained metadata groups. For the paired comparison,
-both models scored the same Human/H3N2/2024 test pairs in each fold. We
-subtracted the multi-group score from the single-group score within each fold.
-For each schema pair, we report the mean and sample standard deviation of the
-five test-fold scores and the five paired differences.
+We calculated test scores separately for each schema pair and fold. For each
+host × HN subtype combination, we pooled its test predictions and labels across
+collection years within the fold. For the overall multi-group scores, we used
+test predictions and labels from all retained metadata groups in the fold. We
+report the mean and sample standard deviation of the five fold scores for each
+evaluation. For the paired comparison, both models scored the same
+Human/H3N2/2024 test pairs in each fold. We subtracted the multi-group score
+from the single-group score within each fold and summarized the five paired
+differences by their mean and sample standard deviation.
 
 
 
 ## Results
+
+<!-- Choice of AUC-PR as the main performance metric. -->
+We report AUC-PR as the main measure of model performance. We calculated it as
+average precision using scikit-learn’s `average_precision_score`. This metric
+summarizes precision and recall across score thresholds. The choice of a
+decision threshold depends on the relative costs of false positives and false
+negatives, which may vary by application, so we report a threshold-free metric.
+The [supplementary performance table](#overall-multi-group-model-performance)
+reports all metrics for the overall multi-group evaluation, including F1 macro,
+precision, and recall at a threshold of 0.5.
+
 
 ### Population Coverage
 
@@ -505,59 +524,33 @@ We built datasets for all 28 schema pairs. The number of distinct positives
 in the five test folds ranged from 8,964 for M1-NS1 to 28,435 for PB2-PA.
 After applying the metadata group minimum, only two schema pairs lost a group
 at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
-Duck/H1N1/2014. Each exclusion removed 20 positives. Final counts appear
-alongside the model scores below. The [supplementary table](#dataset-construction-counts)
-shows the counts at each stage.
+Duck/H1N1/2014. Each exclusion removed 20 positives. The
+[supplementary table](#dataset-construction-counts) shows the counts at each
+stage.
 
 ### Performance across Hosts, Subtypes, and Years
 
-<!-- Task 2. Whole-population scores per schema pair.
+<!--
+Overall multi-group AUC-PR across schema pairs.
 Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pair”.
 -->
-We evaluated the multi-group model for each schema pair by five-fold cross-validation. Within
-each fold, the test score included all retained metadata groups for that schema
-pair. Mean test F1 macro ranged from 0.756 for M1-NS1 to 0.868 for PB2-HA.
-Groups with more test pairs contributed more observations to these scores.
+We evaluated the multi-group model on test pairs from all retained metadata
+groups in each fold. Across the 28 schema pairs, mean overall test AUC-PR
+ranged from 0.804 for M1-NS1 to 0.895 for PB2-PB1.
 
-**Dataset size, codon feature count, and multi-group model performance by schema pair.**
-“Test positives” counts distinct positives across the five test folds. Each
-positive occurred in one test fold, and each fold had as many test negatives
-as positives. “Features” counts the codon features from both slots combined.
-Scores are the mean ± sample standard deviation across the five folds.
+<!-- Host × subtype evaluation and the number of test pairs. -->
+The breakdown by host × HN subtype pools test pairs across collection years
+within each fold. The [supplementary count table](#test-pair-counts-by-host-and-subtype)
+gives the total number of test pairs across the five folds. Across schema
+pairs and host × HN subtype combinations, these totals ranged from 46 to
+25,324. Positives and negatives occurred in a 1:1 ratio.
 
-| # | Pair ID | Schema pair | Test positives | Features | F1 macro | Precision | Recall | AUC-ROC | AUC-PR | Brier |
-| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1-2 | PB2-PB1 | 27,769 | 1,519 | 0.865 ± 0.004 | 0.812 ± 0.005 | 0.952 ± 0.002 | 0.923 ± 0.004 | 0.895 ± 0.004 | 0.105 ± 0.003 |
-| 2 | 1-3 | PB2-PA | 28,435 | 1,477 | 0.860 ± 0.005 | 0.806 ± 0.007 | 0.951 ± 0.001 | 0.919 ± 0.003 | 0.890 ± 0.004 | 0.108 ± 0.003 |
-| 3 | 1-4 | PB2-HA | 28,028 | 1,342 | 0.868 ± 0.002 | 0.816 ± 0.002 | 0.953 ± 0.004 | 0.921 ± 0.002 | 0.890 ± 0.006 | 0.105 ± 0.002 |
-| 4 | 1-5 | PB2-NP | 22,962 | 1,259 | 0.847 ± 0.005 | 0.792 ± 0.007 | 0.946 ± 0.006 | 0.906 ± 0.004 | 0.873 ± 0.007 | 0.118 ± 0.003 |
-| 5 | 1-6 | PB2-NA | 25,346 | 1,254 | 0.857 ± 0.004 | 0.805 ± 0.007 | 0.943 ± 0.004 | 0.915 ± 0.003 | 0.883 ± 0.005 | 0.111 ± 0.003 |
-| 6 | 1-7 | PB2-M1 | 13,049 | 1,013 | 0.797 ± 0.008 | 0.751 ± 0.009 | 0.897 ± 0.002 | 0.868 ± 0.005 | 0.836 ± 0.005 | 0.148 ± 0.005 |
-| 7 | 1-8 | PB2-NS1 | 15,366 | 991 | 0.803 ± 0.006 | 0.752 ± 0.007 | 0.911 ± 0.006 | 0.874 ± 0.004 | 0.843 ± 0.003 | 0.143 ± 0.004 |
-| 8 | 2-3 | PB1-PA | 26,891 | 1,476 | 0.863 ± 0.003 | 0.808 ± 0.004 | 0.956 ± 0.003 | 0.921 ± 0.003 | 0.891 ± 0.007 | 0.106 ± 0.002 |
-| 9 | 2-4 | PB1-HA | 26,613 | 1,341 | 0.862 ± 0.006 | 0.807 ± 0.010 | 0.955 ± 0.003 | 0.918 ± 0.004 | 0.884 ± 0.003 | 0.107 ± 0.004 |
-| 10 | 2-5 | PB1-NP | 21,992 | 1,258 | 0.849 ± 0.008 | 0.794 ± 0.010 | 0.946 ± 0.003 | 0.909 ± 0.005 | 0.875 ± 0.007 | 0.116 ± 0.005 |
-| 11 | 2-6 | PB1-NA | 24,227 | 1,253 | 0.854 ± 0.005 | 0.800 ± 0.006 | 0.947 ± 0.003 | 0.912 ± 0.004 | 0.880 ± 0.007 | 0.112 ± 0.003 |
-| 12 | 2-7 | PB1-M1 | 12,637 | 1,012 | 0.789 ± 0.007 | 0.741 ± 0.011 | 0.896 ± 0.010 | 0.861 ± 0.007 | 0.824 ± 0.010 | 0.151 ± 0.005 |
-| 13 | 2-8 | PB1-NS1 | 14,788 | 990 | 0.808 ± 0.012 | 0.755 ± 0.013 | 0.920 ± 0.004 | 0.877 ± 0.007 | 0.843 ± 0.010 | 0.141 ± 0.006 |
-| 14 | 3-4 | PA-HA | 27,163 | 1,299 | 0.864 ± 0.005 | 0.810 ± 0.007 | 0.954 ± 0.003 | 0.920 ± 0.003 | 0.888 ± 0.003 | 0.106 ± 0.004 |
-| 15 | 3-5 | PA-NP | 22,496 | 1,216 | 0.847 ± 0.003 | 0.793 ± 0.003 | 0.944 ± 0.011 | 0.909 ± 0.002 | 0.876 ± 0.001 | 0.116 ± 0.001 |
-| 16 | 3-6 | PA-NA | 24,746 | 1,211 | 0.852 ± 0.005 | 0.799 ± 0.007 | 0.944 ± 0.003 | 0.913 ± 0.005 | 0.880 ± 0.006 | 0.113 ± 0.005 |
-| 17 | 3-7 | PA-M1 | 12,888 | 970 | 0.784 ± 0.009 | 0.737 ± 0.011 | 0.890 ± 0.005 | 0.857 ± 0.008 | 0.825 ± 0.009 | 0.156 ± 0.007 |
-| 18 | 3-8 | PA-NS1 | 15,050 | 948 | 0.806 ± 0.009 | 0.755 ± 0.008 | 0.910 ± 0.008 | 0.877 ± 0.006 | 0.843 ± 0.007 | 0.140 ± 0.005 |
-| 19 | 4-5 | HA-NP | 22,041 | 1,081 | 0.847 ± 0.007 | 0.792 ± 0.010 | 0.945 ± 0.002 | 0.904 ± 0.007 | 0.868 ± 0.012 | 0.119 ± 0.006 |
-| 20 | 4-6 | HA-NA | 24,515 | 1,076 | 0.864 ± 0.005 | 0.808 ± 0.006 | 0.957 ± 0.002 | 0.919 ± 0.005 | 0.885 ± 0.007 | 0.106 ± 0.004 |
-| 21 | 4-7 | HA-M1 | 12,587 | 835 | 0.790 ± 0.007 | 0.740 ± 0.008 | 0.901 ± 0.003 | 0.858 ± 0.007 | 0.819 ± 0.009 | 0.154 ± 0.006 |
-| 22 | 4-8 | HA-NS1 | 14,762 | 813 | 0.798 ± 0.009 | 0.746 ± 0.010 | 0.910 ± 0.002 | 0.867 ± 0.004 | 0.827 ± 0.003 | 0.146 ± 0.004 |
-| 23 | 5-6 | NP-NA | 20,509 | 993 | 0.839 ± 0.003 | 0.785 ± 0.003 | 0.937 ± 0.003 | 0.899 ± 0.003 | 0.862 ± 0.004 | 0.123 ± 0.002 |
-| 24 | 5-7 | NP-M1 | 11,590 | 752 | 0.778 ± 0.013 | 0.730 ± 0.013 | 0.891 ± 0.009 | 0.854 ± 0.010 | 0.823 ± 0.011 | 0.156 ± 0.007 |
-| 25 | 5-8 | NP-NS1 | 13,326 | 730 | 0.788 ± 0.008 | 0.738 ± 0.008 | 0.901 ± 0.007 | 0.866 ± 0.006 | 0.831 ± 0.008 | 0.148 ± 0.004 |
-| 26 | 6-7 | NA-M1 | 12,109 | 747 | 0.781 ± 0.003 | 0.735 ± 0.006 | 0.886 ± 0.012 | 0.851 ± 0.007 | 0.814 ± 0.009 | 0.158 ± 0.003 |
-| 27 | 6-8 | NA-NS1 | 14,016 | 725 | 0.803 ± 0.006 | 0.753 ± 0.007 | 0.907 ± 0.003 | 0.872 ± 0.007 | 0.836 ± 0.010 | 0.145 ± 0.003 |
-| 28 | 7-8 | M1-NS1 | 8,964 | 484 | 0.756 ± 0.005 | 0.713 ± 0.007 | 0.864 ± 0.006 | 0.834 ± 0.007 | 0.804 ± 0.008 | 0.166 ± 0.003 |
-
-<!-- TODO: Prepare the F1 macro matrix across schema pairs and the
-metadata-group figure with test counts. Use the 28-pair metadata report. -->
+<!--
+TODO: Add the AUC-PR heatmap in the order of the supplementary count table.
+Show the mean on the first line of each cell and ± sample SD on the second.
+Use a white separator before the Overall column. Describe the host × subtype
+score patterns once the heatmap is ready.
+-->
 
 ### Multi-Group and Single-Group Models on Human/H3N2/2024
 
@@ -702,7 +695,7 @@ a score.
 
 ## Supplementary Materials
 
-- [supp] Additional alignment examples.
+- `[supp]` Additional alignment examples.
 
 ### Illustrated example of protein alignment and codon encoding
 
@@ -745,46 +738,137 @@ length and gap-pattern tables, including the PB2 example in the source report.
 
 ### Dataset construction counts
 
-[supp] Each row follows one schema pair from eligible isolates to distinct
+`[supp]` Each row follows one schema pair from eligible isolates to distinct
 test positives across the five folds. Unique positives count distinct CDS pairs
 observed in eligible isolates. HK-selected positives use each CDS sequence at
 most once per slot. The last two columns show the counts after applying the
 metadata group minimum and after checking split feasibility, respectively.
 
-| Schema pair | Eligible isolates | Unique positives | HK-selected positives | After group minimum | Test positives |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| PB2-PB1 | 55,903 | 44,382 | 28,203 | 27,769 | 27,769 |
-| PB2-PA | 60,105 | 46,906 | 28,879 | 28,435 | 28,435 |
-| PB2-HA | 59,606 | 46,455 | 28,485 | 28,028 | 28,028 |
-| PB2-NP | 59,833 | 43,798 | 23,428 | 22,962 | 22,962 |
-| PB2-NA | 58,960 | 44,568 | 25,635 | 25,346 | 25,346 |
-| PB2-M1 | 60,307 | 40,737 | 13,506 | 13,049 | 13,049 |
-| PB2-NS1 | 58,768 | 40,518 | 15,727 | 15,366 | 15,366 |
-| PB1-PA | 55,833 | 43,798 | 27,372 | 26,891 | 26,891 |
-| PB1-HA | 55,294 | 43,315 | 27,060 | 26,613 | 26,613 |
-| PB1-NP | 55,615 | 40,991 | 22,475 | 22,012 | 21,992 |
-| PB1-NA | 55,018 | 41,750 | 24,527 | 24,227 | 24,227 |
-| PB1-M1 | 55,992 | 38,043 | 13,092 | 12,637 | 12,637 |
-| PB1-NS1 | 54,421 | 37,803 | 15,148 | 14,788 | 14,788 |
-| PA-HA | 59,492 | 45,769 | 27,650 | 27,163 | 27,163 |
-| PA-NP | 59,728 | 42,912 | 22,982 | 22,496 | 22,496 |
-| PA-NA | 58,932 | 43,739 | 25,064 | 24,746 | 24,746 |
-| PA-M1 | 60,273 | 39,475 | 13,369 | 12,888 | 12,888 |
-| PA-NS1 | 58,677 | 39,568 | 15,423 | 15,050 | 15,050 |
-| HA-NP | 59,262 | 42,407 | 22,487 | 22,041 | 22,041 |
-| HA-NA | 58,522 | 43,256 | 24,783 | 24,515 | 24,515 |
-| HA-M1 | 59,675 | 38,856 | 13,017 | 12,587 | 12,587 |
-| HA-NS1 | 58,246 | 38,986 | 15,115 | 14,762 | 14,762 |
-| NP-NA | 58,767 | 39,902 | 20,786 | 20,509 | 20,509 |
-| NP-M1 | 59,938 | 33,079 | 12,078 | 11,610 | 11,590 |
-| NP-NS1 | 58,439 | 33,708 | 13,670 | 13,326 | 13,326 |
-| NA-M1 | 59,083 | 35,431 | 12,366 | 12,109 | 12,109 |
-| NA-NS1 | 57,839 | 36,087 | 14,298 | 14,016 | 14,016 |
-| M1-NS1 | 58,905 | 26,157 | 9,296 | 8,964 | 8,964 |
+| # | Pair ID | Schema pair | Eligible isolates | Unique positives | HK-selected positives | After group minimum | Test positives |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1-2 | PB2-PB1 | 55,903 | 44,382 | 28,203 | 27,769 | 27,769 |
+| 2 | 1-3 | PB2-PA | 60,105 | 46,906 | 28,879 | 28,435 | 28,435 |
+| 3 | 1-4 | PB2-HA | 59,606 | 46,455 | 28,485 | 28,028 | 28,028 |
+| 4 | 1-5 | PB2-NP | 59,833 | 43,798 | 23,428 | 22,962 | 22,962 |
+| 5 | 1-6 | PB2-NA | 58,960 | 44,568 | 25,635 | 25,346 | 25,346 |
+| 6 | 1-7 | PB2-M1 | 60,307 | 40,737 | 13,506 | 13,049 | 13,049 |
+| 7 | 1-8 | PB2-NS1 | 58,768 | 40,518 | 15,727 | 15,366 | 15,366 |
+| 8 | 2-3 | PB1-PA | 55,833 | 43,798 | 27,372 | 26,891 | 26,891 |
+| 9 | 2-4 | PB1-HA | 55,294 | 43,315 | 27,060 | 26,613 | 26,613 |
+| 10 | 2-5 | PB1-NP | 55,615 | 40,991 | 22,475 | 22,012 | 21,992 |
+| 11 | 2-6 | PB1-NA | 55,018 | 41,750 | 24,527 | 24,227 | 24,227 |
+| 12 | 2-7 | PB1-M1 | 55,992 | 38,043 | 13,092 | 12,637 | 12,637 |
+| 13 | 2-8 | PB1-NS1 | 54,421 | 37,803 | 15,148 | 14,788 | 14,788 |
+| 14 | 3-4 | PA-HA | 59,492 | 45,769 | 27,650 | 27,163 | 27,163 |
+| 15 | 3-5 | PA-NP | 59,728 | 42,912 | 22,982 | 22,496 | 22,496 |
+| 16 | 3-6 | PA-NA | 58,932 | 43,739 | 25,064 | 24,746 | 24,746 |
+| 17 | 3-7 | PA-M1 | 60,273 | 39,475 | 13,369 | 12,888 | 12,888 |
+| 18 | 3-8 | PA-NS1 | 58,677 | 39,568 | 15,423 | 15,050 | 15,050 |
+| 19 | 4-5 | HA-NP | 59,262 | 42,407 | 22,487 | 22,041 | 22,041 |
+| 20 | 4-6 | HA-NA | 58,522 | 43,256 | 24,783 | 24,515 | 24,515 |
+| 21 | 4-7 | HA-M1 | 59,675 | 38,856 | 13,017 | 12,587 | 12,587 |
+| 22 | 4-8 | HA-NS1 | 58,246 | 38,986 | 15,115 | 14,762 | 14,762 |
+| 23 | 5-6 | NP-NA | 58,767 | 39,902 | 20,786 | 20,509 | 20,509 |
+| 24 | 5-7 | NP-M1 | 59,938 | 33,079 | 12,078 | 11,610 | 11,590 |
+| 25 | 5-8 | NP-NS1 | 58,439 | 33,708 | 13,670 | 13,326 | 13,326 |
+| 26 | 6-7 | NA-M1 | 59,083 | 35,431 | 12,366 | 12,109 | 12,109 |
+| 27 | 6-8 | NA-NS1 | 57,839 | 36,087 | 14,298 | 14,016 | 14,016 |
+| 28 | 7-8 | M1-NS1 | 58,905 | 26,157 | 9,296 | 8,964 | 8,964 |
+
+### Test pair counts by host and subtype
+
+`[supp]` Each row counts the test pairs for one schema pair across the five
+folds. Each host × HN subtype column counts the test pairs with that host and
+subtype across all collection years represented in the test folds. Overall
+counts the test pairs from all retained metadata groups for the schema pair.
+Each cell includes positives and negatives in a 1:1 ratio.
+
+A retained metadata group contributes at least 40 test pairs across the five
+folds because it must have at least 20 HK-selected positives, each with a
+matched negative. The smallest host × HN subtype cells contained 46 test
+pairs. Each came from one retained collection year with 23 positives and 23
+negatives.
+
+<!--
+Source: metadata_group_counts.csv and test_metrics_by_metadata.csv for the
+28-pair multi-group run documented in ../docs/plans/2026-11-24_paper_plan_v2.md.
+-->
+
+| # | Pair ID | Schema pair | Human H1N1 | Human H3N2 | Swine H1N1 | Swine H3N2 | Chicken H5N1 | Duck H1N1 | Duck H3N2 | Duck H5N1 | Overall |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1-2 | PB2-PB1 | 19,076 | 23,850 | 5,506 | 3,982 | 1,020 | 284 | 92 | 1,728 | 55,538 |
+| 2 | 1-3 | PB2-PA | 19,074 | 25,184 | 5,498 | 3,936 | 1,052 | 202 | 134 | 1,790 | 56,870 |
+| 3 | 1-4 | PB2-HA | 19,170 | 25,324 | 4,944 | 3,876 | 930 | 288 | 54 | 1,470 | 56,056 |
+| 4 | 1-5 | PB2-NP | 14,642 | 19,596 | 5,296 | 3,676 | 922 | 192 | 52 | 1,548 | 45,924 |
+| 5 | 1-6 | PB2-NA | 16,928 | 22,336 | 5,312 | 3,750 | 756 | 238 | 50 | 1,322 | 50,692 |
+| 6 | 1-7 | PB2-M1 | 8,096 | 9,152 | 4,288 | 2,928 | 462 | 174 | 46 | 952 | 26,098 |
+| 7 | 1-8 | PB2-NS1 | 9,314 | 12,272 | 4,338 | 2,964 | 542 | 138 | 52 | 1,112 | 30,732 |
+| 8 | 2-3 | PB1-PA | 18,530 | 22,860 | 5,474 | 3,922 | 996 | 202 | 92 | 1,706 | 53,782 |
+| 9 | 2-4 | PB1-HA | 18,570 | 23,106 | 4,956 | 3,908 | 892 | 282 | 54 | 1,458 | 53,226 |
+| 10 | 2-5 | PB1-NP | 14,326 | 18,064 | 5,310 | 3,678 | 890 | 148 | 52 | 1,516 | 43,984 |
+| 11 | 2-6 | PB1-NA | 16,628 | 20,570 | 5,288 | 3,732 | 730 | 192 | 48 | 1,266 | 48,454 |
+| 12 | 2-7 | PB1-M1 | 7,968 | 8,512 | 4,250 | 2,932 | 460 | 174 | 48 | 930 | 25,274 |
+| 13 | 2-8 | PB1-NS1 | 9,060 | 11,476 | 4,328 | 2,948 | 502 | 138 | 50 | 1,074 | 29,576 |
+| 14 | 3-4 | PA-HA | 18,556 | 24,304 | 4,958 | 3,848 | 926 | 204 | 54 | 1,476 | 54,326 |
+| 15 | 3-5 | PA-NP | 14,316 | 19,026 | 5,272 | 3,676 | 938 | 192 | 52 | 1,520 | 44,992 |
+| 16 | 3-6 | PA-NA | 16,474 | 21,726 | 5,334 | 3,706 | 744 | 154 | 48 | 1,306 | 49,492 |
+| 17 | 3-7 | PA-M1 | 7,950 | 8,976 | 4,316 | 2,924 | 488 | 134 | 46 | 942 | 25,776 |
+| 18 | 3-8 | PA-NS1 | 9,030 | 11,942 | 4,388 | 2,962 | 540 | 138 | 50 | 1,050 | 30,100 |
+| 19 | 4-5 | HA-NP | 14,320 | 19,022 | 4,722 | 3,644 | 822 | 232 | 54 | 1,266 | 44,082 |
+| 20 | 4-6 | HA-NA | 16,574 | 21,780 | 4,780 | 3,702 | 706 | 240 | 50 | 1,198 | 49,030 |
+| 21 | 4-7 | HA-M1 | 8,020 | 9,010 | 3,814 | 2,908 | 458 | 134 | 50 | 780 | 25,174 |
+| 22 | 4-8 | HA-NS1 | 9,120 | 12,004 | 3,860 | 2,918 | 504 | 140 | 52 | 926 | 29,524 |
+| 23 | 5-6 | NP-NA | 13,060 | 17,212 | 5,108 | 3,556 | 696 | 226 | 48 | 1,112 | 41,018 |
+| 24 | 5-7 | NP-M1 | 6,730 | 7,858 | 4,270 | 2,872 | 444 | 92 | 46 | 868 | 23,180 |
+| 25 | 5-8 | NP-NS1 | 7,600 | 10,204 | 4,254 | 2,914 | 500 | 136 | 50 | 994 | 26,652 |
+| 26 | 6-7 | NA-M1 | 7,424 | 8,432 | 4,234 | 2,844 | 372 | 174 | 46 | 692 | 24,218 |
+| 27 | 6-8 | NA-NS1 | 8,374 | 10,968 | 4,264 | 2,904 | 476 | 142 | 50 | 854 | 28,032 |
+| 28 | 7-8 | M1-NS1 | 4,910 | 5,546 | 3,792 | 2,532 | 296 | 130 | 48 | 674 | 17,928 |
+
+### Overall multi-group model performance
+
+`[supp]` Dataset size, codon feature count, and multi-group model performance by
+schema pair.
+
+“Test positives” counts distinct positives across the five test folds. Each
+positive occurred in one test fold, and each fold had as many test negatives
+as positives. “Features” counts the codon features from both slots combined.
+Scores are the mean ± sample standard deviation across the five folds.
+
+| # | Pair ID | Schema pair | Test positives | Features | F1 macro | Precision | Recall | AUC-ROC | AUC-PR | Brier |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1-2 | PB2-PB1 | 27,769 | 1,519 | 0.865 ± 0.004 | 0.812 ± 0.005 | 0.952 ± 0.002 | 0.923 ± 0.004 | 0.895 ± 0.004 | 0.105 ± 0.003 |
+| 2 | 1-3 | PB2-PA | 28,435 | 1,477 | 0.860 ± 0.005 | 0.806 ± 0.007 | 0.951 ± 0.001 | 0.919 ± 0.003 | 0.890 ± 0.004 | 0.108 ± 0.003 |
+| 3 | 1-4 | PB2-HA | 28,028 | 1,342 | 0.868 ± 0.002 | 0.816 ± 0.002 | 0.953 ± 0.004 | 0.921 ± 0.002 | 0.890 ± 0.006 | 0.105 ± 0.002 |
+| 4 | 1-5 | PB2-NP | 22,962 | 1,259 | 0.847 ± 0.005 | 0.792 ± 0.007 | 0.946 ± 0.006 | 0.906 ± 0.004 | 0.873 ± 0.007 | 0.118 ± 0.003 |
+| 5 | 1-6 | PB2-NA | 25,346 | 1,254 | 0.857 ± 0.004 | 0.805 ± 0.007 | 0.943 ± 0.004 | 0.915 ± 0.003 | 0.883 ± 0.005 | 0.111 ± 0.003 |
+| 6 | 1-7 | PB2-M1 | 13,049 | 1,013 | 0.797 ± 0.008 | 0.751 ± 0.009 | 0.897 ± 0.002 | 0.868 ± 0.005 | 0.836 ± 0.005 | 0.148 ± 0.005 |
+| 7 | 1-8 | PB2-NS1 | 15,366 | 991 | 0.803 ± 0.006 | 0.752 ± 0.007 | 0.911 ± 0.006 | 0.874 ± 0.004 | 0.843 ± 0.003 | 0.143 ± 0.004 |
+| 8 | 2-3 | PB1-PA | 26,891 | 1,476 | 0.863 ± 0.003 | 0.808 ± 0.004 | 0.956 ± 0.003 | 0.921 ± 0.003 | 0.891 ± 0.007 | 0.106 ± 0.002 |
+| 9 | 2-4 | PB1-HA | 26,613 | 1,341 | 0.862 ± 0.006 | 0.807 ± 0.010 | 0.955 ± 0.003 | 0.918 ± 0.004 | 0.884 ± 0.003 | 0.107 ± 0.004 |
+| 10 | 2-5 | PB1-NP | 21,992 | 1,258 | 0.849 ± 0.008 | 0.794 ± 0.010 | 0.946 ± 0.003 | 0.909 ± 0.005 | 0.875 ± 0.007 | 0.116 ± 0.005 |
+| 11 | 2-6 | PB1-NA | 24,227 | 1,253 | 0.854 ± 0.005 | 0.800 ± 0.006 | 0.947 ± 0.003 | 0.912 ± 0.004 | 0.880 ± 0.007 | 0.112 ± 0.003 |
+| 12 | 2-7 | PB1-M1 | 12,637 | 1,012 | 0.789 ± 0.007 | 0.741 ± 0.011 | 0.896 ± 0.010 | 0.861 ± 0.007 | 0.824 ± 0.010 | 0.151 ± 0.005 |
+| 13 | 2-8 | PB1-NS1 | 14,788 | 990 | 0.808 ± 0.012 | 0.755 ± 0.013 | 0.920 ± 0.004 | 0.877 ± 0.007 | 0.843 ± 0.010 | 0.141 ± 0.006 |
+| 14 | 3-4 | PA-HA | 27,163 | 1,299 | 0.864 ± 0.005 | 0.810 ± 0.007 | 0.954 ± 0.003 | 0.920 ± 0.003 | 0.888 ± 0.003 | 0.106 ± 0.004 |
+| 15 | 3-5 | PA-NP | 22,496 | 1,216 | 0.847 ± 0.003 | 0.793 ± 0.003 | 0.944 ± 0.011 | 0.909 ± 0.002 | 0.876 ± 0.001 | 0.116 ± 0.001 |
+| 16 | 3-6 | PA-NA | 24,746 | 1,211 | 0.852 ± 0.005 | 0.799 ± 0.007 | 0.944 ± 0.003 | 0.913 ± 0.005 | 0.880 ± 0.006 | 0.113 ± 0.005 |
+| 17 | 3-7 | PA-M1 | 12,888 | 970 | 0.784 ± 0.009 | 0.737 ± 0.011 | 0.890 ± 0.005 | 0.857 ± 0.008 | 0.825 ± 0.009 | 0.156 ± 0.007 |
+| 18 | 3-8 | PA-NS1 | 15,050 | 948 | 0.806 ± 0.009 | 0.755 ± 0.008 | 0.910 ± 0.008 | 0.877 ± 0.006 | 0.843 ± 0.007 | 0.140 ± 0.005 |
+| 19 | 4-5 | HA-NP | 22,041 | 1,081 | 0.847 ± 0.007 | 0.792 ± 0.010 | 0.945 ± 0.002 | 0.904 ± 0.007 | 0.868 ± 0.012 | 0.119 ± 0.006 |
+| 20 | 4-6 | HA-NA | 24,515 | 1,076 | 0.864 ± 0.005 | 0.808 ± 0.006 | 0.957 ± 0.002 | 0.919 ± 0.005 | 0.885 ± 0.007 | 0.106 ± 0.004 |
+| 21 | 4-7 | HA-M1 | 12,587 | 835 | 0.790 ± 0.007 | 0.740 ± 0.008 | 0.901 ± 0.003 | 0.858 ± 0.007 | 0.819 ± 0.009 | 0.154 ± 0.006 |
+| 22 | 4-8 | HA-NS1 | 14,762 | 813 | 0.798 ± 0.009 | 0.746 ± 0.010 | 0.910 ± 0.002 | 0.867 ± 0.004 | 0.827 ± 0.003 | 0.146 ± 0.004 |
+| 23 | 5-6 | NP-NA | 20,509 | 993 | 0.839 ± 0.003 | 0.785 ± 0.003 | 0.937 ± 0.003 | 0.899 ± 0.003 | 0.862 ± 0.004 | 0.123 ± 0.002 |
+| 24 | 5-7 | NP-M1 | 11,590 | 752 | 0.778 ± 0.013 | 0.730 ± 0.013 | 0.891 ± 0.009 | 0.854 ± 0.010 | 0.823 ± 0.011 | 0.156 ± 0.007 |
+| 25 | 5-8 | NP-NS1 | 13,326 | 730 | 0.788 ± 0.008 | 0.738 ± 0.008 | 0.901 ± 0.007 | 0.866 ± 0.006 | 0.831 ± 0.008 | 0.148 ± 0.004 |
+| 26 | 6-7 | NA-M1 | 12,109 | 747 | 0.781 ± 0.003 | 0.735 ± 0.006 | 0.886 ± 0.012 | 0.851 ± 0.007 | 0.814 ± 0.009 | 0.158 ± 0.003 |
+| 27 | 6-8 | NA-NS1 | 14,016 | 725 | 0.803 ± 0.006 | 0.753 ± 0.007 | 0.907 ± 0.003 | 0.872 ± 0.007 | 0.836 ± 0.010 | 0.145 ± 0.003 |
+| 28 | 7-8 | M1-NS1 | 8,964 | 484 | 0.756 ± 0.005 | 0.713 ± 0.007 | 0.864 ± 0.006 | 0.834 ± 0.007 | 0.804 ± 0.008 | 0.166 ± 0.003 |
 
 ### LightGBM settings
 
-[supp] Settings shared by the multi-group and single-group models.
+`[supp]` Settings shared by the multi-group and single-group models.
 
 | Setting | Value |
 |---|---:|
