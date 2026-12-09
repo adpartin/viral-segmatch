@@ -545,12 +545,18 @@ gives the total number of test pairs across the five folds. Across schema
 pairs and host × HN subtype combinations, these totals ranged from 46 to
 25,324. Positives and negatives occurred in a 1:1 ratio.
 
-<!--
-TODO: Add the AUC-PR heatmap in the order of the supplementary count table.
-Show the mean on the first line of each cell and ± sample SD on the second.
-Use a white separator before the Overall column. Describe the host × subtype
-score patterns once the heatmap is ready.
--->
+<!-- TODO: Describe the host × subtype score patterns once the heatmap is ready. -->
+
+<figure id="fig-multi-group-performance">
+  <!-- TODO: Insert the AUC-PR heatmap here. Use the row and column order of the
+  supplementary count table. Show the mean on the first line of each cell and
+  ± sample SD on the second. Use a white separator before the Overall column. -->
+  <figcaption><strong>Figure Z. Multi-group model performance across hosts and HN subtypes.</strong>
+  Each row represents one schema pair. The host × HN subtype columns pool test
+  pairs across collection years within each fold. The Overall column includes
+  test pairs from all retained metadata groups for that schema pair. Cells show
+  the mean test AUC-PR and sample standard deviation across the five folds.</figcaption>
+</figure>
 
 ### Multi-Group and Single-Group Models on Human/H3N2/2024
 
