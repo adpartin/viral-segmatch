@@ -183,7 +183,7 @@ places codons from corresponding amino acid positions in the same feature column
 and lets us retain variats of several common lengths in a shared feature
 representation.
 Results/TODO:
-  * Show example where alignment allow to retain.
+  * Show alignment and retention examples. Probably "CDS Lengths and Protein Alignment".
 -->
 We applied the host, HN subtype, and collection-year filters before alignment
 (see Section #). For each protein, we aligned the amino acid sequences translated
@@ -218,8 +218,8 @@ Flowchart steps:
 7. Place the original codons in the feature columns using the final protein
     alignment. Show the stop codon and distinguish an empty position before it
     (GAP) from one after it (AFTER_STOP).
-TODO:
-  * The last block should say "Codon features for all records of the given protein"
+Results/TODO:
+  * Update the last block in Fig X. should say "Codon features for all records of the given protein".
   * This section would benefit from a corresponding artifact in Results or Supp.
 -->
 For each protein, we selected CDS records for codon encoding using two filters,
@@ -293,7 +293,7 @@ metadata group.
 <!--
 Feasibility check, matched negatives, and assembly of the final splits.
 Results/TODO:
-  * We should report how many groups were dropped due to step 8.
+  * Report groups dropped due to step 8. Probably "Dataset Sizes across Schema Pairs".
 -->
 We checked whether each metadata group could supply a full set of matched
 negatives in every split (step 8). If a group failed this check in even one
