@@ -20,6 +20,16 @@ reference-section-title: References
 - Abbreviations: Influenza A (IAV), Coding Sequence (CDS), Coding Sequences
   (CDSs), ...
 
+## Writing style
+Methods style favors short, direct sentences that make the procedure easy to follow.
+- Use tense deliberately. Use past tense for what you did and present tense for
+  definitions, eligibility criteria, and how a figure or workflow works.
+- Group sentences by purpose. Combine steps in one paragraph when they belong
+  together. Start a new paragraph when the focus shifts.
+- Follow the order of operations. Introduce the flowchart before referring to its
+  numbered steps. Put step references next to the actions they describe, and point
+  backward or forward when it helps the reader connect two steps.
+
 Settings used throughout, unless a section says otherwise:
 
 - **Task 2 population**:
@@ -314,62 +324,86 @@ numbering changes. Revisit the wording “HK selection” versus “HK reduction
 ### Deriving the Human/H3N2/2024 Datasets
 
 <!--
-Why we are doing this:
-1. Measure performance within one metadata group. For each schema pair, how well does a classifier perform when training, validation, and testing all use Human/H3N2/2024? Host, HN subtype, and collection year are constant throughout this analysis.
-2. How the inclusion of multiple groups affect per-group performance? The comparison is between the single-group and multi-group models on the same Human/H3N2/2024 test pairs. Both training-set size and group composition change, and validation also expands because it determines early stopping.
-3. Derive the datasets to make the comparison interpretable. An independent build can select different positives, draw different negatives, and assign different folds. Extracting the group preserves the actual pairs, labels, and split assignments, so each model scores exactly the same examples. Extraction design (docs/plans/2026-11-24_paper_plan_v2.md:133)
-4. Measure sensitivity to the choice of training negatives. The observed positives are fixed, but more than one matched negative assignment is possible. The derived datasets provide the basis for asking how much test scores and individual predictions vary across
-training-negative draws. This is the separate Task 1B objective. Current plan, Tasks 1A and 1B (docs/plans/2026-11-24_paper_plan_v2.md:12)
+Why we selected Human/H3N2/2024 and what the derived datasets let us evaluate.
+
+1. Measure performance within one metadata group. For each schema pair, how well
+   does a classifier perform when training, validation, and testing all use
+   Human/H3N2/2024? Host, HN subtype, and collection year are constant throughout
+   this analysis.
+2. How the inclusion of multiple groups affect per-group performance? The
+   comparison is between the single-group and multi-group models on the same
+   Human/H3N2/2024 test pairs. Both training-set size and group composition change,
+   and validation also expands because it determines early stopping.
+3. Derive the datasets to make the comparison interpretable. An independent build
+   can select different positives, draw different negatives, and assign different
+   folds. Extracting the group preserves the actual pairs, labels, and split
+   assignments, so each model scores exactly the same examples. Extraction design
+   (docs/plans/2026-11-24_paper_plan_v2.md:133)
+4. Measure sensitivity to the choice of training negatives. The observed positives
+   are fixed, but more than one matched negative assignment is possible. The derived
+   datasets provide the basis for asking how much test scores and individual
+   predictions vary across training-negative draws. This is the separate Task 1B
+   objective. Current plan, Tasks 1A and 1B (docs/plans/2026-11-24_paper_plan_v2.md:12)
 -->
 
 The datasets described in the previous section span multiple hosts, HN subtypes,
-and collection years. We selected Human/H3N2/2024, the largest metadata group
-by isolate count in the study population, to ask how well each classifier
-performed when trained and evaluated within one group. We also asked whether
-including other groups in training and validation changed performance on the
-same Human/H3N2/2024 test pairs. The smaller datasets make it practical to
-examine how much test scores and individual predictions vary when only the
-training negatives are redrawn.
+and collection years. For the single-group analysis, we selected Human/H3N2/2024,
+the largest metadata group by isolate count in the study population, to ask how
+well each classifier performed when trained and evaluated within one group. We
+also asked whether including other groups in training and validation changed
+performance on the same Human/H3N2/2024 test pairs. The smaller datasets make
+it practical to examine how much test scores and individual predictions vary
+when only the training negatives are redrawn.
 
 <!--
-How the datasets for one metadata group were derived from the existing folds.
+Extracts single-group pairs from the existing folds and preserving their labels
+and split assignments.
+Results/TODO: point to the test-pair counts of Human/H3N2/2024.
 -->
 For each schema pair, we extracted the Human/H3N2/2024 positives and matched
 negatives from the training, validation, and test splits of each of the five
 folds. Each pair kept its original label, fold, and split assignment.
 
-<!-- What the paired comparison measures. -->
-Within each fold, both models used the same Human/H3N2/2024 pairs for training
-and validation. The multi-group model also used pairs from the other retained
-metadata groups, so its training and validation splits were both larger and
-more diverse. We evaluated both models on the identical Human/H3N2/2024 test
-pairs in that fold.
+<!-- 
+Training and validation data for each model and the test pairs they share.
+Results: point to the paired performance comparison.
+-->
+Within each fold, the single-group model used only Human/H3N2/2024 pairs for
+training and validation. The multi-group model used those same pairs plus pairs
+from the other retained metadata groups. We evaluated both models on the same
+Human/H3N2/2024 test pairs.
 
 
 ### Model Training and Evaluation
 
-<!--
-Model inputs and the fitting rule shared by both populations.
--->
-For each of the 28 schema pairs, we concatenated the codon
-features from slots A and B (Fig. 1c). In each of the five cross-validation
-(CV) folds, we fitted one multi-group and one single-group LightGBM classifier
-with the same settings. Each fit used its own validation split for early
-stopping. We monitored validation AUC-ROC with a patience of 50 boosting rounds
-and a maximum of 5,000 rounds.
-The [supplementary table](#lightgbm-settings) lists the model settings.
+<!-- Model inputs and fitting. -->
+For each CDS pair, we concatenated the aligned codon features from slots A and B
+(Fig. 1c). LightGBM treated each codon feature column as categorical. For each
+of the 28 schema pairs, we fitted one multi-group and one single-group classifier
+in each of the five cross-validation folds. Both classifiers used the same model
+settings, listed in the [supplementary table](#lightgbm-settings). Each fit used
+its own validation split for early stopping. We monitored AUC-ROC on that split.
+We capped training at 5,000 boosting rounds and set early stopping to allow 50
+rounds without improvement.
+
+<!-- Test metrics and classification threshold. -->
+We labeled a pair as positive when its predicted probability exceeded the
+threshold of 0.5. We used these labels to calculate F1 macro, precision, and
+recall. Precision and recall refer to the positive class. We used the predicted
+probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
 
 <!--
-Held-out test scores and the paired comparison within Human/H3N2/2024.
-TODO: Consider moving the details of how MG and SG are compared to Results.
+Fold summaries and paired comparison.
+Results/TODO:
+  * Revise this paragraph once I know how I'll present the results.
+  * Consider moving the details of how single-group and multi-group are compared to Results.
 -->
-We used a fixed probability threshold of 0.5 to assign predicted labels.
-For each schema pair, we report the mean and sample standard deviation of the five
-test-fold scores. The multi-group evaluation includes all retained metadata groups.
-For the comparison within Human/H3N2/2024, both models scored the same test pairs
-in each fold. We subtracted the multi-group score from the single-group score in
-each fold, then summarized the five paired differences by their mean and sample
-standard deviation.
+For the overall multi-group evaluation, we calculated each fold’s scores using
+the test pairs from all retained metadata groups. For the paired comparison,
+both models scored the same Human/H3N2/2024 test pairs in each fold. We
+subtracted the multi-group score from the single-group score within each fold.
+For each schema pair, we report the mean and sample standard deviation of the
+five test-fold scores and the five paired differences.
 
 
 
