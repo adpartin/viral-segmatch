@@ -34,7 +34,7 @@ PANELS = (
         'name': 'ns1_trailing_gaps',
         'protein': 'NS1',
         'patterns': ('gap_pat001', 'gap_pat002'),
-        'filters': {'host': 'Human', 'hn_subtype': 'H3N2', 'year': 2024},
+        'filters': {'host': 'Human', 'hn_subtype': 'H1N1', 'year': 2019},
     },
     {
         'name': 'na_equal_length_trailing_gap',
