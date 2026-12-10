@@ -481,18 +481,41 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 ### CDS Lengths and Protein Alignment
 
 <!--
+Doc [Protein alignment](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
+contains all the alignment analysis and results. It should be used to to get
+tables/figures/numbers for this Results section.
+-->
+
+<!--
 How much CDS length varied before filtering and how many isolates with a
 complete CDS for each protein were retained.
-How to present it: report the range here and give all eight proteins in the
-supplementary table.
 [Study-population counts](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 -->
-Within the study population, the number of distinct complete CDS lengths ranged
-from 2 for NP and M1 to 18 for PB2 and PB1. For each of the eight proteins, the
-length and gap-pattern filters retained more than 97% of the isolates with a
-complete CDS for that protein. Retention was lowest for NS1, with 59,059 of
-60,654 isolates retained (97.37%). The [supplementary table](#cds-lengths-and-retention-by-protein)
-gives the counts for all eight proteins.
+Within the study population, the number of distinct complete CDS lengths ranges
+from 2 for NP and M1 to 18 for PB2 and PB1. For each of the eight proteins,
+more than 97% of isolates with a complete CDS pass the CDS length and protein
+gap-pattern filters described in [Section "Protein Sequence Alignment and Codon Features"](#protein-sequence-alignment-and-codon-features). Retention is lowest for NS1 at 97.37%
+([Table 1](#cds-lengths-and-retention-by-protein)). The CDS length filter
+accounts for most isolate exclusions for each protein.
+
+<a id="cds-lengths-and-retention-by-protein"></a>
+
+**Table 1. CDS lengths and isolate retention by segment.** The table gives the
+number of distinct CDS lengths before filtering. “Isolates retained” counts
+isolates whose complete CDS passes both the CDS length and protein gap-pattern
+filters. The retention percentage uses all isolates with a complete CDS for
+that protein as the denominator.
+
+| Segment | Protein | Distinct CDS lengths | Isolates with a complete CDS | Isolates retained | Isolates retained % |
+|---:|---|---:|---:|---:|---:|
+| 1 | PB2 | 18 | 60,474 | 60,412 | 99.90% |
+| 2 | PB1 | 18 | 56,093 | 56,040 | 99.91% |
+| 3 | PA | 14 | 60,396 | 60,332 | 99.89% |
+| 4 | HA | 10 | 60,282 | 59,807 | 99.21% |
+| 5 | NP | 2 | 60,040 | 60,039 | >99.99% |
+| 6 | NA | 16 | 59,856 | 59,129 | 98.79% |
+| 7 | M1 | 2 | 60,566 | 60,565 | >99.99% |
+| 8 | NS1 | 16 | 60,654 | 59,059 | 97.37% |
 
 <!--
 Equal CDS lengths can yield different gap patterns, and records of different
@@ -525,6 +548,7 @@ Duck/H1N1/2014. Each exclusion removed 20 positives. The
 [supplementary table](#dataset-construction-counts) shows the counts at each
 stage.
 
+
 ### Performance across Hosts and HN Subtypes
 
 <!-- Choice of AUC-PR as the main performance metric. -->
@@ -551,7 +575,7 @@ fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-
 <!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/report_info.json -->
 
 <figure id="fig-overall-auc-pr-matrix">
-  <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="800" alt="Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for 28 schema pairs. The two lowest-scoring rows are M1 and NS1.">
+  <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="600" alt="Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for 28 schema pairs. The two lowest-scoring rows are M1 and NS1.">
   <figcaption><strong>Figure 3. Overall multi-group model performance by schema pair.</strong>
   Columns identify the protein in slot A, and rows identify the protein in slot B.
   Each cell shows the mean overall test AUC-PR and sample standard deviation
@@ -597,6 +621,7 @@ test pairs per schema pair, respectively.
   <a href="#test-pair-counts-by-host-and-subtype">supplementary count table</a>
   gives the test-pair counts for each schema-pair cell.</figcaption>
 </figure>
+
 
 ### Multi-Group and Single-Group Models on Human/H3N2/2024
 
@@ -723,7 +748,7 @@ a score.
 
 ### Illustrated example of protein alignment and codon encoding
 
-[supp] An illustration showing the process.
+`[supp]` An illustration showing the process.
 
 Consider showing:
 1) A few raw CDS and protein seqs. It should include:
@@ -737,25 +762,7 @@ Consider showing:
 
 This might be useful [Feature definitions](../docs/methods/glossary.md#per-site-features)
 
-### CDS lengths and retention by protein
-
-[supp] Each row counts study isolates with a complete CDS for the indicated
-protein. Distinct CDS lengths were counted before the length filter. The last
-column counts isolates remaining after both the length and gap-pattern filters.
-
-| Protein | Distinct CDS lengths | Isolates with a complete CDS | Isolates retained |
-|---|---:|---:|---:|
-| PB2 | 18 | 60,474 | 60,412 |
-| PB1 | 18 | 56,093 | 56,040 |
-| PA | 14 | 60,396 | 60,332 |
-| HA | 10 | 60,282 | 59,807 |
-| NP | 2 | 60,040 | 60,039 |
-| NA | 16 | 59,856 | 59,129 |
-| M1 | 2 | 60,566 | 60,565 |
-| NS1 | 16 | 60,654 | 59,059 |
-
 <!--
-[Source for both counts and lengths](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 Supplementary material to consider: retention by metadata group and detailed
 length and gap-pattern tables, including the PB2 example in the source report.
 -->
