@@ -21,14 +21,18 @@ reference-section-title: References
   and "Pair ID" columns.
 - Abbreviations: Influenza A (IAV), Coding Sequence (CDS), Coding Sequences
   (CDSs), ...
-- `TODO`: consider simplying terminology.
-  - Avoid "multi-group" model.
-  - Avoid "Overall" multi-group scores. 
+- `TODO`:
+  - consider simplying terminology.
+    - Avoid "multi-group" model.
+    - Avoid "Overall" multi-group scores. 
+  - Consider combining Chicken and Duck into Avian.
 
 ## Writing style
 Methods style favors short, direct sentences that make the procedure easy to follow.
 - Use tense deliberately. Use past tense for what you did and present tense for
   definitions, eligibility criteria, and how a figure or workflow works.
+- Use present tense to report results that still hold. Use past tense to describe
+  the completed experiments and analyses that produced them.
 - Group sentences by purpose. Combine steps in one paragraph when they belong
   together. Start a new paragraph when the focus shifts.
 - Follow the order of operations. Introduce the flowchart before referring to its
@@ -419,17 +423,6 @@ differences by their mean and sample standard deviation.
 
 ## Results
 
-<!-- Choice of AUC-PR as the main performance metric. -->
-We report AUC-PR as the main measure of model performance. We calculated it as
-average precision using scikit-learn’s `average_precision_score`. This metric
-summarizes precision and recall across score thresholds. The choice of a
-decision threshold depends on the relative costs of false positives and false
-negatives, which may vary by application, so we report a threshold-free metric.
-The [supplementary performance table](#overall-multi-group-model-performance)
-reports all metrics for the overall multi-group evaluation, including F1 macro,
-precision, and recall at a threshold of 0.5.
-
-
 ### Population Coverage
 
 <!--
@@ -523,7 +516,7 @@ gap patterns differ.
 
 <!-- How many positives entered the folds and how often split feasibility affected the count. -->
 We built datasets for all 28 schema pairs. The number of distinct positives
-in the five test folds ranged from 8,964 for M1-NS1 to 28,435 for PB2-PA.
+in the five test folds ranges from 8,964 for M1-NS1 to 28,435 for PB2-PA.
 After applying the metadata group minimum, only two schema pairs lost a group
 at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
 Duck/H1N1/2014. Each exclusion removed 20 positives. The
@@ -532,55 +525,89 @@ stage.
 
 ### Performance across Hosts and HN Subtypes
 
+<!-- Choice of AUC-PR as the main performance metric. -->
+We report AUC-PR as the main measure of model performance. It is the average
+precision computed with scikit-learn’s `average_precision_score`, which
+summarizes precision and recall across thresholds. We report a threshold-free
+metric because the choice of a decision threshold depends on the relative costs
+of false positives and false negatives, which may be adjusted based on the
+application.
+The [supplementary performance table](#overall-multi-group-model-performance)
+includes additional metrics for the overall multi-group evaluation, including
+F1 macro, precision, and recall at a threshold of 0.5.
+
 <!--
 Overall multi-group AUC-PR across schema pairs.
 Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pair”.
 -->
-Across the 28 schema pairs, mean overall test AUC-PR ranged from 0.804 for
-M1-NS1 to 0.895 for PB2-PB1. All 13 schema pairs involving M1 or NS1 had lower
-overall AUC-PR and fewer test pairs than the other 15
-([supplementary performance table](#overall-multi-group-model-performance)).
+Across the 28 schema pairs, mean overall test AUC-PR ranges from 0.804 for
+M1-NS1 to 0.895 for PB2-PB1. All 13 schema pairs involving M1 or NS1 have lower
+overall AUC-PR than the other 15, with scores of 0.804–0.843 and 0.862–0.895,
+respectively ([Fig. 3](#fig-overall-auc-pr-matrix)). These 13 pairs also have
+fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-and-subtype)).
 
-<!-- Median AUC-PR and highest-scoring pairs by host and HN subtype. -->
-The human and swine combinations had higher median AUC-PR across schema pairs
-than the chicken and duck combinations ([Fig. Z](#fig-multi-group-performance)).
-Swine H1N1 had the highest median AUC-PR (0.892). Its median test-pair count was
-less than half that of either human combination. PB2-PB1 scored highest in four
-of the eight host × HN subtype combinations.
+<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/report_info.json -->
 
-<!-- Ranking agreement and variation across folds in the smaller test sets. -->
-The rankings of schema pairs agreed most closely with the overall ranking in
+<figure id="fig-overall-auc-pr-matrix">
+  <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="800" alt="Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for 28 schema pairs. The two lowest-scoring rows are M1 and NS1.">
+  <figcaption><strong>Figure 3. Overall multi-group model performance by schema pair.</strong>
+  Columns identify the protein in slot A, and rows identify the protein in slot B.
+  Each cell shows the mean overall test AUC-PR and sample standard deviation
+  across the five folds.</figcaption>
+</figure>
+
+<!-- Range, median, and highest-scoring pairs by host and HN subtype. -->
+[Figure Z](#fig-multi-group-performance) shows the same overall scores in its
+rightmost column alongside the scores for each host × HN subtype combination.
+Across the eight host × HN subtype combinations and 28 schema pairs, mean test
+AUC-PR ranges from 0.662 for PA-NP in duck H3N2 to 0.922 for PB2-PA in swine H1N1.
+The median AUC-PR across schema pairs ranges from 0.747 for duck H3N2 to 0.892
+for swine H1N1. The four human and swine combinations all have a higher median
+than the four chicken and duck combinations, at
+0.857–0.892 against 0.747–0.826. The median test-pair count for swine H1N1 is
+less than half that of either human combination. PB2-PB1 scores highest in four
+of the eight combinations.
+
+<!--
+Ranking agreement and variation across folds in the smaller test sets.
+TODO:
+  * Consider dropping or expanding this paragraph.
+  * How Marcus and Jamie addressed similar results?
+-->
+The rankings of schema pairs agree most closely with the overall ranking in
 the six combinations with larger test sets (Spearman ρ = 0.69–0.95). Agreement
-was weaker in the two smallest combinations, duck H1N1 (ρ = 0.12) and duck H3N2
-(ρ = 0.01). The median fold-to-fold SD across schema pairs was 0.130 for duck
-H3N2 and 0.010 for human H3N2. These combinations had 46–134 and 5,546–25,324
+is weaker in the two smallest combinations, duck H1N1 (ρ = 0.12) and duck H3N2
+(ρ = 0.01). The median fold-to-fold SD across schema pairs is 0.130 for duck
+H3N2 and 0.010 for human H3N2. These combinations have 46–134 and 5,546–25,324
 test pairs per schema pair, respectively.
 
-<!-- Figure data: ../results/flu/July_2025/runs/multigroup_host_subtype_report_20261209_201744/auc_pr_by_host_subtype.csv -->
+<!-- Figure data: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/auc_pr_by_host_subtype.csv -->
+<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/report_info.json -->
 
 <figure id="fig-multi-group-performance">
-  <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Heatmap of mean test AUC-PR and sample standard deviation for 28 schema pairs across eight host and HN subtype combinations, plus an Overall column.">
+  <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Heatmap of mean test AUC-PR and sample standard deviation for 28 schema pairs across eight host and HN subtype combinations, plus an Overall column and a Median row.">
   <figcaption><strong>Figure Z. Multi-group model performance across hosts and HN subtypes.</strong>
-  Each row represents one schema pair. The host × HN subtype columns pool test
-  pairs across collection years within each fold. The Overall column includes
-  test pairs from all retained metadata groups for that schema pair. Cells show
-  the mean test AUC-PR and sample standard deviation across the five folds. The
+  The host × HN subtype columns pool test pairs across collection years within
+  each fold. The Overall column includes test pairs from all retained metadata
+  groups for that schema pair. Each schema-pair cell shows the mean test AUC-PR
+  and sample standard deviation across the five folds. The Median row shows the
+  median of the 28 schema-pair means in each column. The
   <a href="#test-pair-counts-by-host-and-subtype">supplementary count table</a>
-  gives the test-pair counts for each cell.</figcaption>
+  gives the test-pair counts for each schema-pair cell.</figcaption>
 </figure>
 
 ### Multi-Group and Single-Group Models on Human/H3N2/2024
 
 <!-- Direction and size of the paired AUC-PR differences. -->
-On the shared Human/H3N2/2024 test pairs, the multi-group model had higher mean
+On the shared Human/H3N2/2024 test pairs, the multi-group model has higher mean
 AUC-PR for 23 of the 28 schema pairs ([Fig. AA](#fig-paired-model-comparison)).
-The median absolute difference was 0.018. The largest mean advantage was 0.098
+The median absolute difference is 0.018. The largest mean advantage is 0.098
 for the multi-group model on PA-NS1.
 
 <!-- Variation in the paired AUC-PR differences across folds. -->
-The model with the higher AUC-PR changed across folds for 17 schema pairs.
-For PB1-NS1, the multi-group model scored higher by 0.039 on average. The
-single-group model scored higher by 0.009 in one fold.
+The model with the higher AUC-PR varies across folds for 17 schema pairs.
+For PB1-NS1, the multi-group model scores 0.039 higher on average. The
+single-group model scores 0.009 higher in one fold.
 
 <!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_report_20261209_223715/paired_auc_pr.csv -->
 
@@ -595,16 +622,16 @@ single-group model scored higher by 0.009 in one fold.
 </figure>
 
 
-### Sensitivity to the training-negative draw <!-- Task 1B -->
+### Sensitivity to the Training-Negative Draw <!-- Task 1B -->
 - ...
 - ...
 
 
-### Predicting future years.
+### Predicting Future Years
 TBD.
 
 
-### [Optional or Supp] Feature importance
+### [Optional or Supp] Feature Importance
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
 - Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and test, retrain, and

@@ -713,6 +713,7 @@ def annotated_heatmap(
     separator_before_column: Optional[int] = None,
     left_align_rows: bool = False,
     cbar_ticks: Optional[Sequence[float]] = None,
+    separator_before_row: Optional[int] = None,
     ) -> None:
     """Annotated 2-D heatmap (imshow + per-cell value text + colorbar) for a labeled metric grid.
 
@@ -745,6 +746,7 @@ def annotated_heatmap(
         separator_before_column: zero-based index of the column preceded by a thin white line.
         left_align_rows: align row labels to a shared left edge outside the grid.
         cbar_ticks: explicit positions for colorbar ticks, or None for automatic ticks.
+        separator_before_row: zero-based index of the row preceded by a thin white line.
     """
     m = np.asarray(matrix, dtype=float)
     if m.shape != (len(row_labels), len(col_labels)):
@@ -759,6 +761,8 @@ def annotated_heatmap(
     nrow, ncol = m.shape
     if separator_before_column is not None and not 0 < separator_before_column < ncol:
         raise ValueError('annotated_heatmap: separator must be between two columns.')
+    if separator_before_row is not None and not 0 < separator_before_row < nrow:
+        raise ValueError('annotated_heatmap: separator must be between two rows.')
     if figsize is None:
         figsize = (max(4.0, 1.15 * ncol + 2.5), max(3.0, 0.52 * nrow + 1.6))
     cmap_obj = plt.get_cmap(cmap).copy()
@@ -800,6 +804,8 @@ def annotated_heatmap(
 
     if separator_before_column is not None:
         ax.axvline(separator_before_column - 0.5, color='white', linewidth=1.2, zorder=4)
+    if separator_before_row is not None:
+        ax.axhline(separator_before_row - 0.5, color='white', linewidth=1.2, zorder=4)
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, ticks=cbar_ticks)
     if cbar_label:

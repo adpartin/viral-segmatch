@@ -60,7 +60,7 @@ import re
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -521,7 +521,8 @@ def lower_triangle_matrix(values: Dict[str, float]):
 
 
 def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path,
-                        value_format: str = ".3f") -> None:
+                        value_format: str = ".3f", *,
+                        cbar_ticks: Optional[Sequence[float]] = None) -> None:
     """Draw a lower-triangle pair matrix, optionally with SD on a second line.
 
     Columns are slot A and rows are slot B, as `lower_triangle_matrix` places them.
@@ -533,6 +534,8 @@ def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path
       cbar_label: color bar label.
       output_path: where to write the PNG.
       value_format: format for the cell value; use `,.0f` for integer counts.
+      cbar_ticks: ordered colorbar ticks, with the first and last setting the color limits.
+          If None, the limits come from the data and the ticks are automatic.
 
     Returns:
       None. Writes `output_path`.
@@ -549,12 +552,17 @@ def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path
                 continue
             shown = format(value, value_format)
             text[i][j] = shown if sd is None else f"{shown}\n± {sd.iat[i, j]:.3f}"
-    finite = mean.to_numpy()[~np.isnan(mean.to_numpy())]
-    annotated_heatmap(mean.to_numpy(), row_labels=PROTEINS, col_labels=PROTEINS,
+    values = mean.to_numpy()
+    finite = values[~np.isnan(values)]
+    if cbar_ticks is None:
+        vmin = float(finite.min()) if finite.size else None
+        vmax = float(finite.max()) if finite.size else None
+    else:
+        vmin, vmax = cbar_ticks[0], cbar_ticks[-1]
+    annotated_heatmap(values, row_labels=PROTEINS, col_labels=PROTEINS,
                       out_png=output_path, title=title, xlabel="Slot A", ylabel="Slot B",
                       cbar_label=cbar_label, cmap="YlGnBu",
-                      vmin=float(finite.min()) if finite.size else None,
-                      vmax=float(finite.max()) if finite.size else None,
+                      vmin=vmin, vmax=vmax, cbar_ticks=cbar_ticks,
                       cell_text=text, blank_mask=upper, figsize=(7.5, 6.2), cell_fontsize=9,
                       row_fontsize=10)
     print(f"Saved matrix figure: {output_path}")
@@ -808,12 +816,13 @@ def write_redraw_report(table, output_dir: Path) -> None:
     print(f"Saved the redraw-run table and matrix in {output_dir}")
 
 
-def write_report_info(output_dir: Path, inputs: dict) -> None:
+def write_report_info(output_dir: Path, inputs: dict, *, command: Optional[List[str]] = None) -> None:
     """Write `report_info.json`: the code commit, command line and inputs of this report.
 
     Args:
       output_dir: the report directory.
       inputs: what the report read, as JSON-ready values.
+      command: full invocation, or None to record `sys.argv`.
 
     Returns:
       None. Writes `output_dir / "report_info.json"`.
@@ -821,7 +830,7 @@ def write_report_info(output_dir: Path, inputs: dict) -> None:
     from src.utils.experiment_utils import get_git_info
     info = {
         "code": get_git_info(),
-        "command": sys.argv,
+        "command": sys.argv if command is None else command,
         "written_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "inputs": inputs,
     }
