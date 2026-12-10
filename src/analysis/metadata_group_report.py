@@ -17,8 +17,9 @@ saved negative's two endpoints must agree on host, HN subtype and year. The chec
 endpoint metadata rather than the `neg_regime` column or the derived `same_*` flags, because those
 record what was asked for rather than what was written.
 
-A row's grouping is `joint` for one metadata group, or `host`, `hn_subtype` or `year` for all the
-groups sharing that one value. See Task 2 in `docs/plans/2026-11-24_paper_plan_v2.md`.
+A row's grouping is `joint` for one metadata group, `host_hn_subtype` for one host and HN subtype
+across years, or `host`, `hn_subtype` or `year` for all the groups sharing that one value.
+See `docs/plans/2026-11-24_paper_plan_v2.md` for the full-population evaluation.
 
 CLI:
     python -m src.analysis.metadata_group_report \\
@@ -57,6 +58,7 @@ from src.utils.dataset_manifest import load_dataset_manifest  # noqa: E402
 
 # The axes a metadata group is defined on, and the per-slot columns the pair tables carry for them.
 GROUP_AXES = ('host', 'hn_subtype', 'year')
+HOST_SUBTYPE_GROUPING = 'host_hn_subtype'
 SPLITS = ('train', 'val', 'test')
 COUNT_COLUMNS = ['population', 'pair', 'fold', 'split', *GROUP_AXES, 'n_pos', 'n_neg']
 # The metric names `allpairs_summary.csv` uses, recomputed here per group.
@@ -210,7 +212,7 @@ def subset_metrics(subset: pd.DataFrame, threshold: float) -> dict:
 
 
 def fit_group_metrics(model_dir: Path, pair: str, fold: str, population: str) -> list:
-    """One fit's test metrics per metadata group and per single axis value.
+    """Score one fit by metadata group, host and HN subtype, and each single metadata axis.
 
     Args:
         model_dir: a finished fit's run directory.
@@ -219,8 +221,8 @@ def fit_group_metrics(model_dir: Path, pair: str, fold: str, population: str) ->
         population: the population label the dataset was built for.
 
     Returns:
-        Rows in `METRIC_COLUMNS`: one `joint` row per metadata group, then one row per value of
-        each axis in `GROUP_AXES`.
+        Rows in `METRIC_COLUMNS` for each metadata group, each host and HN subtype combination
+        pooled across years, and each value of each axis in `GROUP_AXES`.
 
     Raises:
         ValueError: the metadata groups do not account for every test pair of the fit.
@@ -252,6 +254,11 @@ def fit_group_metrics(model_dir: Path, pair: str, fold: str, population: str) ->
             rows.append({'population': population, 'pair': pair, 'fold': fold, 'group_by': axis,
                          **{column: '' for column in GROUP_AXES}, axis: value,
                          **subset_metrics(subset, threshold)})
+    for (host, subtype), group in groups.groupby(['host', 'hn_subtype']):
+        subset = predictions.loc[group.index]
+        rows.append({'population': population, 'pair': pair, 'fold': fold,
+                     'group_by': HOST_SUBTYPE_GROUPING, 'host': host, 'hn_subtype': subtype,
+                     'year': '', **subset_metrics(subset, threshold)})
     return rows
 
 

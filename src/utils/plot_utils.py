@@ -648,6 +648,41 @@ def grouped_boxplot(
     return counts
 
 
+def numbered_row_labels(labels: Sequence[str]) -> list[str]:
+    """Number row labels in their input order and align the starts of their names.
+
+    Args:
+        labels: names in display order.
+
+    Returns:
+        Labels with one-based numbers padded with digit-width spaces.
+    """
+    width = len(str(len(labels)))
+    numbered = [f"{str(number).ljust(width, ' ')} {label}"
+                for number, label in enumerate(labels, start=1)]
+    return numbered
+
+
+def left_align_y_tick_labels(ax) -> None:
+    """Align y tick labels to a shared left edge outside the plot.
+
+    Args:
+        ax: Matplotlib axes with its y tick labels already set.
+
+    Returns:
+        None. Updates the tick padding and alignment on ax.
+    """
+    labels = ax.get_yticklabels()
+    if not labels:
+        return
+    fig = ax.figure
+    fig.canvas.draw()
+    width = max(label.get_window_extent().width for label in labels)
+    pad = ax.yaxis.get_major_ticks()[0].get_pad()
+    ax.tick_params(axis='y', pad=pad + width * 72 / fig.dpi)
+    plt.setp(labels, ha='left')
+
+
 def annotated_heatmap(
     matrix,
     *,
@@ -675,6 +710,9 @@ def annotated_heatmap(
     col_rotation: float = 0,
     aspect: Union[str, float] = 'auto',
     norm=None,
+    separator_before_column: Optional[int] = None,
+    left_align_rows: bool = False,
+    cbar_ticks: Optional[Sequence[float]] = None,
     ) -> None:
     """Annotated 2-D heatmap (imshow + per-cell value text + colorbar) for a labeled metric grid.
 
@@ -704,6 +742,9 @@ def annotated_heatmap(
         norm: a matplotlib `Normalize`, such as `LogNorm`, that maps values to colors; when set,
             leave `vmin` and `vmax` as None and give the limits to the norm. A value the norm
             cannot map, such as 0 under `LogNorm`, is drawn in `nan_color` but still annotated.
+        separator_before_column: zero-based index of the column preceded by a thin white line.
+        left_align_rows: align row labels to a shared left edge outside the grid.
+        cbar_ticks: explicit positions for colorbar ticks, or None for automatic ticks.
     """
     m = np.asarray(matrix, dtype=float)
     if m.shape != (len(row_labels), len(col_labels)):
@@ -716,6 +757,8 @@ def annotated_heatmap(
         raise ValueError(f"annotated_heatmap: cell_text shape "
                          f"{np.asarray(cell_text, dtype=object).shape} != {m.shape}.")
     nrow, ncol = m.shape
+    if separator_before_column is not None and not 0 < separator_before_column < ncol:
+        raise ValueError('annotated_heatmap: separator must be between two columns.')
     if figsize is None:
         figsize = (max(4.0, 1.15 * ncol + 2.5), max(3.0, 0.52 * nrow + 1.6))
     cmap_obj = plt.get_cmap(cmap).copy()
@@ -730,6 +773,8 @@ def annotated_heatmap(
                        rotation_mode='anchor' if col_rotation else None)
     ax.set_yticks(range(nrow))
     ax.set_yticklabels(row_labels, fontsize=row_fontsize)
+    if left_align_rows:
+        left_align_y_tick_labels(ax)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title, fontsize=title_fontsize)
@@ -753,7 +798,10 @@ def annotated_heatmap(
                 ax.text(j, i, text, ha='center', va='center', zorder=3,
                         fontsize=cell_fontsize, color='black' if lum > 0.55 else 'white')
 
-    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    if separator_before_column is not None:
+        ax.axvline(separator_before_column - 0.5, color='white', linewidth=1.2, zorder=4)
+
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, ticks=cbar_ticks)
     if cbar_label:
         cbar.set_label(cbar_label)
     savefig(out_png, dpi=dpi)

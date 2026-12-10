@@ -19,6 +19,7 @@ sys.path.insert(0, str(PROJ))
 
 from src.analysis.metadata_group_report import (
     GROUP_AXES,
+    HOST_SUBTYPE_GROUPING,
     METRIC_COLUMNS,
     check_axes_match,
     count_one_split,
@@ -129,7 +130,25 @@ def test_fit_metrics_cover_every_group_and_axis(tmp_path):
     assert hosts.loc['Human', 'n_pos'] == 4
     assert hosts.loc['Pig', 'n_pos'] == 2
     assert (hosts['hn_subtype'] == '').all() and (hosts['year'] == '').all()
-    assert set(table['group_by']) == {'joint', *GROUP_AXES}
+    assert set(table['group_by']) == {'joint', HOST_SUBTYPE_GROUPING, *GROUP_AXES}
+
+
+def test_host_subtype_average_precision_pools_predictions_across_years(tmp_path):
+    pairs = make_pairs()
+    pairs['pred_prob'] = np.where(pairs['label'] == 1, 0.9, 0.8)
+    later = pairs[(pairs['host_a'] == 'Human') & (pairs['hn_subtype_a'] == 'H3N2')].copy()
+    later[['year_a', 'year_b']] = '2023'
+    later['pred_prob'] = np.where(later['label'] == 1, 0.3, 0.2)
+    pairs = pd.concat([pairs, later], ignore_index=True)
+    rows = fit_group_metrics(write_fit(tmp_path, pairs), 'PB2-PB1', '0', 'p')
+    table = pd.DataFrame(rows)
+    human_h3n2 = table[(table['host'] == 'Human') & (table['hn_subtype'] == 'H3N2')]
+
+    assert human_h3n2.loc[human_h3n2['group_by'] == 'joint', 'auc_pr'].tolist() == [1.0, 1.0]
+    pooled = human_h3n2.loc[human_h3n2['group_by'] == HOST_SUBTYPE_GROUPING].iloc[0]
+    assert pooled['year'] == ''
+    assert (pooled['n_pos'], pooled['n_neg']) == (4, 4)
+    assert pooled['auc_pr'] == pytest.approx(5 / 6)
 
 
 def test_fit_metrics_use_the_fits_threshold(tmp_path):
