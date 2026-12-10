@@ -125,13 +125,15 @@ Settings used throughout, unless a section says otherwise:
 - [AP] List the paper's contributions.
 - [AP] Finish with: ...
 
+
 <table>
   <tr>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1a_iav_genome.svg" width="390" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1b_source_dataset.svg" width="270" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
-    <td valign="top"><img src="figs/fig_study_overview/fig_1c_scoring_one_pair.svg" width="270" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1a_iav_genome.svg" width="425" alt="Panel a. The eight IAV genome segments and their representative proteins"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1b_source_dataset.svg" width="300" alt="Panel b. The contents of one isolate record in the GTO collection"></td>
+    <td valign="top"><img src="figs/fig_study_overview/fig_1c_scoring_one_pair.svg" width="300" alt="Panel c. How the classifier scores a pair of coding sequences"></td>
   </tr>
 </table>
+
 
 **Figure 1. IAV genome organization, source data, and prediction task.**
 **(a)** The eight genome segments and the protein selected to represent each one.
