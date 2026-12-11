@@ -54,6 +54,7 @@ OUTPUT_NAMES = (
 )
 # The one-color year figure uses a color that no subtype or host has.
 YEAR_BAR_COLOR = '#4682b4'  # steel blue
+HOST_SUBTYPE_CMAP = 'Greens'
 METADATA_COLUMNS = ['host', 'hn_subtype', 'year']
 
 
@@ -211,7 +212,7 @@ def plot_host_subtype_heatmap(counts: pd.DataFrame, out_png: Path) -> None:
             xlabel='H/N subtype',
             ylabel='Host',
             cbar_label='Isolates (log scale)',
-            cmap='Blues',
+            cmap=HOST_SUBTYPE_CMAP,
             norm=LogNorm(vmin=1, vmax=table.to_numpy().max()),
             value_fmt='{:,.0f}',
             aspect=cell_height,
@@ -288,6 +289,7 @@ def main() -> None:
             'last_year': int(counts['year'].max()),
         },
         'code': get_git_info(),
+        'plot_settings': {'host_subtype_cmap': HOST_SUBTYPE_CMAP},
         'outputs': list(OUTPUT_NAMES),
     }
     manifest_path = out_dir / 'population_counts_manifest.json'

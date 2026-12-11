@@ -28,6 +28,7 @@ COLUMNS = (
     'Human H1N1', 'Human H3N2', 'Swine H1N1', 'Swine H3N2', 'Chicken H5N1',
     'Duck H1N1', 'Duck H3N2', 'Duck H5N1', 'Overall',
 )
+AUC_PR_CMAP = 'Blues'
 AUC_PR_TICKS = (0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
 SUMMARY_CSV = 'auc_pr_by_host_subtype.csv'
 
@@ -131,7 +132,7 @@ def plot_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
     row_labels.append('Median')
     annotated_heatmap(values, row_labels=row_labels, col_labels=column_labels,
                       out_png=output_path, title='Multi-group model performance',
-                      ylabel='Schema pair', cbar_label='Mean test AUC-PR', cmap='YlGnBu',
+                      ylabel='Schema pair', cbar_label='Mean test AUC-PR', cmap=AUC_PR_CMAP,
                       vmin=AUC_PR_TICKS[0], vmax=AUC_PR_TICKS[-1], cbar_ticks=AUC_PR_TICKS,
                       cell_text=cell_text, figsize=(8.1, 10.5), dpi=300,
                       cell_fontsize=7, row_fontsize=8, left_align_rows=True,
@@ -159,7 +160,7 @@ def plot_overall_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
     mean = lower_triangle_matrix(overall['auc_pr_mean'].to_dict())
     sd = lower_triangle_matrix(overall['auc_pr_sd'].to_dict())
     plot_lower_triangle(mean, sd, '', 'Mean test AUC-PR', output_path,
-                        cbar_ticks=AUC_PR_TICKS)
+                        cmap=AUC_PR_CMAP, cbar_ticks=AUC_PR_TICKS)
 
 
 def read_auc_pr_summary(path: Path) -> pd.DataFrame:
@@ -267,7 +268,7 @@ def main() -> None:
         'figure_sha256': {path.name: file_sha256(path) for path in (host_subtype_figure, overall_figure)},
         'settings': {
             'metric': 'auc_pr', 'n_folds': int(summary['n_folds'].iat[0]),
-            'column_order': COLUMNS, 'colorbar_ticks': AUC_PR_TICKS,
+            'column_order': COLUMNS, 'cmap': AUC_PR_CMAP, 'colorbar_ticks': AUC_PR_TICKS,
         },
         'environment': {'python': sys.version.split()[0], 'numpy': np.__version__,
                         'pandas': pd.__version__, 'matplotlib': matplotlib.__version__,
