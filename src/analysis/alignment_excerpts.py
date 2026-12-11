@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Sequence
 
 import pandas as pd
 import yaml
@@ -23,6 +24,8 @@ LINE_WIDTH = 60
 
 # One entry per output file. `patterns` names the two gap patterns to contrast, in the order
 # they appear in the file. `filters` restricts the records a pattern may be drawn from.
+# `exclude` names proteins to pass over when a panel would otherwise show a sequence that
+# distracts from what the panel is for; each entry says which protein and why.
 PANELS = (
     {
         'name': 'ha_equal_length_internal_gaps',
@@ -35,6 +38,10 @@ PANELS = (
         'protein': 'NS1',
         'patterns': ('gap_pat001', 'gap_pat002'),
         'filters': {'host': 'Human', 'hn_subtype': 'H1N1', 'year': 2019},
+        # This 230-residue protein differs from the other five sequences at five of the ten
+        # alignment columns the panel shows as shared, which is the opposite of the panel's
+        # point. It is carried by 16 isolates against 14 for the protein taken in its place.
+        'exclude': ('464b85b58d6185f97dcb86e81f390f26',),
     },
     {
         'name': 'na_equal_length_trailing_gap',
@@ -96,22 +103,26 @@ def load_records(alignment_dir: Path) -> pd.DataFrame:
     return joined
 
 
-def choose_proteins(records: pd.DataFrame, pattern: str, filters: dict,
-                    count: int) -> pd.DataFrame:
+def choose_proteins(records: pd.DataFrame, pattern: str, filters: dict, count: int,
+                    exclude: Sequence[str] = ()) -> pd.DataFrame:
     """Choose the most widely carried unambiguous proteins of one gap pattern.
 
     Proteins holding an unknown residue are skipped, because an X in the panel would read as
     a sequencing artifact rather than a gap. The rest are ranked by how many isolates carry
-    them, so the panel shows common forms, and ties are broken by protein hash.
+    them, so the panel shows common forms, and ties are broken by protein hash. Each chosen
+    protein also gets one representative CDS, because many coding sequences encode the same
+    protein and the codon features differ between them.
 
     Args:
         records: rows returned by `load_records`.
         pattern: gap pattern to draw from.
         filters: column values every chosen record must have.
         count: how many proteins to choose.
+        exclude: protein hashes to pass over.
 
     Returns:
-        One row per chosen protein, with its isolate count and an example assembly.
+        One row per chosen protein, with its isolate count, an example assembly, and the
+        `cds_dna_hash` of the coding sequence that the most isolates carry for it.
 
     Raises:
         ValueError: fewer than `count` proteins match.
@@ -120,6 +131,7 @@ def choose_proteins(records: pd.DataFrame, pattern: str, filters: dict,
     for column, value in filters.items():
         chosen = chosen.loc[chosen[column] == value]
     chosen = chosen.loc[chosen['x_columns'] == '']
+    chosen = chosen.loc[~chosen['prot_hash'].isin(list(exclude))]
     grouped = chosen.groupby('prot_hash').agg(
         isolates=('assembly_id', 'nunique'),
         cds_length=('cds_length', 'first'),
@@ -130,7 +142,27 @@ def choose_proteins(records: pd.DataFrame, pattern: str, filters: dict,
         raise ValueError(f'Only {len(grouped)} proteins of {pattern} match {filters}; '
                          f'{count} are needed.')
     ranked = grouped.sort_values(['isolates', 'prot_hash'], ascending=[False, True])
-    return ranked.head(count).reset_index(drop=True)
+    return ranked.head(count).merge(representative_cds(chosen), on='prot_hash',
+                                    validate='one_to_one').reset_index(drop=True)
+
+
+def representative_cds(records: pd.DataFrame) -> pd.DataFrame:
+    """Pick the coding sequence that the most isolates carry for each protein.
+
+    Ties are broken by CDS hash, so the choice does not depend on row order.
+
+    Args:
+        records: rows returned by `load_records`, already restricted to one panel group.
+
+    Returns:
+        One row per protein hash, with its `cds_dna_hash` and that CDS's isolate count.
+    """
+    counted = records.groupby(['prot_hash', 'cds_dna_hash']).agg(
+        cds_isolates=('assembly_id', 'nunique'),
+    ).reset_index()
+    ranked = counted.sort_values(['prot_hash', 'cds_isolates', 'cds_dna_hash'],
+                                ascending=[True, False, True])
+    return ranked.drop_duplicates('prot_hash').reset_index(drop=True)
 
 
 def build_panel(panel: dict, alignment_dir: Path) -> tuple[str, pd.DataFrame]:
@@ -150,7 +182,8 @@ def build_panel(panel: dict, alignment_dir: Path) -> tuple[str, pd.DataFrame]:
 
     lines, rows = [], []
     for pattern in panel['patterns']:
-        selected = choose_proteins(records, pattern, panel['filters'], SEQUENCES_PER_PATTERN)
+        selected = choose_proteins(records, pattern, panel['filters'], SEQUENCES_PER_PATTERN,
+                                   panel.get('exclude', ()))
         for number, row in enumerate(selected.itertuples(index=False), start=1):
             sequence = alignment[row.prot_hash]
             residues = len(sequence) - sequence.count('-')
@@ -164,7 +197,8 @@ def build_panel(panel: dict, alignment_dir: Path) -> tuple[str, pd.DataFrame]:
                          'alignment_width': len(sequence), 'amino_acids': residues,
                          'cds_length': int(row.cds_length), 'hn_subtype': row.hn_subtype,
                          'isolates': int(row.isolates), 'example_assembly': row.example_assembly,
-                         'prot_hash': row.prot_hash})
+                         'prot_hash': row.prot_hash, 'cds_dna_hash': row.cds_dna_hash,
+                         'cds_isolates': int(row.cds_isolates)})
     return '\n'.join(lines) + '\n', pd.DataFrame(rows)
 
 
@@ -200,6 +234,7 @@ def main() -> None:
             'selected_cds_sha256': file_sha256(alignment_dir / 'selected_cds.parquet'),
             'filters': panel['filters'],
             'patterns': list(panel['patterns']),
+            'excluded_prot_hashes': list(panel.get('exclude', ())),
             'fasta': str(fasta_path),
             'fasta_sha256': file_sha256(fasta_path),
         }
