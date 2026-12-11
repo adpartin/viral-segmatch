@@ -608,9 +608,9 @@ fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-
   <table>
     <tr>
       <td valign="top"><strong>(a)</strong><br>
-      <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="300" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
+      <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="420" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
       <td valign="top"><strong>(b)</strong><br>
-      <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="300" alt="Panel b. Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
+      <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="420" alt="Panel b. Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
     </tr>
   </table>
   <figcaption><strong>Figure 4. Dataset size and overall multi-group model performance by schema pair.</strong>
