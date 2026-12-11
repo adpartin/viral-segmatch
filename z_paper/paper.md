@@ -27,17 +27,24 @@ reference-section-title: References
     - Avoid "Overall" multi-group scores. 
   - Consider combining Chicken and Duck into Avian.
 
-## Writing style
+## Writing style and rules
 Methods style favors short, direct sentences that make the procedure easy to follow.
 - Use tense deliberately. Use past tense for what you did and present tense for
   definitions, eligibility criteria, and how a figure or workflow works.
 - Use present tense to report results that still hold. Use past tense to describe
   the completed experiments and analyses that produced them.
+- Refer to another section in the present tense, as in "In Section X we discuss",
+  because that section is there for the reader now.
 - Group sentences by purpose. Combine steps in one paragraph when they belong
   together. Start a new paragraph when the focus shifts.
+- State what a paragraph is for in its first or last sentence. A Results paragraph
+  that demonstrates a claim from Methods says so, rather than leaving the reader to
+  infer why the evidence is there.
 - Follow the order of operations. Introduce the flowchart before referring to its
   numbered steps. Put step references next to the actions they describe, and point
   backward or forward when it helps the reader connect two steps.
+- Reserve "encode" for turning codons into features. Write "translated from" for
+  the step from a CDS to a protein, so the two are not confused.
 
 Settings used throughout, unless a section says otherwise:
 
@@ -218,9 +225,9 @@ Flowchart steps:
 3. Retain CDS lengths found in more than 2% of that protein’s unique complete
     CDS sequences. The comment currently says “at least 2%.” A length at exactly
     2% is excluded.
-4. Align the distinct amino acid sequences encoded by the retained CDSs. A gap
+4. Align the distinct amino acid sequences translated from the retained CDSs. A gap
     pattern is the set of columns in which an aligned protein sequence has a gap.
-    Several distinct CDSs can encode proteins with the same gap pattern.
+    Several distinct CDSs can translate to proteins with the same gap pattern.
 5. Retain gap patterns found in more than 2% of the unique CDS sequences that
     passed step 3. This denominator matters because the length filter has already
     been applied.
@@ -456,6 +463,8 @@ The largest annual count was 11,108 isolates in 2024.
 Both panels show the same annual totals, grouped by HN subtype in Fig. 2b and
 by host in Fig. 2c. The July 2025 release covers only part of 2025.
 
+<!-- Figure 2a report: ../results/flu/July_2025/runs/population_heatmap_greens_20261211_094612/report_info.json -->
+
 <table>
   <tr>
   <td rowspan="2" valign="middle"><strong>(a)</strong><br><img src="figs/fig_population_coverage/host_by_subtype.png" width="400" alt="Isolate counts by host and HN subtype, pooled across years"></td>
@@ -520,21 +529,41 @@ that protein as the denominator.
 <!--
 Equal CDS lengths can yield different gap patterns, and records of different
 CDS lengths can share corresponding positions.
-How to present it: illustrate the first finding with one alignment excerpt and
-use NS1 as the example of the second finding.
 [Alignment findings](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 -->
-For both HA and NA, some amino acid sequences encoded by CDSs of equal length
-had gaps in different alignment columns. Thus, the same position in two
-unaligned sequences could correspond to different positions in the alignment.
-For NS1, the final alignment retained records with CDS lengths of both 660 and
-693 nucleotides. The proteins encoded by the shorter CDSs had gaps only at the
-end of the alignment, so the shared portion could be represented by the same
-codon feature columns.
+In [Section "Protein Sequence Alignment and Codon Features"](#protein-sequence-alignment-and-codon-features)
+we discuss two reasons for aligning proteins before building codon features.
+The study data show how protein alignment identifies corresponding positions
+and lets us retain sequences of different lengths in the same set of feature
+columns ([Fig. 3](#fig-alignment-excerpts)). For both HA and NA, amino acid
+sequences translated from CDSs of equal length can have gaps in
+different alignment columns, as illustrated for HA in
+[Fig. 3A](#fig-alignment-excerpts). Residues at the same position in two
+unaligned sequences can fall in different alignment columns. For NS1, the final
+alignment includes records with CDS lengths of 660 and 693 nucleotides. The
+amino acid sequences translated from the shorter CDSs have gaps only at the end
+of the alignment, so the shared portion uses the same codon feature columns
+([Fig. 3B](#fig-alignment-excerpts)).
 
-[`Figure placeholder`] Show two short excerpts from the final HA or NA alignment.
-Choose two records with the same CDS length and mark the columns where their
-gap patterns differ.
+<!-- Figure report: ../results/flu/July_2025/runs/alignment_excerpt_figure_20261210_183419/report_info.json -->
+
+<figure id="fig-alignment-excerpts">
+  <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" style="width: 100%; height: auto;" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
+  <figcaption><strong>Figure 3. Protein alignment and codon features for HA and NS1.</strong>
+  <strong>(A)</strong> Equal-length HA proteins have internal gaps in different
+  columns, encoded as <code>GAP</code>. Across the study population, the
+  H3- and H1-dominated patterns account for 52.82% and 42.48% of unique HA CDSs
+  entering the gap-pattern filter, respectively.
+  <strong>(B)</strong> The shorter NS1 form has trailing gaps. The 219- and
+  230-residue forms account for 47.54% and 52.46% of retained unique NS1 CDSs,
+  respectively, across the study population. The shorter form's stop occupies
+  feature column 220, followed by <code>AFTER_STOP</code>. The longer form's
+  stop occupies the added feature column 231, to the right of the dashed line.
+  Darker blue marks a larger fraction of the six rows carrying the most common
+  residue in a column, with gaps included in the denominator. Each feature strip
+  shows the categories shared by the three rows above it. The stop codon shown
+  is from a representative CDS.</figcaption>
+</figure>
 
 
 ### Dataset Sizes across Schema Pairs
@@ -569,17 +598,27 @@ Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pai
 Across the 28 schema pairs, mean overall test AUC-PR ranges from 0.804 for
 M1-NS1 to 0.895 for PB2-PB1. All 13 schema pairs involving M1 or NS1 have lower
 overall AUC-PR than the other 15, with scores of 0.804–0.843 and 0.862–0.895,
-respectively ([Fig. 3](#fig-overall-auc-pr-matrix)). These 13 pairs also have
+respectively ([Fig. 4](#fig-overall-auc-pr-matrix)). These 13 pairs also have
 fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-and-subtype)).
 
-<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/report_info.json -->
+<!-- AUC-PR matrix report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
+<!-- Count matrix report: ../results/flu/July_2025/runs/schema_pair_dataset_sizes_greens_20261211_094612/report_info.json -->
 
 <figure id="fig-overall-auc-pr-matrix">
-  <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="600" alt="Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for 28 schema pairs. The two lowest-scoring rows are M1 and NS1.">
-  <figcaption><strong>Figure 3. Overall multi-group model performance by schema pair.</strong>
+  <table>
+    <tr>
+      <td valign="top"><strong>(a)</strong><br>
+      <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="300" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
+      <td valign="top"><strong>(b)</strong><br>
+      <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="300" alt="Panel b. Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
+    </tr>
+  </table>
+  <figcaption><strong>Figure 4. Dataset size and overall multi-group model performance by schema pair.</strong>
   Columns identify the protein in slot A, and rows identify the protein in slot B.
-  Each cell shows the mean overall test AUC-PR and sample standard deviation
-  across the five folds.</figcaption>
+  <strong>(a)</strong> Total positive and negative pairs across training,
+  validation, and test within a fold. The total is the same in all five folds
+  for each schema pair. <strong>(b)</strong> Mean overall test AUC-PR and sample
+  standard deviation across the five folds.</figcaption>
 </figure>
 
 <!-- Range, median, and highest-scoring pairs by host and HN subtype. -->
@@ -607,8 +646,8 @@ is weaker in the two smallest combinations, duck H1N1 (ρ = 0.12) and duck H3N2
 H3N2 and 0.010 for human H3N2. These combinations have 46–134 and 5,546–25,324
 test pairs per schema pair, respectively.
 
-<!-- Figure data: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/auc_pr_by_host_subtype.csv -->
-<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_figures_20261210_113200/report_info.json -->
+<!-- Figure data: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/auc_pr_by_host_subtype.csv -->
+<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
 
 <figure id="fig-multi-group-performance">
   <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Heatmap of mean test AUC-PR and sample standard deviation for 28 schema pairs across eight host and HN subtype combinations, plus an Overall column and a Median row.">
