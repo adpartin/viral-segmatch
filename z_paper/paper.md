@@ -581,15 +581,15 @@ stage.
 ### Performance across Hosts and HN Subtypes
 
 <!-- Choice of AUC-PR as the main performance metric. -->
-We report AUC-PR as the main measure of model performance. It is the average
-precision computed with scikit-learn’s `average_precision_score`, which
-summarizes precision and recall across thresholds. We report a threshold-free
-metric because the choice of a decision threshold depends on the relative costs
-of false positives and false negatives, which may be adjusted based on the
-application.
-The [supplementary performance table](#overall-multi-group-model-performance)
-includes additional metrics for the overall multi-group evaluation, including
-F1 macro, precision, and recall at a threshold of 0.5.
+We report AUC-PR as the main measure of how well the classifiers rank observed
+pairs above matched negatives. It is the average precision computed with
+scikit-learn’s `average_precision_score`, which
+summarizes precision and recall across thresholds. We emphasize this
+threshold-free metric because the preferred decision threshold depends on the
+relative costs of false positives and false negatives, which can vary by
+application. We report F1 macro, precision, and recall at a common reference
+threshold of 0.5 ([Fig. 4d–f](#fig-overall-auc-pr-matrix) and
+[supplementary performance table](#overall-multi-group-model-performance)).
 
 <!--
 Overall multi-group AUC-PR across schema pairs.
@@ -598,32 +598,69 @@ Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pai
 Across the 28 schema pairs, mean overall test AUC-PR ranges from 0.804 for
 M1-NS1 to 0.895 for PB2-PB1. All 13 schema pairs involving M1 or NS1 have lower
 overall AUC-PR than the other 15, with scores of 0.804–0.843 and 0.862–0.895,
-respectively ([Fig. 4](#fig-overall-auc-pr-matrix)). These 13 pairs also have
+respectively ([Fig. 4b](#fig-overall-auc-pr-matrix)). These 13 pairs also have
 fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-and-subtype)).
 
+<!-- How the same 13 schema pairs compare on the other four performance metrics. -->
+The same 13 schema pairs have higher mean Brier scores than the other 15,
+indicating larger mean squared differences between the predicted probabilities
+and the observed labels ([Fig. 4c](#fig-overall-auc-pr-matrix)). At the 0.5
+threshold, the classifiers correctly identify a smaller fraction of the positive
+pairs (lower recall). A smaller fraction of their positive predictions are
+correct (lower precision). F1 macro, which gives equal weight to the F1 scores
+of the two classes, is also lower for all 13 schema pairs
+([Fig. 4d–f](#fig-overall-auc-pr-matrix)).
+
+<!--
+Class balance and the proportion of positive predictions at the 0.5 threshold.
+For each schema pair, average the five fold proportions. In each balanced
+test fold, the proportion predicted positive equals 0.5 × recall / precision.
+-->
+Positive pairs account for 50% of each test set. At the 0.5 threshold, the
+mean percentage of test pairs classified as positive ranges from 58.4% to
+61.0% across schema pairs. Mean recall exceeds mean precision for all 28
+schema pairs ([Fig. 4e,f](#fig-overall-auc-pr-matrix)). This pattern holds
+in each of the five folds.
+
 <!-- AUC-PR matrix report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
-<!-- Count matrix report: ../results/flu/July_2025/runs/schema_pair_dataset_sizes_greens_20261211_094612/report_info.json -->
+<!-- Count matrix report: ../results/flu/July_2025/runs/schema_pair_metric_matrices_20261214_135157/report_info.json -->
 
 <figure id="fig-overall-auc-pr-matrix">
   <table>
     <tr>
       <td valign="top"><strong>(a)</strong><br>
-      <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="420" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
+      <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="425" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
       <td valign="top"><strong>(b)</strong><br>
       <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="420" alt="Panel b. Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
+      <td valign="top"><strong>(c)</strong><br>
+      <img src="figs/fig_multi_group_performance/brier_overall_matrix.png" width="420" alt="Panel c. Lower-triangle matrix of mean test Brier score and sample standard deviation for all 28 schema pairs."></td>
+    </tr>
+    <tr>
+      <td valign="top"><strong>(d)</strong><br>
+      <img src="figs/fig_multi_group_performance/f1_macro_overall_matrix.png" width="420" alt="Panel d. Lower-triangle matrix of mean test F1 macro and sample standard deviation for all 28 schema pairs."></td>
+      <td valign="top"><strong>(e)</strong><br>
+      <img src="figs/fig_multi_group_performance/precision_overall_matrix.png" width="420" alt="Panel e. Lower-triangle matrix of mean test precision and sample standard deviation for all 28 schema pairs."></td>
+      <td valign="top"><strong>(f)</strong><br>
+      <img src="figs/fig_multi_group_performance/recall_overall_matrix.png" width="420" alt="Panel f. Lower-triangle matrix of mean test recall and sample standard deviation for all 28 schema pairs."></td>
     </tr>
   </table>
   <figcaption><strong>Figure 4. Dataset size and overall multi-group model performance by schema pair.</strong>
   Columns identify the protein in slot A, and rows identify the protein in slot B.
   <strong>(a)</strong> Total positive and negative pairs across training,
   validation, and test within a fold. The total is the same in all five folds
-  for each schema pair. <strong>(b)</strong> Mean overall test AUC-PR and sample
-  standard deviation across the five folds.</figcaption>
+  for each schema pair. Panels <strong>(b)–(f)</strong> show the mean and sample
+  standard deviation of the overall test scores across the five folds for
+  <strong>(b)</strong> AUC-PR, <strong>(c)</strong> Brier score,
+  <strong>(d)</strong> F1 macro, <strong>(e)</strong> precision, and
+  <strong>(f)</strong> recall. Lower Brier scores and higher values of the
+  other metrics indicate better performance. Panels <strong>(d)–(f)</strong>
+  use a decision threshold of 0.5.</figcaption>
 </figure>
 
 <!-- Range, median, and highest-scoring pairs by host and HN subtype. -->
-[Figure Z](#fig-multi-group-performance) shows the same overall scores in its
-rightmost column alongside the scores for each host × HN subtype combination.
+[Figure Z](#fig-multi-group-performance) shows the overall AUC-PR scores from
+[Fig. 4b](#fig-overall-auc-pr-matrix) in its rightmost column alongside the
+scores for each host × HN subtype combination.
 Across the eight host × HN subtype combinations and 28 schema pairs, mean test
 AUC-PR ranges from 0.662 for PA-NP in duck H3N2 to 0.922 for PB2-PA in swine H1N1.
 The median AUC-PR across schema pairs ranges from 0.747 for duck H3N2 to 0.892
@@ -715,6 +752,13 @@ observed same-isolate pairs from generated pairs unobserved in the corpus?
 Discuss how performance varied by schema pair and what the scores within
 individual metadata groups add to the whole-population scores.
 
+<!-- Why recall exceeds precision despite equal numbers of positives and negatives. -->
+Equal numbers of positive and negative test pairs do not imply equal precision
+and recall. Both metrics use the number of true positives as the numerator.
+At the 0.5 threshold, false positives outnumber false negatives in our overall
+evaluation. The number of predicted positives (the denominator for precision)
+therefore exceeds the number of actual positives (the denominator for recall).
+
 ### `performance within Human/H3N2/2024 (Task 1)`
 Discuss why it matters that the multi-group model had higher mean F1 macro for
 most schema pairs when both models scored the same Human/H3N2/2024 test pairs.
@@ -736,8 +780,11 @@ if the search finds no direct comparison.
 ### `strengths and limitations`
 <!-- Explain which comparisons the study design supports and where uncertainty remains. -->
 
-**Meaning of a negative label.** Further emphasize that a generated negative
-is a pair unobserved in the corpus. Its biological compatibility remains unknown.
+<!-- What a false positive means under the study's definition of a negative pair. -->
+**Meaning of a negative label.** A negative label means that no isolate in the
+source corpus contains both CDSs of the generated pair. We count a false
+positive when a classifier labels such a pair as positive. Whether
+the two CDSs are biologically compatible remains unknown.
 
 **Population coverage.** Performance outside the study population remains
 untested, including for H1N2 in swine and H9N2 in poultry
