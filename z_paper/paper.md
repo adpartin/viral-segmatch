@@ -810,8 +810,24 @@ single-group model scores 0.009 higher in one fold.
 - ...
 
 
-### Predicting Future Years
-TBD.
+### Temporal Evaluation
+
+<!--
+Task 3. Does predictive performance extend to later collection years?
+TODO: Complete this Results paragraph once the temporal evaluation is available.
+[supp] Report test-pair counts and performance by schema pair for each test
+year and for all test years combined.
+-->
+The first two analyses examine performance on unseen pairs within the study
+population (Figs. 4–6) and compare multi-group and single-group models on
+the same test pairs ([Fig. 7](#fig-paired-model-comparison)). We next ask
+how well classifiers developed using data from [earlier years] distinguish
+observed pairs from matched negatives in [later years]. Across the [number]
+schema pairs evaluated, AUC-PR for all test years combined ranges from
+[minimum] for [schema pair] to [maximum] for [schema pair]. [Summarize the
+main finding across test years and any notable exception.] Supplementary
+Table [number] reports the test-pair counts and scores for each collection
+year and for all test years combined.
 
 
 ### [Optional or Supp] Feature Importance
