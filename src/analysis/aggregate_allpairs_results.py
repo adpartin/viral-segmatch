@@ -522,7 +522,8 @@ def lower_triangle_matrix(values: Dict[str, float]):
 
 def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path,
                         value_format: str = ".3f", *, cmap: str = "YlGnBu",
-                        cbar_ticks: Optional[Sequence[float]] = None) -> None:
+                        cbar_ticks: Optional[Sequence[float]] = None,
+                        cbar_format: Optional[str] = None) -> None:
     """Draw a lower-triangle pair matrix, optionally with SD on a second line.
 
     Columns are slot A and rows are slot B, as `lower_triangle_matrix` places them.
@@ -537,6 +538,7 @@ def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path
       cmap: Matplotlib colormap name.
       cbar_ticks: ordered colorbar ticks, with the first and last setting the color limits.
           If None, the limits come from the data and the ticks are automatic.
+      cbar_format: format string for colorbar tick labels, or None for automatic formatting.
 
     Returns:
       None. Writes `output_path`.
@@ -563,7 +565,7 @@ def plot_lower_triangle(mean, sd, title: str, cbar_label: str, output_path: Path
     annotated_heatmap(values, row_labels=PROTEINS, col_labels=PROTEINS,
                       out_png=output_path, title=title, xlabel="Slot A", ylabel="Slot B",
                       cbar_label=cbar_label, cmap=cmap,
-                      vmin=vmin, vmax=vmax, cbar_ticks=cbar_ticks,
+                      vmin=vmin, vmax=vmax, cbar_ticks=cbar_ticks, cbar_format=cbar_format,
                       cell_text=text, blank_mask=upper, figsize=(7.5, 6.2), cell_fontsize=9,
                       row_fontsize=10)
     print(f"Saved matrix figure: {output_path}")

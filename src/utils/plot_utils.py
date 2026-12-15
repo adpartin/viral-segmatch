@@ -714,6 +714,7 @@ def annotated_heatmap(
     left_align_rows: bool = False,
     cbar_ticks: Optional[Sequence[float]] = None,
     separator_before_row: Optional[int] = None,
+    cbar_format: Optional[str] = None,
     ) -> None:
     """Annotated 2-D heatmap (imshow + per-cell value text + colorbar) for a labeled metric grid.
 
@@ -747,6 +748,7 @@ def annotated_heatmap(
         left_align_rows: align row labels to a shared left edge outside the grid.
         cbar_ticks: explicit positions for colorbar ticks, or None for automatic ticks.
         separator_before_row: zero-based index of the row preceded by a thin white line.
+        cbar_format: format string for colorbar tick labels, or None for automatic formatting.
     """
     m = np.asarray(matrix, dtype=float)
     if m.shape != (len(row_labels), len(col_labels)):
@@ -807,7 +809,8 @@ def annotated_heatmap(
     if separator_before_row is not None:
         ax.axhline(separator_before_row - 0.5, color='white', linewidth=1.2, zorder=4)
 
-    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, ticks=cbar_ticks)
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, ticks=cbar_ticks,
+                        format=cbar_format)
     if cbar_label:
         cbar.set_label(cbar_label)
     savefig(out_png, dpi=dpi)
