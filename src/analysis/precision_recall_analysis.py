@@ -92,15 +92,17 @@ def draw_panel(ax, kind, data):
     folds, hist, curves, _ = data
     if kind == "conf_matrix":
         plot_confusion_matrix(fold_counts=folds, aggregation="mean", normalize="true",
-                              display="percent", ax=ax, positive_first=True)
-        ax.tick_params(length=0)
-        ax.set_yticklabels(["Positive", "Negative"], rotation=0)
-        ax.set_xticklabels(["Positive", "Negative"], rotation=0)
+                              display="percent", ax=ax, positive_first=False)
+        ax.set_xticklabels(["Neg", "Pos"])
+        ax.set_yticklabels(["Neg", "Pos"])
+        ax.tick_params(length=0, labelrotation=0)
+        ax.set_ylabel("Label")
         return
     ax.set_axisbelow(True)
     ax.grid(axis="y", color="#DAE2E8", lw=.5)
     ax.set_xlim(0, 1)
     ax.set_xticks(np.linspace(0, 1, 6))
+    ax.tick_params(axis="x", labelsize=7)
     if kind == "prob_dist":
         for values, color in zip(hist, (ORANGE, BLUE)):
             ax.stairs(values, BINS, lw=0, color=color, fill=True, alpha=.25)
@@ -115,28 +117,28 @@ def draw_panel(ax, kind, data):
     ax.axhline(.5, color="#758897", ls="--", lw=.75)
     for recall, precision in curves:
         ax.step(recall, precision, where="post", color=BLUE, alpha=.65, lw=.65)
-    ax.scatter(folds.recall, folds.precision, marker="D", color=PURPLE, edgecolor="white",
-               linewidth=.35, s=17, zorder=4)
+    ax.scatter(folds.recall, folds.precision, marker="o", facecolor=PURPLE, edgecolor="black",
+               linewidth=.5, s=17, zorder=4)
     ax.set_ylim(0, 1.04)
     ax.set_yticks([0, .25, .5, .75, 1])
     ax.set_ylabel("Precision")
     ax.set_xlabel("Recall")
-    ax.text(.04, .30, f"AUC-PR  {folds.auc_pr.mean():.3f} ± {folds.auc_pr.std():.3f}",
-            color=BLUE, weight="bold", fontsize=8)
-    ax.text(.04, .11, f"Precision  {folds.precision.mean():.3f}     Recall  {folds.recall.mean():.3f}",
-            fontsize=7.5)
+    ax.text(.07, .30, f"AUC-PR={folds.auc_pr.mean():.3f}", color=BLUE, fontsize=8)
+    ax.text(.51, .30, f"Precision={folds.precision.mean():.3f}", color="#333333", fontsize=8)
+    ax.text(.51, .11, f"Recall={folds.recall.mean():.3f}", color="#333333", fontsize=8)
 
 
 def draw_legend(fig, kind=None):
     """Place a shared legend above the combined plots or an individual plot."""
     handles = []
     if kind in (None, "prob_dist"):
-        handles += [Patch(color=ORANGE, label="Matched negatives"), Patch(color=BLUE, label="Observed pairs")]
+        handles += [Patch(color=ORANGE, label="Negatives"), Patch(color=BLUE, label="Positives")]
     if kind in (None, "pr_curve"):
         handles.append(Line2D([], [], color=BLUE, lw=1, label="Five test folds"))
     if kind != "conf_matrix":
         handles.append(Line2D([], [], color=PURPLE, lw=.95, ls="--" if kind != "pr_curve" else "none",
-                              marker="D" if kind != "prob_dist" else None, ms=4, label="Threshold 0.5"))
+                              marker="o" if kind != "prob_dist" else None, ms=4, mfc=PURPLE,
+                              mec="black", mew=.5, label="Threshold 0.5"))
         fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .95 if kind is None else .88),
                    ncol=len(handles), handlelength=1.4, handletextpad=.5, columnspacing=1.6,
                    borderaxespad=0, frameon=False, fontsize=7.5 if kind is None else 7)
@@ -161,7 +163,7 @@ def export_figures(results, out):
         fig.text((origin + 50) / 180, .976, pair, ha="center", va="center", weight="bold", fontsize=10)
         for row, kind in enumerate(PANELS):
             top, height = [(17, 34), (66, 34), (116, 26)][row]
-            left, width = (22, 60) if row == 2 else (16, 70)
+            left, width = (28, 48) if row == 2 else (16, 70)
             ax = fig.add_axes([(origin+left)/180, (155-top-height)/155, width/180, height/155])
             draw_panel(ax, kind, data)
             letter = "abcdef"[row*2+col]
