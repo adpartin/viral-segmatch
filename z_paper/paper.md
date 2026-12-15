@@ -421,7 +421,7 @@ folds. Each pair kept its original label, fold, and split assignment.
 
 <!-- 
 Training and validation data for each model and the test pairs they share.
-Results: Figure AA shows the paired AUC-PR comparison.
+Results: Figure 7 shows the paired AUC-PR comparison.
 -->
 Within each fold, the single-group model used only Human/H3N2/2024 pairs for
 training and validation. The multi-group model used those same pairs plus pairs
@@ -448,7 +448,7 @@ recall. Precision and recall refer to the positive class. We used the predicted
 probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
 
 <!--
-Test score aggregation, schema-pair rankings, and paired comparison.
+Test score aggregation and paired model comparison.
 Results/TODO:
   * Revise this paragraph once I know how I'll present the results.
   * Consider moving the details of how single-group and multi-group are compared to Results.
@@ -458,9 +458,7 @@ host × HN subtype combination, we pooled its test predictions and labels across
 collection years within the fold. For the overall multi-group scores, we used
 test predictions and labels from all retained metadata groups in the fold. We
 report the mean and sample standard deviation of the five fold scores for each
-evaluation. We ranked schema pairs by mean test AUC-PR. We used Spearman rank
-correlation to compare the ranking for each host × HN subtype combination with
-the overall ranking. For the paired comparison, both models scored the same
+evaluation. For the paired comparison, both models scored the same
 Human/H3N2/2024 test pairs in each fold. We subtracted the multi-group score
 from the single-group score within each fold and summarized the five paired
 differences by their mean and sample standard deviation.
@@ -605,9 +603,12 @@ of the alignment, so the shared portion uses the same codon feature columns
 
 ### Dataset Sizes across Schema Pairs
 
-<!-- How many positives entered the folds and how often split feasibility affected the count. -->
+<!-- Dataset sizes and the effect of the split feasibility check. -->
 We built datasets for all 28 schema pairs. The number of distinct positives
-in the five test folds ranges from 8,964 for M1-NS1 to 28,435 for PB2-PA.
+across the five test folds ranges from 8,964 for M1-NS1 to 28,435 for PB2-PA.
+The totals in [Fig. 4a](#fig-overall-auc-pr-matrix) are twice these counts
+because the training, validation, and test sets in each fold together contain
+all distinct positives and an equal number of matched negatives.
 After applying the metadata group minimum, only two schema pairs lost a group
 at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
 Duck/H1N1/2014. Each exclusion removed 20 positives. The
@@ -617,50 +618,54 @@ stage.
 
 ### Performance across Hosts and HN Subtypes
 
-<!-- Choice of AUC-PR as the main performance metric. -->
-We report AUC-PR as the main measure of how well the classifiers rank observed
-pairs above matched negatives. It is the average precision computed with
-scikit-learn’s `average_precision_score`, which
-summarizes precision and recall across thresholds. We emphasize this
-threshold-free metric because the preferred decision threshold depends on the
-relative costs of false positives and false negatives, which can vary by
-application. We report F1 macro, precision, and recall at a common reference
-threshold of 0.5 ([Fig. 4d–f](#fig-overall-auc-pr-matrix) and
-[supplementary performance table](#overall-multi-group-model-performance)).
+<!-- AUC-PR summarizes ranking performance across decision thresholds. -->
+We use AUC-PR as our primary measure of how well the classifiers rank observed
+pairs above matched negatives. Throughout this study, AUC-PR refers to average
+precision, which we computed with scikit-learn’s `average_precision_score`.
+AUC-PR summarizes precision across recall levels as the decision threshold
+varies. This is particularly useful when the relative costs of false
+positives and false negatives depend on the application.
 
 <!--
 Overall multi-group AUC-PR across schema pairs.
 Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pair”.
 -->
 Across the 28 schema pairs, mean overall test AUC-PR ranges from 0.804 for
-M1-NS1 to 0.895 for PB2-PB1. All 13 schema pairs involving M1 or NS1 have lower
-overall AUC-PR than the other 15, with scores of 0.804–0.843 and 0.862–0.895,
-respectively ([Fig. 4b](#fig-overall-auc-pr-matrix)). These 13 pairs also have
-fewer test pairs overall ([supplementary count table](#test-pair-counts-by-host-and-subtype)).
+M1-NS1 to 0.895 for PB2-PB1 ([Fig. 4b](#fig-overall-auc-pr-matrix)).
+The 13 schema pairs involving M1 or NS1 occupy the bottom two rows of the
+matrix. All 13 have lower mean AUC-PR than the other 15 schema pairs
+(0.804–0.843 and 0.862–0.895, respectively). They also have the smallest
+datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)) and the fewest test pairs
+([supplementary count table](#test-pair-counts-by-host-and-subtype)).
 
 <!-- How the same 13 schema pairs compare on the other four performance metrics. -->
-The same 13 schema pairs have higher mean Brier scores than the other 15,
-indicating larger mean squared differences between the predicted probabilities
-and the observed labels ([Fig. 4c](#fig-overall-auc-pr-matrix)). At the 0.5
-threshold, the classifiers correctly identify a smaller fraction of the positive
-pairs (lower recall). A smaller fraction of their positive predictions are
-correct (lower precision). F1 macro, which gives equal weight to the F1 scores
-of the two classes, is also lower for all 13 schema pairs
-([Fig. 4d–f](#fig-overall-auc-pr-matrix)).
+The same 13 schema pairs have higher mean Brier scores, indicating larger
+mean squared differences between predicted probabilities and observed labels
+([Fig. 4c](#fig-overall-auc-pr-matrix)). At the common decision threshold of
+0.5, the classifiers for these pairs identify a smaller fraction of the
+observed pairs (lower recall), and a smaller fraction of their positive
+predictions are correct (lower precision). F1 macro, which gives equal weight
+to the F1 scores of the two classes, is also lower for all 13 schema pairs
+([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The
+[supplementary performance table](#overall-multi-group-model-performance)
+reports all six metrics, including AUC-ROC.
 
 <!--
 Class balance and the proportion of positive predictions at the 0.5 threshold.
+Source: ../results/flu/July_2025/runs/test_score_plots_20261214_235433/test_scores.csv
 For each schema pair, average the five fold proportions. In each balanced
 test fold, the proportion predicted positive equals 0.5 × recall / precision.
 -->
-Positive pairs account for 50% of each test set. At the 0.5 threshold, the
-mean percentage of test pairs classified as positive ranges from 58.4% to
-61.0% across schema pairs. Mean recall exceeds mean precision for all 28
-schema pairs ([Fig. 4e,f](#fig-overall-auc-pr-matrix)). This pattern holds
-in each of the five folds.
+Recall exceeds precision in all five folds for each of the 28 schema pairs.
+Across schema pairs, the difference between mean recall and mean precision
+ranges from 13.7 to 16.5 percentage points
+([Fig. 4e,f](#fig-overall-auc-pr-matrix)). Although positive pairs account
+for 50% of each test set, the mean percentage of test pairs that the
+classifiers label as positive at the 0.5 threshold ranges from 58.4% to 61.0%.
 
 <!-- AUC-PR matrix report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
-<!-- Count matrix report: ../results/flu/July_2025/runs/schema_pair_metric_matrices_20261214_135157/report_info.json -->
+<!-- Count, Brier, and F1 macro matrices: ../results/flu/July_2025/runs/schema_pair_metric_matrices_20261214_135157/report_info.json -->
+<!-- Precision and recall matrices: ../results/flu/July_2025/runs/precision_recall_labels_20261214_142030/report_info.json -->
 
 <figure id="fig-overall-auc-pr-matrix">
   <table>
@@ -682,50 +687,88 @@ in each of the five folds.
     </tr>
   </table>
   <figcaption><strong>Figure 4. Dataset size and overall multi-group model performance by schema pair.</strong>
-  Columns identify the protein in slot A, and rows identify the protein in slot B.
-  <strong>(a)</strong> Total positive and negative pairs across training,
-  validation, and test within a fold. The total is the same in all five folds
-  for each schema pair. Panels <strong>(b)–(f)</strong> show the mean and sample
-  standard deviation of the overall test scores across the five folds for
-  <strong>(b)</strong> AUC-PR, <strong>(c)</strong> Brier score,
+  Each cell represents one schema pair. Columns identify the protein in slot A
+  and rows identify the protein in slot B.
+  <strong>(a)</strong> Total number of positive and negative pairs across the
+  training, validation, and test sets in one fold. Each fold has the same
+  total for a given schema pair.
+  <strong>(b–f)</strong> Mean ± sample standard deviation of the overall test
+  scores across the five folds. Each fold includes test pairs from all retained
+  metadata groups for that schema pair. <strong>(b)</strong> AUC-PR and
+  <strong>(c)</strong> Brier score use the predicted probabilities.
   <strong>(d)</strong> F1 macro, <strong>(e)</strong> precision, and
-  <strong>(f)</strong> recall. Lower Brier scores and higher values of the
-  other metrics indicate better performance. Panels <strong>(d)–(f)</strong>
-  use a decision threshold of 0.5.</figcaption>
+  <strong>(f)</strong> recall use a decision threshold of 0.5. Precision and
+  recall refer to the positive class. Darker cells indicate larger values.
+  Lower Brier scores and higher values of the other metrics indicate better
+  performance.</figcaption>
 </figure>
 
-<!-- Range, median, and highest-scoring pairs by host and HN subtype. -->
-[Figure Z](#fig-multi-group-performance) shows the overall AUC-PR scores from
-[Fig. 4b](#fig-overall-auc-pr-matrix) in its rightmost column alongside the
-scores for each host × HN subtype combination.
-Across the eight host × HN subtype combinations and 28 schema pairs, mean test
-AUC-PR ranges from 0.662 for PA-NP in duck H3N2 to 0.922 for PB2-PA in swine H1N1.
-The median AUC-PR across schema pairs ranges from 0.747 for duck H3N2 to 0.892
-for swine H1N1. The four human and swine combinations all have a higher median
-than the four chicken and duck combinations, at
-0.857–0.892 against 0.747–0.826. The median test-pair count for swine H1N1 is
-less than half that of either human combination. PB2-PB1 scores highest in four
-of the eight combinations.
+<!-- Similar differences between recall and precision can accompany different error rates. -->
+[Figure 5](#fig-precision-recall-analysis) compares PB2-PB1 and PB2-M1.
+Mean recall exceeds mean precision by 14.0 and 14.6 percentage points,
+respectively. For both schema pairs, the orange area to the right of the
+0.5 threshold (false positives)
+is larger than the teal area to its left (false negatives)
+([Fig. 5a,b](#fig-precision-recall-analysis)). The distributions of predicted
+probabilities for the two classes overlap more for PB2-M1 than for PB2-PB1,
+particularly near the threshold. Both error rates are higher for PB2-M1.
+The false negative rate, for example, is more than twice as high for PB2-M1
+as for PB2-PB1 (10.3% and 4.8%, respectively)
+([Fig. 5e,f](#fig-precision-recall-analysis)).
 
-<!--
-Ranking agreement and variation across folds in the smaller test sets.
-TODO:
-  * Consider dropping or expanding this paragraph.
-  * How Marcus and Jamie addressed similar results?
--->
-The rankings of schema pairs agree most closely with the overall ranking in
-the six combinations with larger test sets (Spearman ρ = 0.69–0.95). Agreement
-is weaker in the two smallest combinations, duck H1N1 (ρ = 0.12) and duck H3N2
-(ρ = 0.01). The median fold-to-fold SD across schema pairs is 0.130 for duck
-H3N2 and 0.010 for human H3N2. These combinations have 46–134 and 5,546–25,324
-test pairs per schema pair, respectively.
+<!-- How precision and recall vary across thresholds in the two examples. -->
+For each schema pair, the precision–recall curves largely overlap across the
+five folds ([Fig. 5c,d](#fig-precision-recall-analysis)). Precision drops
+sharply as recall approaches 1.0. The curves are flatter to the left of the
+purple circles marking the 0.5 threshold. For PB2-PB1, precision increases
+from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
+
+<!-- Figure 5 report: ../results/flu/July_2025/runs/precision_recall_analysis_20261215_175143/report_info.json -->
+
+<figure id="fig-precision-recall-analysis">
+  <img src="figs/fig_precision_recall_analysis/precision_recall_analysis.png" width="900" alt="Predicted probability distributions, precision–recall curves, and confusion matrices for PB2-PB1 and PB2-M1. At the 0.5 threshold, false positives outnumber false negatives for both schema pairs. PB2-M1 has higher error rates for both classes.">
+  <figcaption><strong>Figure 5. Predicted probabilities, precision–recall curves, and confusion matrices for the PB2-PB1 and PB2-M1 multi-group models.</strong>
+  Positives are CDS pairs observed in the same isolate. Negatives are matched
+  pairs absent from the source corpus.
+  <strong>(a, b)</strong> Each bin shows the percentage of test pairs in each
+  class that fall within the indicated probability interval, averaged across
+  the five folds. The vertical dashed line marks the decision threshold of 0.5.
+  <strong>(c, d)</strong> Each curve represents one test fold. The purple
+  circles mark precision and recall at the 0.5 threshold and largely overlap
+  across folds. The horizontal dashed line marks the baseline precision of
+  0.5. The annotations show the mean AUC-PR, precision, and recall across
+  the five folds.
+  <strong>(e, f)</strong> Rows indicate the test labels and columns indicate
+  the predictions at the 0.5 threshold. We calculated percentages within
+  each row for each fold and averaged them across the five folds.</figcaption>
+</figure>
+
+<!-- Overall and host × HN subtype AUC-PR across schema pairs. -->
+[Figure 6](#fig-multi-group-performance) shows the mean test AUC-PR for each
+host × HN subtype combination. The rightmost column shows the overall scores
+from [Fig. 4b](#fig-overall-auc-pr-matrix). Across the eight combinations and
+28 schema pairs, mean test AUC-PR ranges from 0.662 for PA-NP in duck H3N2
+to 0.922 for PB2-PA in swine H1N1. The median AUC-PR across schema pairs is
+higher for each of the four human and swine combinations (0.857–0.892) than
+for any of the four chicken and duck combinations (0.747–0.826).
+
+<!-- Test-pair representation and variation in AUC-PR across folds. -->
+Depending on the schema pair, the four human and swine combinations account
+for 93.6% to 95.5% of all test pairs across the five folds
+([supplementary count table](#test-pair-counts-by-host-and-subtype)).
+Swine H1N1 has the highest median AUC-PR (0.892), although its median number
+of test pairs is less than half that of either human combination. AUC-PR
+generally varies more across folds for combinations with fewer test pairs.
+For example, duck H3N2 has 46–134 test pairs per schema pair across the five
+folds, compared with 5,546–25,324 for human H3N2. The median fold-to-fold SD
+of AUC-PR across schema pairs is 0.130 for duck H3N2 and 0.010 for human H3N2.
 
 <!-- Figure data: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/auc_pr_by_host_subtype.csv -->
 <!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
 
 <figure id="fig-multi-group-performance">
   <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Heatmap of mean test AUC-PR and sample standard deviation for 28 schema pairs across eight host and HN subtype combinations, plus an Overall column and a Median row.">
-  <figcaption><strong>Figure Z. Multi-group model performance across hosts and HN subtypes.</strong>
+  <figcaption><strong>Figure 6. Multi-group model performance across hosts and HN subtypes.</strong>
   The host × HN subtype columns pool test pairs across collection years within
   each fold. The Overall column includes test pairs from all retained metadata
   groups for that schema pair. Each schema-pair cell shows the mean test AUC-PR
@@ -740,7 +783,7 @@ test pairs per schema pair, respectively.
 
 <!-- Direction and size of the paired AUC-PR differences. -->
 On the shared Human/H3N2/2024 test pairs, the multi-group model has higher mean
-AUC-PR for 23 of the 28 schema pairs ([Fig. AA](#fig-paired-model-comparison)).
+AUC-PR for 23 of the 28 schema pairs ([Fig. 7](#fig-paired-model-comparison)).
 The median absolute difference is 0.018. The largest mean advantage is 0.098
 for the multi-group model on PA-NS1.
 
@@ -753,7 +796,7 @@ single-group model scores 0.009 higher in one fold.
 
 <figure id="fig-paired-model-comparison">
   <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Connected dots show mean AUC-PR for the multi-group and single-group models on the same Human/H3N2/2024 test pairs. An aligned panel shows five fold differences and their mean for each schema pair.">
-  <figcaption><strong>Figure AA. Model performance on the shared Human/H3N2/2024 test pairs.</strong>
+  <figcaption><strong>Figure 7. Model performance on the shared Human/H3N2/2024 test pairs.</strong>
   (a) Connected dots show mean test AUC-PR across five folds for each model.
   (b) Open circles show single-group minus multi-group AUC-PR in each fold,
   and diamonds show the mean difference. The vertical line marks zero.
@@ -781,20 +824,48 @@ TBD.
 
 ## Discussion
 
-Explain what the results mean and why they matter to a reader outside our field.
+<!-- Explain what the results mean and why they matter to a reader outside our field. -->
 
-### `main finding across the Task 2 population`
-Return to the question in the Intro: how well did each classifier distinguish
-observed same-isolate pairs from generated pairs unobserved in the corpus?
-Discuss how performance varied by schema pair and what the scores within
-individual metadata groups add to the whole-population scores.
+### Overall Performance of the Multi-Group Models
+
+<!-- Overall ranking performance and the limits of the comparison across schema pairs. -->
+Across all 28 schema pairs, the multi-group classifiers generally rank
+observed pairs above matched negatives ([Fig. 4b](#fig-overall-auc-pr-matrix)).
+The 13 schema pairs involving M1 or NS1 have both the lowest AUC-PR scores
+and the smallest datasets. Because the proteins and the dataset sizes vary
+together, this comparison alone cannot establish how much of the difference
+in performance is attributable to dataset size.
 
 <!-- Why recall exceeds precision despite equal numbers of positives and negatives. -->
 Equal numbers of positive and negative test pairs do not imply equal precision
-and recall. Both metrics use the number of true positives as the numerator.
-At the 0.5 threshold, false positives outnumber false negatives in our overall
-evaluation. The number of predicted positives (the denominator for precision)
-therefore exceeds the number of actual positives (the denominator for recall).
+and recall. Both metrics count true positives in the numerator. At the 0.5
+threshold, false positives outnumber false negatives for every schema pair.
+Consequently, the number of predicted positives (the denominator for precision)
+exceeds the number of observed pairs (the denominator for recall). For example,
+the mean rates for PB2-PB1 ([Fig. 5e](#fig-precision-recall-analysis))
+correspond to about 95 true positives and 22 false positives per 100 observed
+pairs and 100 matched negatives. The classifier thus identifies 95 of the 100
+observed pairs (recall ≈ 0.95), and 95 of its 117 positive predictions are
+correct (precision ≈ 0.81).
+
+<!-- The preferred balance between precision and recall depends on the application. -->
+We used a threshold of 0.5 as a common reference across schema pairs.
+The preferred threshold depends on the intended application. For example,
+when reviewers can examine only a small number of predicted positives, they
+may favor higher precision. When missing an observed pair is more costly
+than reviewing additional candidates, they may favor higher recall. The
+precision–recall curves show how much recall decreases for a given gain in
+precision ([Fig. 5c,d](#fig-precision-recall-analysis)).
+
+<!-- What the overall scores conceal and how test set size affects their interpretation. -->
+Human and swine pairs make up most of the test population. Consequently, the
+overall scores in [Fig. 4b](#fig-overall-auc-pr-matrix) give little indication
+of the lower median AUC-PR for chicken and duck pairs
+([Fig. 6](#fig-multi-group-performance)). When a test fold contains few
+observed pairs, each carries more weight in the calculation of average
+precision. This may help explain why AUC-PR varies more across folds for
+duck H1N1 and H3N2. The greater variability alone does not explain why
+these two combinations also have lower mean scores.
 
 ### `performance within Human/H3N2/2024 (Task 1)`
 Discuss why it matters that the multi-group model had higher mean F1 macro for
