@@ -28,23 +28,60 @@ reference-section-title: References
   - Consider combining Chicken and Duck into Avian.
 
 ## Writing style and rules
-Methods style favors short, direct sentences that make the procedure easy to follow.
-- Use tense deliberately. Use past tense for what you did and present tense for
-  definitions, eligibility criteria, and how a figure or workflow works.
-- Use present tense to report results that still hold. Use past tense to describe
-  the completed experiments and analyses that produced them.
-- Refer to another section in the present tense, as in "In Section X we discuss",
-  because that section is there for the reader now.
-- Group sentences by purpose. Combine steps in one paragraph when they belong
-  together. Start a new paragraph when the focus shifts.
-- State what a paragraph is for in its first or last sentence. A Results paragraph
-  that demonstrates a claim from Methods says so, rather than leaving the reader to
-  infer why the evidence is there.
-- Follow the order of operations. Introduce the flowchart before referring to its
-  numbered steps. Put step references next to the actions they describe, and point
-  backward or forward when it helps the reader connect two steps.
-- Reserve "encode" for turning codons into features. Write "translated from" for
-  the step from a CDS to a protein, so the two are not confused.
+
+- **Favor clarity and precision.** In Methods, use short, direct sentences that
+  make the procedure easy to follow. In Results and Discussion, allow longer
+  sentences when they help connect related observations or ideas.
+- **Use tense deliberately.** Use past tense for completed experiments and
+  analyses. Use present tense for definitions, eligibility criteria, results that
+  still hold, and descriptions of figures, tables, and manuscript sections.
+- **Favor active voice.** Vary the subject naturally. Depending on the context,
+  use "we," the model, the dataset, the analysis, or the figure as the subject.
+- **Group sentences by purpose.** A paragraph can describe multiple steps or
+  observations that serve a common purpose. Start a new paragraph when the
+  focus shifts.
+- **Make connections explicit.** When a result illustrates a methodological
+  choice or supports a claim introduced earlier, help the reader recognize that
+  connection.
+- **Explain methodological choices where appropriate.** When the rationale for
+  a choice is unclear, briefly explain it alongside the description of the
+  procedure.
+- **Follow the order of operations.** Introduce the flowchart before referring
+  to its numbered steps. Place step references next to the corresponding
+  actions. Refer to earlier or subsequent steps when doing so improves
+  understanding.
+- **Use terminology consistently.** Reserve "encode" for turning codons into
+  features. Use "translated from" when describing the relationship between a
+  protein and its CDS.
+
+Use these writing preferences where they help the reader. Paragraph structure
+can vary with the material.
+
+- **Provide context when needed.** Introduce the question an analysis addresses
+  before reporting its results. An opening such as "To assess the utility of..."
+  works well when the purpose is not already obvious.
+- **Clarify abstract concepts with concrete examples.** The 2023 review uses two
+  drug–cancer pairs to show how the same drug can appear in training and testing
+  even when the pairs are distinct.
+- **Guide the reader through figures.** Point to the visual evidence for a
+  finding. The 2026 paper draws attention to the darker diagonal and lighter
+  off-diagonal cells in the heatmaps of within- and cross-dataset performance.
+- **Explain complementary metrics together.** The 2026 paper explains how mean
+  R² and its standard deviation describe predictive performance and stability
+  across splits, then illustrates both with individual models.
+- **Qualify general findings with revealing examples.** The 2021 paper reports
+  that mNN performs best at the full training size, then shows where hGBDT
+  outperforms it at smaller training sizes.
+- **Use parallel phrasing when shifting perspectives.** The 2026 paper uses
+  "Among the models, ..." and "Among the datasets, ..." to examine the same
+  results from two perspectives.
+- **Close with a synthesis when several observations support a broader
+  conclusion.** Phrases such as "These observations indicate that..." or
+  "These findings suggest that..." can help. Avoid repeating the same closing
+  formula across paragraphs.
+- **Connect findings to practical questions in Discussion.** The 2021 paper
+  asks how much prediction error would decrease if the training size doubled.
+  The 2023 review connects evaluation strategies to their intended applications.
 
 Settings used throughout, unless a section says otherwise:
 
