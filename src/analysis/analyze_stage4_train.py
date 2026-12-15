@@ -169,73 +169,102 @@ def analyze_metrics_summary(metrics: dict, results_dir,
     print(f"Saved metrics summary plot to: {out}")
 
 
-def plot_confusion_matrix(y_true, y_pred, save_path=None, show_labels=True):
-    """Plot confusion matrix with optional TP, TN, FP, FN labels and percentages."""
-    cm = confusion_matrix(y_true, y_pred)
-    
-    # Save current matplotlib settings and override grid
-    import matplotlib as mpl
-    original_rc = mpl.rcParams.copy()
-    mpl.rcParams.update({
-        'axes.grid': False,
-        'grid.alpha': 0,
-        'axes.axisbelow': False
-    })
-    
-    # Create figure with explicit styling to disable all lines
-    fig, ax = plt.subplots(figsize=(8, 6))
-    
-    # Disable all grid lines and styling
+def _confusion_matrices(y_true, y_pred, fold_counts):
+    """Return one binary matrix per fold, excluding the summary row from fold_table."""
+    if fold_counts is None:
+        if y_true is None or y_pred is None or not len(y_true):
+            raise ValueError("Provide both label arrays or a fold_counts table.")
+        if not (np.isin(y_true, [0, 1]).all() and np.isin(y_pred, [0, 1]).all()):
+            raise ValueError("Confusion matrix labels must be binary.")
+        return confusion_matrix(y_true, y_pred, labels=[0, 1])[None, :, :]
+    if y_true is not None or y_pred is not None:
+        raise ValueError("Use either label arrays or fold_counts.")
+    if 'run' in fold_counts:
+        fold_counts = fold_counts.loc[fold_counts['run'] != 'pooled']
+    cells = fold_counts[['tn', 'fp', 'fn', 'tp']].to_numpy(dtype=float)
+    if (not len(cells) or not np.isfinite(cells).all() or (cells < 0).any()
+            or (cells != np.floor(cells)).any() or (cells.sum(axis=1) == 0).any()):
+        raise ValueError("Expected nonnegative integer counts and a nonempty test set per fold.")
+    return cells.reshape(-1, 2, 2)
+
+
+def plot_confusion_matrix(y_true=None, y_pred=None, save_path=None, show_labels=True, *,
+                          fold_counts=None, display='both', normalize='all', aggregation='pooled',
+                          show_sd=False, cmap='Blues', ax=None, positive_first=False):
+    """Plot a binary confusion matrix for one test set or multiple folds.
+
+    Args:
+        y_true, y_pred: Binary labels for a single test set.
+        save_path: Optional output path for the figure.
+        show_labels: Annotate cells with TN, FP, FN and TP.
+        fold_counts: Alternative to label arrays. DataFrame with tn, fp, fn and tp columns,
+            such as the output of plot_confusion_folds.fold_table.
+        display: 'counts', 'percent' or 'both'. Undefined percentages appear as a dash.
+        normalize: 'all' (total), 'true' (row), or 'pred' (column).
+        aggregation: 'pooled' sums counts before normalization. 'mean' averages fold
+            counts and fold percentages separately, giving every fold equal weight.
+        show_sd: Include sample SDs for a mean of at least two folds.
+        cmap: Matplotlib colormap.
+        ax: Optional subplot. The caller controls layout, titles and display.
+        positive_first: Put the positive class first on both axes.
+
+    Returns:
+        The Matplotlib figure containing the matrix.
+    """
+    axes = {'all': (1, 2), 'true': 2, 'pred': 1}
+    if display not in ('counts', 'percent', 'both') or normalize not in axes:
+        raise ValueError("Invalid display or normalize setting.")
+    if aggregation not in ('pooled', 'mean'):
+        raise ValueError("aggregation must be 'pooled' or 'mean'.")
+    cells = _confusion_matrices(y_true, y_pred, fold_counts)
+    if show_sd and (aggregation != 'mean' or len(cells) < 2):
+        raise ValueError("Sample SD requires a mean over at least two folds.")
+    if aggregation == 'pooled':
+        cells = cells.sum(axis=0, keepdims=True)
+    totals = cells.sum(axis=axes[normalize], keepdims=True)
+    pct = np.divide(100.0 * cells, totals, out=np.full(cells.shape, np.nan), where=totals > 0)
+    counts, percentages = cells.mean(axis=0), pct.mean(axis=0)
+    labels = np.array([['TN', 'FP'], ['FN', 'TP']])
+    notes = np.empty((2, 2), dtype=object)
+    for i, j in np.ndindex(2, 2):
+        lines = [labels[i, j]] if show_labels else []
+        if display != 'percent':
+            count = f'{counts[i, j]:.0f}' if aggregation == 'pooled' else f'{counts[i, j]:.1f}'
+            if show_sd:
+                count += f' ± {cells[:, i, j].std(ddof=1):.1f}'
+            lines.append(count)
+        if display != 'counts':
+            value = percentages[i, j]
+            text = f'{value:.1f}%' if np.isfinite(value) else '—'
+            if show_sd and np.isfinite(value):
+                text += f' ± {pct[:, i, j].std(ddof=1):.1f}%'
+            lines.append(f'({text})' if display == 'both' else text)
+        notes[i, j] = '\n'.join(lines)
+
+    standalone = ax is None
+    if standalone:
+        _, ax = plt.subplots(figsize=(8, 6))
+    fig = ax.figure
+    classes = ['Negative', 'Positive']
+    if standalone:
+        classes = ['Negative (Different Isolate)', 'Positive (Same Isolate)']
+    colors = np.nan_to_num(percentages) if display == 'percent' else counts
+    if positive_first:
+        colors, notes, classes = colors[::-1, ::-1], notes[::-1, ::-1], classes[::-1]
+    scale = {'vmin': 0, 'vmax': 100} if display == 'percent' else {}
+    color_label = 'Percent' if display == 'percent' else 'Count'
+    sns.heatmap(colors, annot=notes, fmt='', cmap=cmap, xticklabels=classes, yticklabels=classes,
+                cbar=standalone, cbar_kws={'label': color_label}, linewidths=0, ax=ax, **scale)
     ax.grid(False)
-    ax.set_axisbelow(False)
-    
-    # Create annotations with counts, percentages, and optional quadrant labels
-    total = cm.sum()
-    annotations = []
-    for i in range(cm.shape[0]):
-        row = []
-        for j in range(cm.shape[1]):
-            count = cm[i, j]
-            percent = count / total * 100
-            
-            if show_labels:
-                # Determine quadrant label
-                if i == 0 and j == 0:  # True Negative
-                    label = 'TN'
-                elif i == 0 and j == 1:  # False Positive
-                    label = 'FP'
-                elif i == 1 and j == 0:  # False Negative
-                    label = 'FN'
-                else:  # True Positive
-                    label = 'TP'
-                
-                # Vertical alignment with line breaks
-                row.append(f'{label}\n{count}\n({percent:.1f}%)')
-            else:
-                # Just count and percentage
-                row.append(f'{count}\n({percent:.1f}%)')
-        annotations.append(row)
-    
-    sns.heatmap(cm, annot=annotations, fmt='', cmap='Blues',
-                xticklabels=['Negative (Different Isolate)', 'Positive (Same Isolate)'],
-                yticklabels=['Negative (Different Isolate)', 'Positive (Same Isolate)'],
-                cbar_kws={'label': 'Count'}, linewidths=0, ax=ax)
-    
-    # Explicitly disable grid on the heatmap
-    ax.grid(False)
-    
-    plt.title('Confusion Matrix: Segment Pair Classifier', fontweight='bold', fontsize=14)
-    plt.xlabel('Predicted Label', fontsize=12)
-    plt.ylabel('True Label', fontsize=12)
-    plt.tight_layout()
-    
+    ax.set_xlabel('Predicted Label' if standalone else 'Predicted')
+    ax.set_ylabel('True Label' if standalone else 'Actual')
+    if standalone:
+        ax.set_title('Confusion Matrix: Segment Pair Classifier', fontweight='bold', fontsize=14)
+        fig.tight_layout()
     if save_path:
-        plt.savefig(save_path, dpi=300, bbox_inches='tight')
-    plt.show()
-    
-    # Restore original settings
-    mpl.rcParams.update(original_rc)
-    
+        fig.savefig(save_path, dpi=300, bbox_inches='tight')
+    if standalone:
+        plt.show()
     return fig
 
 
