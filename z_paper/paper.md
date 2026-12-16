@@ -457,12 +457,44 @@ We calculated test scores separately for each schema pair and fold. For each
 host × HN subtype combination, we pooled its test predictions and labels across
 collection years within the fold. For the overall multi-group scores, we used
 test predictions and labels from all retained metadata groups in the fold. We
-report the mean and sample standard deviation of the five fold scores for each
-evaluation. For the paired comparison, both models scored the same
-Human/H3N2/2024 test pairs in each fold. We subtracted the multi-group score
-from the single-group score within each fold and summarized the five paired
+report the mean and sample standard deviation across the five folds for each
+cross-validation analysis. For the paired comparison, both models scored the same
+Human/H3N2/2024 test pairs in each fold. We subtracted the single-group score
+from the multi-group score within each fold and summarized the five paired
 differences by their mean and sample standard deviation.
 
+
+### Temporal Evaluation
+
+<!--
+Task 3. Generalization to collection years excluded from training and validation.
+TODO: Retain only the evaluations included in the final analysis.
+-->
+The temporal evaluation addresses how well the classifiers distinguish
+observed pairs from matched negatives in collection years excluded from
+training and validation. We distinguish two types of temporal evaluation
+based on the chronological order of the training and test periods. In
+*temporal extrapolation*, all test years follow the last training year. In
+*temporal interpolation*, the test years fall between two training periods.
+
+<!-- Dataset construction and collection years for each split. -->
+[Describe which steps in the dataset construction process shown in
+[Fig. Y](#fig-dataset-build) applied to the entire study population and which
+depended on the temporal split.] For temporal extrapolation, we used [years]
+for training, [years] for validation, and [later years] for testing. For
+temporal interpolation, we used [two periods] for training, [years] for
+validation, and [intervening years] for testing.
+
+<!--
+Test scores for a single temporal holdout.
+TODO: Confirm the metrics and how the combined score was calculated.
+Results: Temporal Evaluation and the supplementary performance table.
+-->
+Each temporal evaluation uses a single test set. For each schema pair, we
+report AUC-PR for each test year and for all test years combined.
+[Describe how the combined score was calculated.] A single holdout yields
+one score per schema pair for each period, so there is no fold-to-fold
+standard deviation.
 
 
 ## Results
@@ -792,13 +824,13 @@ The model with the higher AUC-PR varies across folds for 17 schema pairs.
 For PB1-NS1, the multi-group model scores 0.039 higher on average. The
 single-group model scores 0.009 higher in one fold.
 
-<!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_report_20261209_223715/paired_auc_pr.csv -->
+<!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv -->
 
 <figure id="fig-paired-model-comparison">
   <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Connected dots show mean AUC-PR for the multi-group and single-group models on the same Human/H3N2/2024 test pairs. An aligned panel shows five fold differences and their mean for each schema pair.">
   <figcaption><strong>Figure 7. Model performance on the shared Human/H3N2/2024 test pairs.</strong>
   (a) Connected dots show mean test AUC-PR across five folds for each model.
-  (b) Open circles show single-group minus multi-group AUC-PR in each fold,
+  (b) Open circles show multi-group minus single-group AUC-PR in each fold,
   and diamonds show the mean difference. The vertical line marks zero.
   The <a href="#paired-model-performance">supplementary performance table</a>
   reports the scores, sample standard deviations, and shared test-pair counts.</figcaption>
@@ -813,35 +845,28 @@ single-group model scores 0.009 higher in one fold.
 ### Temporal Evaluation
 
 <!--
-Task 3. How well do the classifiers generalize to unseen collection years?
-TODO: Retain only the evaluations reported in the paper and complete the results.
-[supp] Report test-pair counts and performance by schema pair for each test
-year and for all test years combined.
+Task 3. The third scientific question concerns generalization across years.
+TODO: Report the extent of sequence overlap between the test set and the
+training and validation sets. Retain only the evaluations reported here.
 -->
 The first two analyses examine performance on unseen pairs within the study
 population (Figs. 4–6) and compare multi-group and single-group models on
-the same test pairs ([Fig. 7](#fig-paired-model-comparison)). We next ask how
-well the classifiers distinguish observed pairs from matched negatives in
-collection years absent from the training data.
+the same test pairs ([Fig. 7](#fig-paired-model-comparison)). We next ask
+how well the classifiers generalize to collection years excluded from
+training and validation.
 
-<!-- The chronological order of the training and test periods defines each evaluation. -->
-We distinguish two types of temporal evaluation based on the chronological
-order of the training and test periods. In *temporal extrapolation*, all test
-years follow the last training year. In *temporal interpolation*, the test
-years fall between two training periods.
+<!-- Temporal extrapolation across schema pairs and later collection years. -->
+For temporal extrapolation, AUC-PR for all test years combined ranges from
+[minimum] to [maximum] across the [number] schema pairs. [Summarize the
+main pattern across later collection years and any notable exception.]
 
-<!-- AUC-PR across schema pairs and variation across test years. -->
-For temporal extrapolation, we trained the classifiers on pairs from [training
-years] and tested them on pairs from [later years]. Across the [number] schema
-pairs, AUC-PR for all test years combined ranges from [minimum] to [maximum].
-[Summarize the main finding across test years and any notable exception.]
+<!-- Temporal interpolation across schema pairs and intervening collection years. -->
+For temporal interpolation, [summarize performance across schema pairs and
+intervening collection years].
 
-<!-- Performance in the intervening years. -->
-For temporal interpolation, we trained the classifiers on pairs from [earlier
-years] and [later years] and tested them on pairs from [intervening years].
-[Summarize performance across schema pairs and test years.] Supplementary
-Table [number] reports the test-pair counts and AUC-PR for each test year
-and for all test years combined.
+<!-- [supp] Test-pair counts and scores for each temporal evaluation. -->
+Supplementary Table [number] reports the number of test pairs and AUC-PR
+for each schema pair by test year and for all test years combined.
 
 
 ### [Optional or Supp] Feature Importance
@@ -904,6 +929,19 @@ Once the Task 1B results are available, describe how much the single-group
 model’s scores and individual predictions varied when only its training negatives
 were redrawn.
 
+### Temporal Generalization
+
+<!-- Interpret the temporal results within the study population. -->
+[Explain what the results suggest about performance in later collection
+years. If reported, discuss performance in the intervening years separately.]
+
+<!-- Scope of the temporal evaluation and the role of cohort selection. -->
+The temporal evaluation addresses generalization across collection years
+within the study population. [Explain how the use of information from the
+full collection period in dataset construction limits conclusions about
+performance at an earlier point in time.] [Clarify what the observed
+sequence overlap allows us to conclude about previously unseen sequences.]
+
 ### `findings in context`
 <!-- - Here we can go into more detail that we avoided putting in the Intro.
 - Compare our results with other people's results (if applicable)
@@ -939,8 +977,6 @@ could serve all schema pairs and how scores would change with another sequence
 representation, such as k-mers.
 
 ### `future work`
-Explain what remains unknown about performance in later years and how the planned
-Task 3 evaluation addresses that question.
 
 <!--
 Topic: Using the classifier to flag public records for curation.
@@ -1127,44 +1163,45 @@ Scores are the mean ± sample standard deviation across the five folds.
 Test-pair counts sum over all five folds and include positives and negatives in
 a 1:1 ratio. SG denotes the single-group model, and MG denotes the multi-group
 model. Values are the mean ± sample standard deviation across the five folds.
-We calculated paired differences as the single-group score minus the
-multi-group score within each fold.
+We calculated paired differences as the multi-group score minus the
+single-group score within each fold.
 
 <!--
-AUC-PR source: ../results/flu/July_2025/runs/paired_model_auc_pr_report_20261209_223715/paired_auc_pr.csv
+AUC-PR source: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv
 Other metrics: ../results/flu/July_2025/runs/task2_28p_aligned_codon_matched_20261126_101242_lgbm_20261126_103606_metadata_report/task1a_paired_summary.csv
+The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differences for this table.
 -->
 
 | # | Pair ID | Schema pair | Test pairs | SG AUC-PR | MG AUC-PR | Paired AUC-PR difference | SG F1 macro | MG F1 macro | Paired F1 macro difference | Paired AUC-ROC difference |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1-2 | PB2-PB1 | 2,650 | 0.917 ± 0.017 | 0.933 ± 0.012 | −0.016 ± 0.013 | 0.888 ± 0.016 | 0.890 ± 0.021 | −0.002 ± 0.023 | −0.008 ± 0.008 |
-| 2 | 1-3 | PB2-PA | 3,790 | 0.886 ± 0.019 | 0.875 ± 0.017 | +0.010 ± 0.011 | 0.832 ± 0.014 | 0.802 ± 0.011 | +0.029 ± 0.017 | +0.017 ± 0.007 |
-| 3 | 1-4 | PB2-HA | 3,822 | 0.921 ± 0.011 | 0.927 ± 0.013 | −0.006 ± 0.010 | 0.891 ± 0.015 | 0.888 ± 0.012 | +0.003 ± 0.010 | −0.002 ± 0.008 |
-| 4 | 1-5 | PB2-NP | 2,762 | 0.866 ± 0.027 | 0.886 ± 0.019 | −0.019 ± 0.018 | 0.815 ± 0.020 | 0.820 ± 0.012 | −0.005 ± 0.021 | −0.006 ± 0.013 |
-| 5 | 1-6 | PB2-NA | 3,218 | 0.895 ± 0.018 | 0.911 ± 0.019 | −0.016 ± 0.011 | 0.871 ± 0.018 | 0.879 ± 0.010 | −0.008 ± 0.021 | −0.012 ± 0.012 |
-| 6 | 1-7 | PB2-M1 | 1,246 | 0.807 ± 0.037 | 0.817 ± 0.047 | −0.010 ± 0.034 | 0.752 ± 0.041 | 0.767 ± 0.032 | −0.015 ± 0.030 | −0.013 ± 0.027 |
-| 7 | 1-8 | PB2-NS1 | 1,742 | 0.772 ± 0.035 | 0.784 ± 0.029 | −0.012 ± 0.032 | 0.696 ± 0.042 | 0.708 ± 0.030 | −0.012 ± 0.057 | −0.011 ± 0.033 |
-| 8 | 2-3 | PB1-PA | 2,514 | 0.899 ± 0.023 | 0.895 ± 0.014 | +0.004 ± 0.022 | 0.844 ± 0.025 | 0.840 ± 0.017 | +0.004 ± 0.024 | +0.001 ± 0.019 |
-| 9 | 2-4 | PB1-HA | 2,610 | 0.925 ± 0.010 | 0.923 ± 0.011 | +0.002 ± 0.013 | 0.899 ± 0.014 | 0.900 ± 0.017 | −0.002 ± 0.014 | −0.001 ± 0.006 |
-| 10 | 2-5 | PB1-NP | 1,926 | 0.873 ± 0.026 | 0.865 ± 0.011 | +0.008 ± 0.035 | 0.807 ± 0.051 | 0.807 ± 0.019 | +0.001 ± 0.057 | −0.002 ± 0.035 |
-| 11 | 2-6 | PB1-NA | 2,280 | 0.889 ± 0.034 | 0.901 ± 0.037 | −0.012 ± 0.012 | 0.872 ± 0.020 | 0.880 ± 0.014 | −0.007 ± 0.013 | −0.010 ± 0.005 |
-| 12 | 2-7 | PB1-M1 | 864 | 0.735 ± 0.032 | 0.795 ± 0.036 | −0.060 ± 0.008 | 0.696 ± 0.021 | 0.748 ± 0.013 | −0.052 ± 0.021 | −0.057 ± 0.012 |
-| 13 | 2-8 | PB1-NS1 | 1,238 | 0.788 ± 0.038 | 0.827 ± 0.027 | −0.039 ± 0.028 | 0.700 ± 0.035 | 0.738 ± 0.032 | −0.038 ± 0.050 | −0.035 ± 0.034 |
-| 14 | 3-4 | PA-HA | 3,586 | 0.894 ± 0.014 | 0.894 ± 0.029 | +0.000 ± 0.018 | 0.834 ± 0.003 | 0.849 ± 0.015 | −0.015 ± 0.014 | −0.001 ± 0.010 |
-| 15 | 3-5 | PA-NP | 2,650 | 0.855 ± 0.031 | 0.859 ± 0.014 | −0.004 ± 0.029 | 0.768 ± 0.048 | 0.772 ± 0.009 | −0.003 ± 0.055 | −0.007 ± 0.037 |
-| 16 | 3-6 | PA-NA | 3,134 | 0.870 ± 0.014 | 0.893 ± 0.012 | −0.023 ± 0.025 | 0.807 ± 0.028 | 0.831 ± 0.012 | −0.024 ± 0.032 | −0.021 ± 0.027 |
-| 17 | 3-7 | PA-M1 | 1,190 | 0.739 ± 0.037 | 0.769 ± 0.018 | −0.030 ± 0.034 | 0.649 ± 0.052 | 0.676 ± 0.023 | −0.027 ± 0.042 | −0.027 ± 0.033 |
-| 18 | 3-8 | PA-NS1 | 1,652 | 0.681 ± 0.028 | 0.779 ± 0.030 | −0.098 ± 0.044 | 0.579 ± 0.016 | 0.699 ± 0.030 | −0.120 ± 0.025 | −0.106 ± 0.036 |
-| 19 | 4-5 | HA-NP | 2,666 | 0.883 ± 0.031 | 0.887 ± 0.023 | −0.003 ± 0.026 | 0.813 ± 0.036 | 0.806 ± 0.009 | +0.007 ± 0.033 | +0.003 ± 0.020 |
-| 20 | 4-6 | HA-NA | 3,110 | 0.911 ± 0.020 | 0.915 ± 0.021 | −0.004 ± 0.008 | 0.883 ± 0.025 | 0.891 ± 0.012 | −0.007 ± 0.019 | −0.004 ± 0.010 |
-| 21 | 4-7 | HA-M1 | 1,220 | 0.768 ± 0.037 | 0.807 ± 0.031 | −0.039 ± 0.024 | 0.711 ± 0.056 | 0.769 ± 0.038 | −0.058 ± 0.043 | −0.037 ± 0.041 |
-| 22 | 4-8 | HA-NS1 | 1,672 | 0.755 ± 0.023 | 0.811 ± 0.028 | −0.056 ± 0.039 | 0.682 ± 0.032 | 0.744 ± 0.015 | −0.063 ± 0.040 | −0.064 ± 0.043 |
-| 23 | 5-6 | NP-NA | 2,326 | 0.859 ± 0.033 | 0.877 ± 0.024 | −0.019 ± 0.027 | 0.791 ± 0.038 | 0.812 ± 0.018 | −0.022 ± 0.026 | −0.018 ± 0.019 |
-| 24 | 5-7 | NP-M1 | 1,062 | 0.673 ± 0.031 | 0.706 ± 0.053 | −0.033 ± 0.037 | 0.610 ± 0.056 | 0.661 ± 0.061 | −0.051 ± 0.045 | −0.041 ± 0.039 |
-| 25 | 5-8 | NP-NS1 | 1,418 | 0.697 ± 0.025 | 0.749 ± 0.021 | −0.052 ± 0.027 | 0.611 ± 0.044 | 0.660 ± 0.025 | −0.049 ± 0.038 | −0.047 ± 0.026 |
-| 26 | 6-7 | NA-M1 | 1,100 | 0.781 ± 0.026 | 0.811 ± 0.029 | −0.030 ± 0.024 | 0.732 ± 0.024 | 0.776 ± 0.026 | −0.043 ± 0.020 | −0.035 ± 0.029 |
-| 27 | 6-8 | NA-NS1 | 1,476 | 0.761 ± 0.036 | 0.797 ± 0.024 | −0.035 ± 0.021 | 0.691 ± 0.031 | 0.716 ± 0.021 | −0.026 ± 0.034 | −0.029 ± 0.019 |
-| 28 | 7-8 | M1-NS1 | 730 | 0.666 ± 0.049 | 0.729 ± 0.012 | −0.062 ± 0.046 | 0.575 ± 0.040 | 0.668 ± 0.018 | −0.093 ± 0.041 | −0.065 ± 0.057 |
+| 1 | 1-2 | PB2-PB1 | 2,650 | 0.917 ± 0.017 | 0.933 ± 0.012 | +0.016 ± 0.013 | 0.888 ± 0.016 | 0.890 ± 0.021 | +0.002 ± 0.023 | +0.008 ± 0.008 |
+| 2 | 1-3 | PB2-PA | 3,790 | 0.886 ± 0.019 | 0.875 ± 0.017 | −0.010 ± 0.011 | 0.832 ± 0.014 | 0.802 ± 0.011 | −0.029 ± 0.017 | −0.017 ± 0.007 |
+| 3 | 1-4 | PB2-HA | 3,822 | 0.921 ± 0.011 | 0.927 ± 0.013 | +0.006 ± 0.010 | 0.891 ± 0.015 | 0.888 ± 0.012 | −0.003 ± 0.010 | +0.002 ± 0.008 |
+| 4 | 1-5 | PB2-NP | 2,762 | 0.866 ± 0.027 | 0.886 ± 0.019 | +0.019 ± 0.018 | 0.815 ± 0.020 | 0.820 ± 0.012 | +0.005 ± 0.021 | +0.006 ± 0.013 |
+| 5 | 1-6 | PB2-NA | 3,218 | 0.895 ± 0.018 | 0.911 ± 0.019 | +0.016 ± 0.011 | 0.871 ± 0.018 | 0.879 ± 0.010 | +0.008 ± 0.021 | +0.012 ± 0.012 |
+| 6 | 1-7 | PB2-M1 | 1,246 | 0.807 ± 0.037 | 0.817 ± 0.047 | +0.010 ± 0.034 | 0.752 ± 0.041 | 0.767 ± 0.032 | +0.015 ± 0.030 | +0.013 ± 0.027 |
+| 7 | 1-8 | PB2-NS1 | 1,742 | 0.772 ± 0.035 | 0.784 ± 0.029 | +0.012 ± 0.032 | 0.696 ± 0.042 | 0.708 ± 0.030 | +0.012 ± 0.057 | +0.011 ± 0.033 |
+| 8 | 2-3 | PB1-PA | 2,514 | 0.899 ± 0.023 | 0.895 ± 0.014 | −0.004 ± 0.022 | 0.844 ± 0.025 | 0.840 ± 0.017 | −0.004 ± 0.024 | −0.001 ± 0.019 |
+| 9 | 2-4 | PB1-HA | 2,610 | 0.925 ± 0.010 | 0.923 ± 0.011 | −0.002 ± 0.013 | 0.899 ± 0.014 | 0.900 ± 0.017 | +0.002 ± 0.014 | +0.001 ± 0.006 |
+| 10 | 2-5 | PB1-NP | 1,926 | 0.873 ± 0.026 | 0.865 ± 0.011 | −0.008 ± 0.035 | 0.807 ± 0.051 | 0.807 ± 0.019 | −0.001 ± 0.057 | +0.002 ± 0.035 |
+| 11 | 2-6 | PB1-NA | 2,280 | 0.889 ± 0.034 | 0.901 ± 0.037 | +0.012 ± 0.012 | 0.872 ± 0.020 | 0.880 ± 0.014 | +0.007 ± 0.013 | +0.010 ± 0.005 |
+| 12 | 2-7 | PB1-M1 | 864 | 0.735 ± 0.032 | 0.795 ± 0.036 | +0.060 ± 0.008 | 0.696 ± 0.021 | 0.748 ± 0.013 | +0.052 ± 0.021 | +0.057 ± 0.012 |
+| 13 | 2-8 | PB1-NS1 | 1,238 | 0.788 ± 0.038 | 0.827 ± 0.027 | +0.039 ± 0.028 | 0.700 ± 0.035 | 0.738 ± 0.032 | +0.038 ± 0.050 | +0.035 ± 0.034 |
+| 14 | 3-4 | PA-HA | 3,586 | 0.894 ± 0.014 | 0.894 ± 0.029 | −0.0004 ± 0.0181 | 0.834 ± 0.003 | 0.849 ± 0.015 | +0.015 ± 0.014 | +0.001 ± 0.010 |
+| 15 | 3-5 | PA-NP | 2,650 | 0.855 ± 0.031 | 0.859 ± 0.014 | +0.004 ± 0.029 | 0.768 ± 0.048 | 0.772 ± 0.009 | +0.003 ± 0.055 | +0.007 ± 0.037 |
+| 16 | 3-6 | PA-NA | 3,134 | 0.870 ± 0.014 | 0.893 ± 0.012 | +0.023 ± 0.025 | 0.807 ± 0.028 | 0.831 ± 0.012 | +0.024 ± 0.032 | +0.021 ± 0.027 |
+| 17 | 3-7 | PA-M1 | 1,190 | 0.739 ± 0.037 | 0.769 ± 0.018 | +0.030 ± 0.034 | 0.649 ± 0.052 | 0.676 ± 0.023 | +0.027 ± 0.042 | +0.027 ± 0.033 |
+| 18 | 3-8 | PA-NS1 | 1,652 | 0.681 ± 0.028 | 0.779 ± 0.030 | +0.098 ± 0.044 | 0.579 ± 0.016 | 0.699 ± 0.030 | +0.120 ± 0.025 | +0.106 ± 0.036 |
+| 19 | 4-5 | HA-NP | 2,666 | 0.883 ± 0.031 | 0.887 ± 0.023 | +0.003 ± 0.026 | 0.813 ± 0.036 | 0.806 ± 0.009 | −0.007 ± 0.033 | −0.003 ± 0.020 |
+| 20 | 4-6 | HA-NA | 3,110 | 0.911 ± 0.020 | 0.915 ± 0.021 | +0.004 ± 0.008 | 0.883 ± 0.025 | 0.891 ± 0.012 | +0.007 ± 0.019 | +0.004 ± 0.010 |
+| 21 | 4-7 | HA-M1 | 1,220 | 0.768 ± 0.037 | 0.807 ± 0.031 | +0.039 ± 0.024 | 0.711 ± 0.056 | 0.769 ± 0.038 | +0.058 ± 0.043 | +0.037 ± 0.041 |
+| 22 | 4-8 | HA-NS1 | 1,672 | 0.755 ± 0.023 | 0.811 ± 0.028 | +0.056 ± 0.039 | 0.682 ± 0.032 | 0.744 ± 0.015 | +0.063 ± 0.040 | +0.064 ± 0.043 |
+| 23 | 5-6 | NP-NA | 2,326 | 0.859 ± 0.033 | 0.877 ± 0.024 | +0.019 ± 0.027 | 0.791 ± 0.038 | 0.812 ± 0.018 | +0.022 ± 0.026 | +0.018 ± 0.019 |
+| 24 | 5-7 | NP-M1 | 1,062 | 0.673 ± 0.031 | 0.706 ± 0.053 | +0.033 ± 0.037 | 0.610 ± 0.056 | 0.661 ± 0.061 | +0.051 ± 0.045 | +0.041 ± 0.039 |
+| 25 | 5-8 | NP-NS1 | 1,418 | 0.697 ± 0.025 | 0.749 ± 0.021 | +0.052 ± 0.027 | 0.611 ± 0.044 | 0.660 ± 0.025 | +0.049 ± 0.038 | +0.047 ± 0.026 |
+| 26 | 6-7 | NA-M1 | 1,100 | 0.781 ± 0.026 | 0.811 ± 0.029 | +0.030 ± 0.024 | 0.732 ± 0.024 | 0.776 ± 0.026 | +0.043 ± 0.020 | +0.035 ± 0.029 |
+| 27 | 6-8 | NA-NS1 | 1,476 | 0.761 ± 0.036 | 0.797 ± 0.024 | +0.035 ± 0.021 | 0.691 ± 0.031 | 0.716 ± 0.021 | +0.026 ± 0.034 | +0.029 ± 0.019 |
+| 28 | 7-8 | M1-NS1 | 730 | 0.666 ± 0.049 | 0.729 ± 0.012 | +0.062 ± 0.046 | 0.575 ± 0.040 | 0.668 ± 0.018 | +0.093 ± 0.041 | +0.065 ± 0.057 |
 
 ### LightGBM settings
 
