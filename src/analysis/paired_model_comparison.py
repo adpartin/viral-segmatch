@@ -49,8 +49,9 @@ def load_paired_scores(report_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     if not np.isfinite(folds[scores]).all().all() or not folds['n_test_pairs'].gt(0).all():
         raise ValueError('Every fold needs finite scores and a nonempty shared test set.')
     # The source reports use narrow minus wide. The figure uses multi-group minus single-group.
+    saved_differences = folds.pop('diff_auc_pr')
     differences = folds['multi_group_auc_pr'] - folds['single_group_auc_pr']
-    if not np.allclose(differences, -folds.pop('diff_auc_pr'), rtol=0, atol=1e-12):
+    if not np.allclose(differences, -saved_differences, rtol=0, atol=1e-12):
         raise ValueError('The saved fold differences do not equal single-group minus multi-group AUC-PR.')
     folds['paired_auc_pr_difference'] = differences
     folds = folds.set_index(['pair', 'fold']).reindex(expected).reset_index()
