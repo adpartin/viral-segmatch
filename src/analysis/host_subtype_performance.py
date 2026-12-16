@@ -23,7 +23,7 @@ from src.analysis.aggregate_allpairs_results import (
 from src.utils.experiment_utils import file_sha256
 from src.utils.plot_utils import annotated_heatmap, numbered_row_labels
 
-# Match the supplementary test-pair count table in z_paper/paper.md.
+# Keep the saved score table's keys in the order of the supplementary count table.
 COLUMNS = (
     'Human H1N1', 'Human H3N2', 'Swine H1N1', 'Swine H3N2', 'Chicken H5N1',
     'Duck H1N1', 'Duck H3N2', 'Duck H5N1', 'Overall',
@@ -128,10 +128,11 @@ def plot_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
     cell_text.append([f'{median:.3f}' for median in medians])
     values = np.vstack((values, medians))
     column_labels = [label.replace(' ', '\n') for label in COLUMNS]
+    column_labels[COLUMNS.index('Overall')] = 'All test\npairs'
     row_labels = numbered_row_labels(pair_order)
     row_labels.append('Median')
     annotated_heatmap(values, row_labels=row_labels, col_labels=column_labels,
-                      out_png=output_path, title='Multi-group model performance',
+                      out_png=output_path, title='Test AUC-PR by host and HN subtype',
                       ylabel='Schema pair', cbar_label='Mean test AUC-PR', cmap=AUC_PR_CMAP,
                       vmin=AUC_PR_TICKS[0], vmax=AUC_PR_TICKS[-1], cbar_ticks=AUC_PR_TICKS,
                       cell_text=cell_text, figsize=(8.1, 10.5), dpi=300,

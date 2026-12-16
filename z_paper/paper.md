@@ -477,28 +477,31 @@ The denominator counts distinct assembly_id values in protein_final.parquet.
 An isolate with several protein records is counted once.
 [Population count record](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
 -->
-The July 2025 collection contained protein sequences from 108,530 distinct IAV
-isolates. Of these, 60,751 (56.0%) met the host, HN subtype, and collection-year
-filters.
+The July 2025 collection contains protein sequences from 108,530 distinct IAV
+isolates. Of these, 60,751 (56.0%) meet the inclusion criteria for the study
+population ([Section 2.1](#sec-study-population)).
 
 <!--
-Host–subtype coverage and the metadata group minimum.
+Why 12 host–subtype combinations appear in Fig. 2a and eight in Fig. 6.
 [Population coverage in paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
 -->
-Across all years, human H3N2 was the largest host–subtype combination with
-29,467 isolates (Fig. 2a). Four combinations were sparse, with only 2 chicken
-H1N1, 17 chicken H3N2, 37 human H5N1, and 16 swine H5N1 isolates. For each of
-these four combinations, no collection year reached the metadata group minimum
-of 20 HK-selected positives for any schema pair.
+The study population includes all 12 host–subtype combinations (Fig. 2a).
+Human H3N2 accounts for the largest number of isolates (29,467).
+Four combinations have relatively few isolates across all years combined
+(2 chicken H1N1, 17 chicken H3N2, 37 human H5N1, and 16 swine H5N1).
+For these four combinations, no individual year meets the minimum of 20
+HK-selected positives for any schema pair ([Fig. Y](#fig-dataset-build),
+step 6). The remaining eight combinations contribute test pairs to the
+analysis in [Fig. 6](#fig-multi-group-performance).
 
 <!--
 Variation in annual isolate counts and partial coverage of 2025.
 [Counts underlying Fig 2](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/isolate_counts.csv)
-TODO: add comment of low count in 2019-2020 due to covid.
+TODO: Check the evidence before attributing changes in annual counts to COVID-19.
 -->
-The largest annual count was 11,108 isolates in 2024.
-Both panels show the same annual totals, grouped by HN subtype in Fig. 2b and
-by host in Fig. 2c. The July 2025 release covers only part of 2025.
+Annual isolate counts decline from 5,268 in 2019 to 1,540 in 2021 and
+reach their highest value in 2024 (11,108 isolates, Fig. 2b,c).
+The July 2025 release covers only part of 2025.
 
 <!-- Figure 2a report: ../results/flu/July_2025/runs/population_heatmap_greens_20261211_094612/report_info.json -->
 
@@ -515,9 +518,9 @@ by host in Fig. 2c. The July 2025 release covers only part of 2025.
 **Figure 2. Study population by host, HN subtype, and collection year.**
 **(a)** Isolate counts by host and HN subtype, pooled across 2010–2025.
 **(b, c)** Annual counts for the same isolates, grouped by HN subtype and host,
-respectively. Counts follow metadata filtering and precede CDS completeness
-checks, schema-pair eligibility, and sequence deduplication. The final bar in
-each year plot covers only part of 2025 because the source is the July 2025 release.
+respectively. Each panel shows the same 60,751 distinct isolates in the
+study population. Counts precede the eligibility check for each schema pair.
+The final bar in each annual plot covers only part of 2025.
 
 <!--
 <img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
@@ -527,30 +530,24 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 ### 3.2. CDS Lengths and Protein Alignment
 
 <!--
-Doc [Protein alignment](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
-contains all the alignment analysis and results. It should be used to to get
-tables/figures/numbers for this Results section.
--->
-
-<!--
 How much CDS length varied before filtering and how many isolates with a
 complete CDS for each protein were retained.
 [Study-population counts](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 -->
-Within the study population, the number of distinct complete CDS lengths ranges
-from 2 for NP and M1 to 18 for PB2 and PB1. For each of the eight proteins,
-more than 97% of isolates with a complete CDS pass the CDS length and protein
-gap-pattern filters described in [Section "Protein Sequence Alignment and Codon Features"](#sec-protein-alignment). Retention is lowest for NS1 at 97.37%
-([Table 1](#cds-lengths-and-retention-by-protein)). The CDS length filter
-accounts for most isolate exclusions for each protein.
+The number of distinct lengths among complete CDSs ranges from 2 for NP and
+M1 to 18 for PB2 and PB1 ([Table 1](#cds-lengths-and-retention-by-protein)).
+For each protein, the CDS length and gap-pattern filters described in
+[Section 2.2](#sec-protein-alignment) retain more than 97% of isolates with
+a complete CDS for that protein. Retention is lowest for NS1 (97.37%).
+The length filter accounts for most exclusions for each protein.
 
 <a id="cds-lengths-and-retention-by-protein"></a>
 
-**Table 1. CDS lengths and isolate retention by segment.** The table gives the
-number of distinct CDS lengths before filtering. “Isolates retained” counts
-isolates whose complete CDS passes both the CDS length and protein gap-pattern
-filters. The retention percentage uses all isolates with a complete CDS for
-that protein as the denominator.
+**Table 1. CDS lengths and isolate retention by segment.** Distinct CDS
+lengths refer to complete CDSs before filtering. “Isolates retained” counts
+isolates whose CDS passes both the length and gap-pattern filters
+([Section 2.2](#sec-protein-alignment)). The percentage is relative to all
+isolates with a complete CDS for that protein.
 
 | Segment | Protein | Distinct CDS lengths | Isolates with a complete CDS | Isolates retained | Isolates retained % |
 |---:|---|---:|---:|---:|---:|
@@ -568,29 +565,29 @@ Equal CDS lengths can yield different gap patterns, and records of different
 CDS lengths can share corresponding positions.
 [Alignment findings](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 -->
-In [Section "Protein Sequence Alignment and Codon Features"](#sec-protein-alignment)
-we discuss two reasons for aligning proteins before building codon features.
-The study data show how protein alignment identifies corresponding positions
-and lets us retain sequences of different lengths in the same set of feature
-columns ([Fig. 3](#fig-alignment-excerpts)). For both HA and NA, amino acid
-sequences translated from CDSs of equal length can have gaps in
-different alignment columns, as illustrated for HA in
-[Fig. 3A](#fig-alignment-excerpts). Residues at the same position in two
-unaligned sequences can fall in different alignment columns. For NS1, the final
-alignment includes records with CDS lengths of 660 and 693 nucleotides. The
-amino acid sequences translated from the shorter CDSs have gaps only at the end
-of the alignment, so the shared portion uses the same codon feature columns
+In [Section 2.2](#sec-protein-alignment), we discuss two reasons for aligning
+proteins before encoding codons as features. [Figure 3](#fig-alignment-excerpts)
+illustrates how alignment identifies corresponding residues and allows us to
+retain sequences of different lengths. For both HA and NA, amino acid
+sequences translated from CDSs of equal length can have internal gaps in
+different columns. For example, the H3N2 and H1N1 HA sequences in
+[Fig. 3A](#fig-alignment-excerpts) all have 566 residues, yet their internal
+gaps occur in different columns. The two NS1 forms have 219 and 230
+residues and are translated from CDSs of 660 and 693 nucleotides,
+respectively. The shorter form has only trailing gaps, so the first 219
+residues of both forms occupy the same feature columns
 ([Fig. 3B](#fig-alignment-excerpts)).
 
 <!-- Figure report: ../results/flu/July_2025/runs/alignment_excerpt_figure_20261210_183419/report_info.json -->
 
 <figure id="fig-alignment-excerpts">
-  <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" style="width: 700; height: auto;" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
+  <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" width="700" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
   <figcaption><strong>Figure 3. Protein alignment and codon features for HA and NS1.</strong>
   <strong>(A)</strong> Equal-length HA proteins have internal gaps in different
-  columns, encoded as <code>GAP</code>. Across the study population, the
-  H3- and H1-dominated patterns account for 52.82% and 42.48% of unique HA CDSs
-  entering the gap-pattern filter, respectively.
+  columns. The feature strips mark these gaps as <code>GAP</code>. The
+  H3- and H1-dominated patterns account for 52.82% and 42.48%, respectively,
+  of the unique HA CDSs entering the gap-pattern filter across the study
+  population.
   <strong>(B)</strong> The shorter NS1 form has trailing gaps. The 219- and
   230-residue forms account for 47.54% and 52.46% of retained unique NS1 CDSs,
   respectively, across the study population. The shorter form's stop occupies
@@ -605,51 +602,53 @@ of the alignment, so the shared portion uses the same codon feature columns
 
 ### 3.3. Dataset Sizes across Schema Pairs
 
-<!-- Dataset sizes and the effect of the split feasibility check. -->
-We built datasets for all 28 schema pairs. The number of distinct positives
-across the five test folds ranges from 8,964 for M1-NS1 to 28,435 for PB2-PA.
-The totals in [Fig. 4a](#fig-overall-auc-pr-matrix) are twice these counts
-because the training, validation, and test sets in each fold together contain
-all distinct positives and an equal number of matched negatives.
-After applying the metadata group minimum, only two schema pairs lost a group
-at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
-Duck/H1N1/2014. Each exclusion removed 20 positives. The
-[supplementary table](#supp-dataset-construction-counts) shows the counts at each
-stage.
+<!-- Total dataset size in one fold and distinct positives across test folds. -->
+We built datasets for all 28 schema pairs. The total number of pairs in the
+training, validation, and test sets of each fold ranges from 17,928 for
+M1–NS1 to 56,870 for PB2–PA ([Fig. 4a](#fig-overall-auc-pr-matrix)).
+Each dataset contains equal numbers of positives and matched negatives, and
+each positive appears in exactly one test fold. Thus, the number of distinct
+test positives across the five folds is half the total shown for each schema
+pair ([supplementary table](#supp-dataset-construction-counts)).
+
+<!-- Additional exclusions at the split feasibility check. -->
+Only two schema pairs lost a metadata group at the split feasibility check
+([Fig. Y](#fig-dataset-build), step 8). We excluded duck H1N1 pairs from
+2012 for PB1–NP and from 2014 for NP–M1. Each exclusion removed 20 positives.
 
 
 ### 3.4. Classification Performance across Schema Pairs
 
 <!-- AUC-PR summarizes ranking performance across decision thresholds. -->
-We use AUC-PR as our primary measure of how well the classifiers rank observed
-pairs above matched negatives. AUC-PR summarizes precision across recall
-levels as the decision threshold varies. This is particularly useful when
+We use AUC-PR as our primary measure of how well the classifiers rank
+observed pairs above matched negatives. AUC-PR summarizes precision across
+recall levels as the decision threshold varies. This is particularly useful when
 the relative costs of false positives and false negatives depend on the
 application.
 
 <!--
-Overall multi-group AUC-PR across schema pairs.
+AUC-PR across schema pairs using all test pairs in each fold.
 Source: ../docs/plans/2026-11-24_paper_plan_v2.md, “Performance per schema pair”.
 -->
-Across the 28 schema pairs, mean overall test AUC-PR ranges from 0.804 for
-M1-NS1 to 0.895 for PB2-PB1 ([Fig. 4b](#fig-overall-auc-pr-matrix)).
-The 13 schema pairs involving M1 or NS1 occupy the bottom two rows of the
-matrix. All 13 have lower mean AUC-PR than the other 15 schema pairs
-(0.804–0.843 and 0.862–0.895, respectively). They also have the smallest
+Across the 28 schema pairs, mean test AUC-PR ranges from 0.804 for M1–NS1 to
+0.895 for PB2–PB1 ([Fig. 4b](#fig-overall-auc-pr-matrix)). The bottom two
+rows of the matrix contain the 13 schema pairs involving M1 or NS1. All 13
+have lower mean AUC-PR than the other 15 schema pairs (0.804–0.843 and
+0.862–0.895, respectively). These 13 schema pairs also have the smallest
 datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)) and the fewest test pairs
 ([supplementary count table](#supp-test-pair-counts)).
 
 <!-- How the same 13 schema pairs compare on the other four performance metrics. -->
 The same 13 schema pairs have higher mean Brier scores, indicating larger
 mean squared differences between predicted probabilities and observed labels
-([Fig. 4c](#fig-overall-auc-pr-matrix)). At the common decision threshold of
-0.5, the classifiers for these pairs identify a smaller fraction of the
+([Fig. 4c](#fig-overall-auc-pr-matrix)). At the decision threshold of 0.5,
+the classifiers for these schema pairs identify a smaller fraction of the
 observed pairs (lower recall), and a smaller fraction of their positive
-predictions are correct (lower precision). F1 macro, which gives equal weight
-to the F1 scores of the two classes, is also lower for all 13 schema pairs
-([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The
-[supplementary performance table](#supp-performance-by-schema-pair)
-reports all six metrics, including AUC-ROC.
+predictions are correct (lower precision). F1 macro, which gives equal
+weight to the F1 scores of the two classes, is also lower for all 13 schema
+pairs ([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The
+[supplementary performance table](#supp-performance-by-schema-pair) reports
+all six metrics, including AUC-ROC.
 
 <!--
 Class balance and the proportion of positive predictions at the 0.5 threshold.
@@ -657,12 +656,13 @@ Source: ../results/flu/July_2025/runs/test_score_plots_20261214_235433/test_scor
 For each schema pair, average the five fold proportions. In each balanced
 test fold, the proportion predicted positive equals 0.5 × recall / precision.
 -->
-Recall exceeds precision in all five folds for each of the 28 schema pairs.
-Across schema pairs, the difference between mean recall and mean precision
-ranges from 13.7 to 16.5 percentage points
-([Fig. 4e,f](#fig-overall-auc-pr-matrix)). Although positive pairs account
-for 50% of each test set, the mean percentage of test pairs that the
-classifiers label as positive at the 0.5 threshold ranges from 58.4% to 61.0%.
+Each test set contains equal numbers of positives and matched negatives.
+At the 0.5 threshold, the mean percentage of test pairs that the classifiers
+label as positive ranges from 58.4% to 61.0% across schema pairs. In all
+five folds for every schema pair, false positives outnumber false negatives
+and recall exceeds precision. The difference between mean recall and mean
+precision ranges from 13.7 to 16.5 percentage points
+([Fig. 4e,f](#fig-overall-auc-pr-matrix)).
 
 <!-- AUC-PR matrix report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
 <!-- Count, Brier, and F1 macro matrices: ../results/flu/July_2025/runs/schema_pair_metric_matrices_20261214_135157/report_info.json -->
@@ -674,7 +674,7 @@ classifiers label as positive at the 0.5 threshold ranges from 58.4% to 61.0%.
       <td valign="top"><strong>(a)</strong><br>
       <img src="figs/fig_dataset_sizes/schema_pair_dataset_sizes.png" width="425" alt="Panel a. Lower-triangle matrix of total labeled pairs per fold for all 28 schema pairs."></td>
       <td valign="top"><strong>(b)</strong><br>
-      <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="420" alt="Panel b. Lower-triangle matrix of mean overall test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
+      <img src="figs/fig_multi_group_performance/auc_pr_overall_matrix.png" width="420" alt="Panel b. Lower-triangle matrix of mean test AUC-PR and sample standard deviation for all 28 schema pairs."></td>
       <td valign="top"><strong>(c)</strong><br>
       <img src="figs/fig_multi_group_performance/brier_overall_matrix.png" width="420" alt="Panel c. Lower-triangle matrix of mean test Brier score and sample standard deviation for all 28 schema pairs."></td>
     </tr>
@@ -687,15 +687,15 @@ classifiers label as positive at the 0.5 threshold ranges from 58.4% to 61.0%.
       <img src="figs/fig_multi_group_performance/recall_overall_matrix.png" width="420" alt="Panel f. Lower-triangle matrix of mean test recall and sample standard deviation for all 28 schema pairs."></td>
     </tr>
   </table>
-  <figcaption><strong>Figure 4. Dataset size and overall multi-group model performance by schema pair.</strong>
+  <figcaption><strong>Figure 4. Dataset size and classification performance by schema pair.</strong>
   Each cell represents one schema pair. Columns identify the protein in slot A
   and rows identify the protein in slot B.
   <strong>(a)</strong> Total number of positive and negative pairs across the
   training, validation, and test sets in one fold. Each fold has the same
   total for a given schema pair.
-  <strong>(b–f)</strong> Mean ± sample standard deviation of the overall test
-  scores across the five folds. Each fold includes test pairs from all retained
-  metadata groups for that schema pair. <strong>(b)</strong> AUC-PR and
+  <strong>(b–f)</strong> We calculated each score using all test pairs in
+  each fold. Cells show the mean ± sample standard deviation across the five
+  folds. <strong>(b)</strong> AUC-PR and
   <strong>(c)</strong> Brier score use the predicted probabilities.
   <strong>(d)</strong> F1 macro, <strong>(e)</strong> precision, and
   <strong>(f)</strong> recall use a decision threshold of 0.5. Precision and
@@ -705,32 +705,33 @@ classifiers label as positive at the 0.5 threshold ranges from 58.4% to 61.0%.
 </figure>
 
 <!-- Similar differences between recall and precision can accompany different error rates. -->
-[Figure 5](#fig-precision-recall-analysis) compares PB2-PB1 and PB2-M1.
-Mean recall exceeds mean precision by 14.0 and 14.6 percentage points,
-respectively. For both schema pairs, the orange area to the right of the
-0.5 threshold (false positives)
-is larger than the teal area to its left (false negatives)
-([Fig. 5a,b](#fig-precision-recall-analysis)). The distributions of predicted
-probabilities for the two classes overlap more for PB2-M1 than for PB2-PB1,
-particularly near the threshold. Both error rates are higher for PB2-M1.
-The false negative rate, for example, is more than twice as high for PB2-M1
-as for PB2-PB1 (10.3% and 4.8%, respectively)
+[Figure 5](#fig-precision-recall-analysis) illustrates how similar differences
+between recall and precision can accompany different error rates. Mean
+recall exceeds mean precision by 14.0 percentage points for PB2–PB1 and
+14.6 percentage points for PB2–M1. For both schema pairs, the orange area
+to the right of the 0.5 threshold (false positives) is larger than the teal
+area to its left (false negatives) in [Fig. 5a,b](#fig-precision-recall-analysis).
+The predicted probability distributions for the two classes overlap more
+for PB2–M1 than for PB2–PB1, particularly near the threshold. Both error
+rates are higher for PB2–M1. For example, the false negative rate is more
+than twice as high for PB2–M1 (10.3%) as for PB2–PB1 (4.8%)
 ([Fig. 5e,f](#fig-precision-recall-analysis)).
 
 <!-- How precision and recall vary across thresholds in the two examples. -->
-For each schema pair, the precision–recall curves largely overlap across the
+For both schema pairs, the precision–recall curves largely overlap across the
 five folds ([Fig. 5c,d](#fig-precision-recall-analysis)). Precision drops
 sharply as recall approaches 1.0. The curves are flatter to the left of the
-purple circles marking the 0.5 threshold. For PB2-PB1, precision increases
+purple circles marking the 0.5 threshold. For PB2–PB1, precision increases
 from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
 
 <!-- Figure 5 report: ../results/flu/July_2025/runs/precision_recall_analysis_20261215_175143/report_info.json -->
 
 <figure id="fig-precision-recall-analysis">
-  <img src="figs/fig_precision_recall_analysis/precision_recall_analysis.png" width="900" alt="Predicted probability distributions, precision–recall curves, and confusion matrices for PB2-PB1 and PB2-M1. At the 0.5 threshold, false positives outnumber false negatives for both schema pairs. PB2-M1 has higher error rates for both classes.">
-  <figcaption><strong>Figure 5. Predicted probabilities, precision–recall curves, and confusion matrices for the PB2-PB1 and PB2-M1 multi-group models.</strong>
-  Positives are CDS pairs observed in the same isolate. Negatives are matched
-  pairs absent from the source corpus.
+  <img src="figs/fig_precision_recall_analysis/precision_recall_analysis.png" width="900" alt="Predicted probabilities, precision–recall curves, and confusion matrices for PB2–PB1 and PB2–M1. At the 0.5 threshold, false positives outnumber false negatives for both schema pairs. PB2–M1 has higher error rates for both classes.">
+  <figcaption><strong>Figure 5. Predicted probabilities, precision–recall curves, and confusion matrices for PB2–PB1 and PB2–M1.</strong>
+  Each column includes all test pairs for one schema pair.
+  Positives are CDS pairs observed in the same isolate. Negatives are
+  matched pairs absent from the source corpus.
   <strong>(a, b)</strong> Each bin shows the percentage of test pairs in each
   class that fall within the indicated probability interval, averaged across
   the five folds. The vertical dashed line marks the decision threshold of 0.5.
@@ -747,71 +748,107 @@ from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
 
 ### 3.5. Performance by Host and HN Subtype
 
-<!-- Overall and host × HN subtype AUC-PR across schema pairs. -->
-[Figure 6](#fig-multi-group-performance) shows the mean test AUC-PR for each
-host × HN subtype combination. The rightmost column shows the overall scores
-from [Fig. 4b](#fig-overall-auc-pr-matrix). Across the eight combinations and
-28 schema pairs, mean test AUC-PR ranges from 0.662 for PA-NP in duck H3N2
-to 0.922 for PB2-PA in swine H1N1. The median AUC-PR across schema pairs is
-higher for each of the four human and swine combinations (0.857–0.892) than
-for any of the four chicken and duck combinations (0.747–0.826).
+<!-- The same test predictions summarized by host and HN subtype. -->
+To examine how performance varies by host and HN subtype, we used the same
+test predictions as in [Fig. 4b](#fig-overall-auc-pr-matrix). We calculated
+AUC-PR separately for each host–subtype combination, pooling test pairs
+across collection years within each fold. The rightmost column of
+[Fig. 6](#fig-multi-group-performance) repeats the scores for all test pairs
+from Fig. 4b.
 
-<!-- Test-pair representation and variation in AUC-PR across folds. -->
-Depending on the schema pair, the four human and swine combinations account
-for 93.6% to 95.5% of all test pairs across the five folds
+<!-- Range of scores and median performance across schema pairs. -->
+Across the eight host–subtype combinations and 28 schema pairs, mean test
+AUC-PR ranges from 0.662 for PA–NP in duck H3N2 to 0.922 for PB2–PA in
+swine H1N1. The bottom row of [Fig. 6](#fig-multi-group-performance) shows
+the median AUC-PR across schema pairs for each combination. All four human
+and swine combinations have higher medians (0.857–0.892) than any of the
+four chicken and duck combinations (0.747–0.826).
+
+<!-- Representation of human and swine pairs in the test sets. -->
+Depending on the schema pair, human and swine pairs account for 93.6% to
+95.5% of all test pairs across the five folds
 ([supplementary count table](#supp-test-pair-counts)).
-Swine H1N1 has the highest median AUC-PR (0.892), although its median number
-of test pairs is less than half that of either human combination. AUC-PR
-generally varies more across folds for combinations with fewer test pairs.
-For example, duck H3N2 has 46–134 test pairs per schema pair across the five
-folds, compared with 5,546–25,324 for human H3N2. The median fold-to-fold SD
-of AUC-PR across schema pairs is 0.130 for duck H3N2 and 0.010 for human H3N2.
+Swine H1N1 has the highest median AUC-PR (0.892), although its median
+number of test pairs is less than half that of either human combination.
 
-<!-- Figure data: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/auc_pr_by_host_subtype.csv -->
-<!-- Figure report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
+<!-- Variation in AUC-PR across folds in relation to the number of test pairs. -->
+AUC-PR generally varies more across folds for combinations with fewer test
+pairs. For example, duck H3N2 has 46–134 test pairs per schema pair across
+the five folds, compared with 5,546–25,324 for human H3N2. Across the 28
+schema pairs, the median fold-to-fold SD of AUC-PR is 0.130 for duck H3N2
+and 0.010 for human H3N2
+([Fig. 6](#fig-multi-group-performance)).
+
+<!-- Figure data: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261216_131347/auc_pr_by_host_subtype.csv -->
+<!-- Figure report: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261216_131347/report_info.json -->
 
 <figure id="fig-multi-group-performance">
-  <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Heatmap of mean test AUC-PR and sample standard deviation for 28 schema pairs across eight host and HN subtype combinations, plus an Overall column and a Median row.">
-  <figcaption><strong>Figure 6. Multi-group model performance across hosts and HN subtypes.</strong>
-  The host × HN subtype columns pool test pairs across collection years within
-  each fold. The Overall column includes test pairs from all retained metadata
-  groups for that schema pair. Each schema-pair cell shows the mean test AUC-PR
-  and sample standard deviation across the five folds. The Median row shows the
-  median of the 28 schema-pair means in each column. The
-  <a href="#supp-test-pair-counts">supplementary count table</a>
-  gives the test-pair counts for each schema-pair cell.</figcaption>
+  <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Mean test AUC-PR and sample standard deviation for 28 schema pairs by host and HN subtype. The All test pairs column repeats the scores from Figure 4b. The bottom row shows the median across schema pairs.">
+  <figcaption><strong>Figure 6. Test AUC-PR by host and HN subtype.</strong>
+  For each schema pair and fold, all columns use predictions from the same
+  classifier. In the first eight columns, each score includes test pairs
+  from one host–subtype combination across collection years. For the last
+  column (“All test pairs”), we calculated AUC-PR using all test predictions
+  and labels in the fold (<a href="#fig-overall-auc-pr-matrix">Fig. 4b</a>).
+  Each schema-pair cell shows the mean ± sample standard deviation across
+  the five folds. The bottom row (“Median”) gives the median of the 28
+  means in each column.
+  The <a href="#supp-test-pair-counts">supplementary count table</a> reports
+  the number of test pairs for each schema pair and column.</figcaption>
 </figure>
 
 
 ### 3.6. Performance on Human H3N2 Test Pairs from 2024
 
-<!-- Direction and size of the paired AUC-PR differences. -->
-On the shared Human/H3N2/2024 test pairs, the multi-group model has higher mean
-AUC-PR for 23 of the 28 schema pairs ([Fig. 7](#fig-paired-model-comparison)).
-The median absolute difference is 0.018. The largest mean advantage is 0.098
-for the multi-group model on PA-NS1.
+<!-- Change the training and validation data while holding the test pairs fixed. -->
+The human H3N2 column in [Fig. 6](#fig-multi-group-performance) includes
+test pairs from multiple collection years. We next focused on human H3N2
+test pairs from 2024. We asked whether including pairs from other metadata
+groups in training and validation changed performance on these test pairs.
+For each schema pair and fold, we compared the classifier from Figs. 4–6
+(multi-group model) with a classifier trained and validated using only
+human H3N2 pairs from 2024 (single-group model). Both models scored the
+same test pairs.
 
-<!-- Variation in the paired AUC-PR differences across folds. -->
-The model with the higher AUC-PR varies across folds for 17 schema pairs.
-For PB1-NS1, the multi-group model scores 0.039 higher on average. The
-single-group model scores 0.009 higher in one fold.
+<!-- Direction and magnitude of the differences in mean AUC-PR. -->
+Of the 28 schema pairs, 23 have higher mean AUC-PR with the multi-group
+model and five with the single-group model
+([Fig. 7a](#fig-paired-model-comparison)). Across the 28 schema pairs, the
+median absolute difference in mean AUC-PR is 0.018. The largest differences
+favoring the multi-group and single-group models are 0.098 for PA–NS1 and
+0.010 for PB2–PA, respectively.
+
+<!-- Similar mean differences can vary in direction across folds. -->
+For 17 schema pairs, the model with the higher AUC-PR varies across folds
+([Fig. 7b](#fig-paired-model-comparison)). For example, the multi-group
+model scores 0.039 higher on average for both HA–M1 and PB1–NS1. For HA–M1,
+all five circles lie to the right of zero, indicating higher AUC-PR for the
+multi-group model in every fold. For PB1–NS1, one circle lies to the left
+of zero. In that fold, the single-group model scores 0.009 higher.
 
 <!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv -->
 
 <figure id="fig-paired-model-comparison">
-  <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Connected dots show mean AUC-PR for the multi-group and single-group models on the same Human/H3N2/2024 test pairs. An aligned panel shows five fold differences and their mean for each schema pair.">
-  <figcaption><strong>Figure 7. Model performance on the shared Human/H3N2/2024 test pairs.</strong>
-  (a) Connected dots show mean test AUC-PR across five folds for each model.
-  (b) Open circles show multi-group minus single-group AUC-PR in each fold,
-  and diamonds show the mean difference. The vertical line marks zero.
-  The <a href="#supp-paired-comparison">supplementary performance table</a>
-  reports the scores, sample standard deviations, and shared test-pair counts.</figcaption>
+  <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Mean AUC-PR on the same human H3N2 test pairs from 2024 for models trained and validated with or without additional metadata groups. The second panel shows the five paired differences and their mean for each schema pair.">
+  <figcaption><strong>Figure 7. Performance on human H3N2 test pairs from 2024.</strong>
+  For each schema pair and fold, both models scored the same test pairs.
+  The single-group model used only human H3N2 pairs from 2024 for training
+  and validation. The multi-group model used the same training and validation
+  pairs plus pairs from all other retained metadata groups.
+  <strong>(a)</strong> Connected dots show mean test AUC-PR across the five
+  folds for each model.
+  <strong>(b)</strong> Open circles show the AUC-PR difference in each fold
+  (multi-group − single-group). Diamonds show the mean difference. Values to
+  the right of zero favor the multi-group model. The
+  <a href="#supp-paired-comparison">supplementary performance table</a>
+  reports scores, sample standard deviations, and test-pair counts.</figcaption>
 </figure>
 
 
 ### 3.7. Sensitivity to the Choice of Training Negatives <!-- Task 1B -->
-- ...
-- ...
+
+<!-- TODO: Report variation in test scores and individual predictions if included. -->
+`TODO`
 
 
 ### 3.8. Temporal Evaluation
@@ -821,11 +858,8 @@ Task 3. The third scientific question concerns generalization across years.
 TODO: Report the extent of sequence overlap between the test set and the
 training and validation sets. Retain only the evaluations reported here.
 -->
-The first two analyses examine performance on unseen pairs within the study
-population (Figs. 4–6) and compare multi-group and single-group models on
-the same test pairs ([Fig. 7](#fig-paired-model-comparison)). We next ask
-how well the classifiers generalize to collection years excluded from
-training and validation.
+How well do the classifiers perform on test pairs from collection years
+excluded from both training and validation?
 
 <!-- Temporal extrapolation across schema pairs and later collection years. -->
 For temporal extrapolation, AUC-PR for all test years combined ranges from
@@ -1006,13 +1040,16 @@ length and gap-pattern tables, including the PB2 example in the source report.
 
 ### S2. Dataset Construction Counts
 
-`[supp]` Each row follows one schema pair from eligible isolates to distinct
-test positives across the five folds. Unique positives count distinct CDS pairs
-observed in eligible isolates. HK-selected positives use each CDS sequence at
-most once per slot. The last two columns show the counts after applying the
-metadata group minimum and after checking split feasibility, respectively.
+<!-- Counts at successive stages of dataset construction for each schema pair. -->
+`[supp]` Each row follows one schema pair from eligible isolates to test
+positives across the five folds ([Fig. Y](#fig-dataset-build)). “Distinct
+positives” counts the different CDS pairs observed in eligible isolates.
+Among the HK-selected positives, each CDS occurs at most once in its
+respective slot. The last two columns give the numbers of positives remaining
+after the metadata group minimum and the split feasibility check,
+respectively. Each retained positive appears in exactly one test fold.
 
-| # | Pair ID | Schema pair | Eligible isolates | Unique positives | HK-selected positives | After group minimum | Test positives |
+| # | Pair ID | Schema pair | Eligible isolates | Distinct positives | HK-selected positives | After group minimum | Test positives |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 1-2 | PB2-PB1 | 55,903 | 44,382 | 28,203 | 27,769 | 27,769 |
 | 2 | 1-3 | PB2-PA | 60,105 | 46,906 | 28,879 | 28,435 | 28,435 |
@@ -1047,24 +1084,27 @@ metadata group minimum and after checking split feasibility, respectively.
 
 ### S3. Test Pair Counts by Host and HN Subtype
 
-`[supp]` Each row counts the test pairs for one schema pair across the five
-folds. Each host × HN subtype column counts the test pairs with that host and
-subtype across all collection years represented in the test folds. Overall
-counts the test pairs from all retained metadata groups for the schema pair.
-Each cell includes positives and negatives in a 1:1 ratio.
+<!-- Counts corresponding to the scores in Fig. 6. -->
+`[supp]` Each row gives the number of test pairs for one schema pair across
+the five folds. The eight host–subtype columns include all collection years
+represented in the test sets for each combination. “Total” is the sum of
+these counts and corresponds to the “All test pairs” column in
+[Fig. 6](#fig-multi-group-performance). Each count includes equal numbers
+of positives and matched negatives.
 
-A retained metadata group contributes at least 40 test pairs across the five
-folds because it must have at least 20 HK-selected positives, each with a
-matched negative. The smallest host × HN subtype cells contained 46 test
-pairs. Each came from one retained collection year with 23 positives and 23
-negatives.
+<!-- How the metadata group minimum relates to the smallest counts. -->
+Each retained metadata group contributes at least 40 test pairs across the
+five folds because it includes at least 20 HK-selected positives and one
+matched negative per positive. The smallest counts in the table are 46 test
+pairs for duck H3N2. In each case, all 23 positives and 23 matched negatives
+come from a single collection year (2011).
 
 <!--
 Source: metadata_group_counts.csv and test_metrics_by_metadata.csv for the
-28-pair multi-group run documented in ../docs/plans/2026-11-24_paper_plan_v2.md.
+28-pair run documented in ../docs/plans/2026-11-24_paper_plan_v2.md.
 -->
 
-| # | Pair ID | Schema pair | Human H1N1 | Human H3N2 | Swine H1N1 | Swine H3N2 | Chicken H5N1 | Duck H1N1 | Duck H3N2 | Duck H5N1 | Overall |
+| # | Pair ID | Schema pair | Human H1N1 | Human H3N2 | Swine H1N1 | Swine H3N2 | Chicken H5N1 | Duck H1N1 | Duck H3N2 | Duck H5N1 | Total |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 1-2 | PB2-PB1 | 19,076 | 23,850 | 5,506 | 3,982 | 1,020 | 284 | 92 | 1,728 | 55,538 |
 | 2 | 1-3 | PB2-PA | 19,074 | 25,184 | 5,498 | 3,936 | 1,052 | 202 | 134 | 1,790 | 56,870 |
@@ -1099,13 +1139,14 @@ Source: metadata_group_counts.csv and test_metrics_by_metadata.csv for the
 
 ### S4. Performance by Schema Pair on All Test Pairs
 
-`[supp]` Dataset size, codon feature count, and multi-group model performance by
-schema pair.
-
-“Test positives” counts distinct positives across the five test folds. Each
-positive occurred in one test fold, and each fold had as many test negatives
-as positives. “Features” counts the codon features from both slots combined.
-Scores are the mean ± sample standard deviation across the five folds.
+<!-- Scores for all test pairs in each fold, including AUC-ROC. -->
+`[supp]` “Test positives” counts distinct positives across the five test
+folds. Each fold contains an equal number of positives and matched negatives.
+“Features” counts the codon features from both slots combined. For each
+schema pair, we used all test pairs in a fold to calculate the six metrics.
+Scores are means ± sample standard deviations across the five folds.
+F1 macro, precision, and recall use a decision threshold of 0.5. Precision
+and recall refer to the positive class.
 
 | # | Pair ID | Schema pair | Test positives | Features | F1 macro | Precision | Recall | AUC-ROC | AUC-PR | Brier |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -1142,12 +1183,19 @@ Scores are the mean ± sample standard deviation across the five folds.
 
 ### S5. Paired Comparison on Human H3N2 Test Pairs from 2024
 
-`[supp]` Both models scored the same Human/H3N2/2024 test pairs in each fold.
-Test-pair counts sum over all five folds and include positives and negatives in
-a 1:1 ratio. SG denotes the single-group model, and MG denotes the multi-group
-model. Values are the mean ± sample standard deviation across the five folds.
-We calculated paired differences as the multi-group score minus the
-single-group score within each fold.
+<!-- Training and validation data for the two models and their shared test pairs. -->
+`[supp]` Both models scored the same human H3N2 test pairs from 2024 in each
+fold ([Fig. 7](#fig-paired-model-comparison)). The single-group model (SG)
+used only human H3N2 pairs from 2024 for training and validation. The
+multi-group model (MG) used the same training and validation pairs plus
+pairs from all other retained metadata groups. Test-pair counts sum over
+the five folds and include equal numbers of positives and matched negatives.
+
+<!-- Direction and precision of the paired differences. -->
+We calculated each paired difference within a fold as the MG score minus
+the SG score before rounding. Scores and differences are means ± sample
+standard deviations across the five folds. For PA–HA, both mean AUC-PR
+values round to 0.894, although the mean paired difference is −0.0004.
 
 <!--
 AUC-PR source: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv
