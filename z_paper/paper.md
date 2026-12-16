@@ -101,7 +101,7 @@ Settings used throughout, unless a section says otherwise:
 
 
 
-## Introduction
+## 1. Introduction
 
 <!--
 1) Background (known info)
@@ -190,9 +190,9 @@ same-isolate pair.
 
 
 
-## Methods
+## 2. Methods
 
-### Source Dataset and Population Filters
+### 2.1. Source Data and Study Population
 
 <!--
 The unit here is the isolate. The metadata fields Host, HN subtype, and
@@ -230,7 +230,9 @@ seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
 [@who-avian-influenza].
 
 
-### Protein Sequence Alignment and Codon Features
+<a id="sec-protein-alignment"></a>
+
+### 2.2. Protein Sequence Alignment and Codon Features
 
 <!--
 Explain why we align protein sequences before encoding codon features. Alignment
@@ -310,7 +312,7 @@ for one protein and placing their original codons in the corresponding alignment
 columns.**
 
 
-### Dataset Construction for a Schema Pair
+### 2.3. Dataset Construction for a Schema Pair
 
 <!--
 The unit of focus here is a schema pair (rather than a protein or a segment).
@@ -376,7 +378,42 @@ numbering changes. Revisit the wording “HK selection” versus “HK reduction
 <!-- Source: “Dataset construction and size” in paper plan v2. -->
 
 
-### Deriving the Human/H3N2/2024 Datasets
+### 2.4. Model Training and Evaluation
+
+<!-- Model inputs and fitting. -->
+For each CDS pair, we concatenated the aligned codon features from slots A and B
+(Fig. 1c). LightGBM treated each codon feature column as categorical. For each
+of the 28 schema pairs, we fitted one multi-group and one single-group classifier
+in each of the five cross-validation folds. Both classifiers used the same model
+settings, listed in the [supplementary table](#supp-lightgbm-settings). Each fit used
+its own validation split for early stopping. We monitored AUC-ROC on that split.
+We capped training at 5,000 boosting rounds and set early stopping to allow 50
+rounds without improvement.
+
+<!-- Test metrics and classification threshold. -->
+We labeled a pair as positive when its predicted probability exceeded the
+threshold of 0.5. We used these labels to calculate F1 macro, precision, and
+recall. Precision and recall refer to the positive class. We used the predicted
+probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
+
+<!--
+Test score aggregation and paired model comparison.
+Results/TODO:
+  * Revise this paragraph once I know how I'll present the results.
+  * Consider moving the details of how single-group and multi-group are compared to Results.
+-->
+We calculated test scores separately for each schema pair and fold. For each
+host × HN subtype combination, we pooled its test predictions and labels across
+collection years within the fold. For the overall multi-group scores, we used
+test predictions and labels from all retained metadata groups in the fold. We
+report the mean and sample standard deviation across the five folds for each
+cross-validation analysis. For the paired comparison, both models scored the same
+Human/H3N2/2024 test pairs in each fold. We subtracted the single-group score
+from the multi-group score within each fold and summarized the five paired
+differences by their mean and sample standard deviation.
+
+
+### 2.5. Analysis of Human H3N2 in 2024
 
 <!--
 Why we selected Human/H3N2/2024 and what the derived datasets let us evaluate.
@@ -429,42 +466,10 @@ from the other retained metadata groups. We evaluated both models on the same
 Human/H3N2/2024 test pairs.
 
 
-### Model Training and Evaluation
-
-<!-- Model inputs and fitting. -->
-For each CDS pair, we concatenated the aligned codon features from slots A and B
-(Fig. 1c). LightGBM treated each codon feature column as categorical. For each
-of the 28 schema pairs, we fitted one multi-group and one single-group classifier
-in each of the five cross-validation folds. Both classifiers used the same model
-settings, listed in the [supplementary table](#lightgbm-settings). Each fit used
-its own validation split for early stopping. We monitored AUC-ROC on that split.
-We capped training at 5,000 boosting rounds and set early stopping to allow 50
-rounds without improvement.
-
-<!-- Test metrics and classification threshold. -->
-We labeled a pair as positive when its predicted probability exceeded the
-threshold of 0.5. We used these labels to calculate F1 macro, precision, and
-recall. Precision and recall refer to the positive class. We used the predicted
-probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
-
-<!--
-Test score aggregation and paired model comparison.
-Results/TODO:
-  * Revise this paragraph once I know how I'll present the results.
-  * Consider moving the details of how single-group and multi-group are compared to Results.
--->
-We calculated test scores separately for each schema pair and fold. For each
-host × HN subtype combination, we pooled its test predictions and labels across
-collection years within the fold. For the overall multi-group scores, we used
-test predictions and labels from all retained metadata groups in the fold. We
-report the mean and sample standard deviation across the five folds for each
-cross-validation analysis. For the paired comparison, both models scored the same
-Human/H3N2/2024 test pairs in each fold. We subtracted the single-group score
-from the multi-group score within each fold and summarized the five paired
-differences by their mean and sample standard deviation.
+### 2.6. Sensitivity to the Choice of Training Negatives
 
 
-### Temporal Evaluation
+### 2.7. Temporal Evaluation
 
 <!--
 Task 3. Generalization to collection years excluded from training and validation.
@@ -497,9 +502,9 @@ one score per schema pair for each period, so there is no fold-to-fold
 standard deviation.
 
 
-## Results
+## 3. Results
 
-### Population Coverage
+### 3.1. Population Coverage
 
 <!--
 Size of the study population after the metadata filters.
@@ -554,7 +559,7 @@ each year plot covers only part of 2025 because the source is the July 2025 rele
 -->
 
 
-### CDS Lengths and Protein Alignment
+### 3.2. CDS Lengths and Protein Alignment
 
 <!--
 Doc [Protein alignment](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
@@ -570,7 +575,7 @@ complete CDS for each protein were retained.
 Within the study population, the number of distinct complete CDS lengths ranges
 from 2 for NP and M1 to 18 for PB2 and PB1. For each of the eight proteins,
 more than 97% of isolates with a complete CDS pass the CDS length and protein
-gap-pattern filters described in [Section "Protein Sequence Alignment and Codon Features"](#protein-sequence-alignment-and-codon-features). Retention is lowest for NS1 at 97.37%
+gap-pattern filters described in [Section "Protein Sequence Alignment and Codon Features"](#sec-protein-alignment). Retention is lowest for NS1 at 97.37%
 ([Table 1](#cds-lengths-and-retention-by-protein)). The CDS length filter
 accounts for most isolate exclusions for each protein.
 
@@ -598,7 +603,7 @@ Equal CDS lengths can yield different gap patterns, and records of different
 CDS lengths can share corresponding positions.
 [Alignment findings](../docs/results/2026-11-09_protein_alignment.md#summary-across-proteins)
 -->
-In [Section "Protein Sequence Alignment and Codon Features"](#protein-sequence-alignment-and-codon-features)
+In [Section "Protein Sequence Alignment and Codon Features"](#sec-protein-alignment)
 we discuss two reasons for aligning proteins before building codon features.
 The study data show how protein alignment identifies corresponding positions
 and lets us retain sequences of different lengths in the same set of feature
@@ -615,7 +620,7 @@ of the alignment, so the shared portion uses the same codon feature columns
 <!-- Figure report: ../results/flu/July_2025/runs/alignment_excerpt_figure_20261210_183419/report_info.json -->
 
 <figure id="fig-alignment-excerpts">
-  <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" style="width: 100%; height: auto;" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
+  <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" style="width: 700; height: auto;" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
   <figcaption><strong>Figure 3. Protein alignment and codon features for HA and NS1.</strong>
   <strong>(A)</strong> Equal-length HA proteins have internal gaps in different
   columns, encoded as <code>GAP</code>. Across the study population, the
@@ -633,7 +638,7 @@ of the alignment, so the shared portion uses the same codon feature columns
 </figure>
 
 
-### Dataset Sizes across Schema Pairs
+### 3.3. Dataset Sizes across Schema Pairs
 
 <!-- Dataset sizes and the effect of the split feasibility check. -->
 We built datasets for all 28 schema pairs. The number of distinct positives
@@ -644,11 +649,11 @@ all distinct positives and an equal number of matched negatives.
 After applying the metadata group minimum, only two schema pairs lost a group
 at the split feasibility check. PB1-NP lost Duck/H1N1/2012 and NP-M1 lost
 Duck/H1N1/2014. Each exclusion removed 20 positives. The
-[supplementary table](#dataset-construction-counts) shows the counts at each
+[supplementary table](#supp-dataset-construction-counts) shows the counts at each
 stage.
 
 
-### Performance across Hosts and HN Subtypes
+### 3.4. Classification Performance across Schema Pairs
 
 <!-- AUC-PR summarizes ranking performance across decision thresholds. -->
 We use AUC-PR as our primary measure of how well the classifiers rank observed
@@ -668,7 +673,7 @@ The 13 schema pairs involving M1 or NS1 occupy the bottom two rows of the
 matrix. All 13 have lower mean AUC-PR than the other 15 schema pairs
 (0.804–0.843 and 0.862–0.895, respectively). They also have the smallest
 datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)) and the fewest test pairs
-([supplementary count table](#test-pair-counts-by-host-and-subtype)).
+([supplementary count table](#supp-test-pair-counts)).
 
 <!-- How the same 13 schema pairs compare on the other four performance metrics. -->
 The same 13 schema pairs have higher mean Brier scores, indicating larger
@@ -679,7 +684,7 @@ observed pairs (lower recall), and a smaller fraction of their positive
 predictions are correct (lower precision). F1 macro, which gives equal weight
 to the F1 scores of the two classes, is also lower for all 13 schema pairs
 ([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The
-[supplementary performance table](#overall-multi-group-model-performance)
+[supplementary performance table](#supp-performance-by-schema-pair)
 reports all six metrics, including AUC-ROC.
 
 <!--
@@ -775,6 +780,9 @@ from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
   each row for each fold and averaged them across the five folds.</figcaption>
 </figure>
 
+
+### 3.5. Performance by Host and HN Subtype
+
 <!-- Overall and host × HN subtype AUC-PR across schema pairs. -->
 [Figure 6](#fig-multi-group-performance) shows the mean test AUC-PR for each
 host × HN subtype combination. The rightmost column shows the overall scores
@@ -787,7 +795,7 @@ for any of the four chicken and duck combinations (0.747–0.826).
 <!-- Test-pair representation and variation in AUC-PR across folds. -->
 Depending on the schema pair, the four human and swine combinations account
 for 93.6% to 95.5% of all test pairs across the five folds
-([supplementary count table](#test-pair-counts-by-host-and-subtype)).
+([supplementary count table](#supp-test-pair-counts)).
 Swine H1N1 has the highest median AUC-PR (0.892), although its median number
 of test pairs is less than half that of either human combination. AUC-PR
 generally varies more across folds for combinations with fewer test pairs.
@@ -806,12 +814,12 @@ of AUC-PR across schema pairs is 0.130 for duck H3N2 and 0.010 for human H3N2.
   groups for that schema pair. Each schema-pair cell shows the mean test AUC-PR
   and sample standard deviation across the five folds. The Median row shows the
   median of the 28 schema-pair means in each column. The
-  <a href="#test-pair-counts-by-host-and-subtype">supplementary count table</a>
+  <a href="#supp-test-pair-counts">supplementary count table</a>
   gives the test-pair counts for each schema-pair cell.</figcaption>
 </figure>
 
 
-### Multi-Group and Single-Group Models on Human/H3N2/2024
+### 3.6. Performance on Human H3N2 Test Pairs from 2024
 
 <!-- Direction and size of the paired AUC-PR differences. -->
 On the shared Human/H3N2/2024 test pairs, the multi-group model has higher mean
@@ -832,17 +840,17 @@ single-group model scores 0.009 higher in one fold.
   (a) Connected dots show mean test AUC-PR across five folds for each model.
   (b) Open circles show multi-group minus single-group AUC-PR in each fold,
   and diamonds show the mean difference. The vertical line marks zero.
-  The <a href="#paired-model-performance">supplementary performance table</a>
+  The <a href="#supp-paired-comparison">supplementary performance table</a>
   reports the scores, sample standard deviations, and shared test-pair counts.</figcaption>
 </figure>
 
 
-### Sensitivity to the Training-Negative Draw <!-- Task 1B -->
+### 3.7. Sensitivity to the Choice of Training Negatives <!-- Task 1B -->
 - ...
 - ...
 
 
-### Temporal Evaluation
+### 3.8. Temporal Evaluation
 
 <!--
 Task 3. The third scientific question concerns generalization across years.
@@ -869,7 +877,7 @@ Supplementary Table [number] reports the number of test pairs and AUC-PR
 for each schema pair by test year and for all test years combined.
 
 
-### [Optional or Supp] Feature Importance
+### 3.9. [Optional or Supp] Feature Importance
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
 - Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and test, retrain, and
@@ -877,11 +885,11 @@ for each schema pair by test year and for all test years combined.
 
 
 
-## Discussion
+## 4. Discussion
 
 <!-- Explain what the results mean and why they matter to a reader outside our field. -->
 
-### Overall Performance of the Multi-Group Models
+### 4.1. Variation in Performance across Schema Pairs, Hosts, and Subtypes
 
 <!-- Overall ranking performance and the limits of the comparison across schema pairs. -->
 Across all 28 schema pairs, the multi-group classifiers generally rank
@@ -922,14 +930,15 @@ precision. This may help explain why AUC-PR varies more across folds for
 duck H1N1 and H3N2. The greater variability alone does not explain why
 these two combinations also have lower mean scores.
 
-### `performance within Human/H3N2/2024 (Task 1)`
+### 4.2. Training and Validation Data for Human H3N2 in 2024 <!-- Task 1 -->
+
 Discuss why it matters that the multi-group model had higher mean F1 macro for
 most schema pairs when both models scored the same Human/H3N2/2024 test pairs.
 Once the Task 1B results are available, describe how much the single-group
 model’s scores and individual predictions varied when only its training negatives
 were redrawn.
 
-### Temporal Generalization
+### 4.3. Temporal Generalization
 
 <!-- Interpret the temporal results within the study population. -->
 [Explain what the results suggest about performance in later collection
@@ -942,7 +951,8 @@ full collection period in dataset construction limits conclusions about
 performance at an earlier point in time.] [Clarify what the observed
 sequence overlap allows us to conclude about previously unseen sequences.]
 
-### `findings in context`
+### 4.4. Findings in Context
+
 <!-- - Here we can go into more detail that we avoided putting in the Intro.
 - Compare our results with other people's results (if applicable)
 - Do our results confirm other's results or contrast it? -->
@@ -953,7 +963,8 @@ Use comparable studies to discuss how their questions and results relate to
 ours, or draw on binning studies in bacteria and other organisms for context
 if the search finds no direct comparison.
 
-### `strengths and limitations`
+### 4.5. Strengths and Limitations
+
 <!-- Explain which comparisons the study design supports and where uncertainty remains. -->
 
 <!-- What a false positive means under the study's definition of a negative pair. -->
@@ -976,7 +987,7 @@ classifiers trained on codon features from the protein alignments. Leave open wh
 could serve all schema pairs and how scores would change with another sequence
 representation, such as k-mers.
 
-### `future work`
+### 4.6. Future Work
 
 <!--
 Topic: Using the classifier to flag public records for curation.
@@ -992,7 +1003,7 @@ the field that is wrong.
 
 
 
-## Conclusion
+## 5. Conclusion
 <!-- - Restate our main findings
 - Give a final take-home message -->
 
@@ -1006,7 +1017,7 @@ a score.
 
 - `[supp]` Additional alignment examples.
 
-### Illustrated example of protein alignment and codon encoding
+### S1. Illustrated Example of Protein Alignment and Codon Encoding
 
 `[supp]` An illustration showing the process.
 
@@ -1027,7 +1038,9 @@ Supplementary material to consider: retention by metadata group and detailed
 length and gap-pattern tables, including the PB2 example in the source report.
 -->
 
-### Dataset construction counts
+<a id="supp-dataset-construction-counts"></a>
+
+### S2. Dataset Construction Counts
 
 `[supp]` Each row follows one schema pair from eligible isolates to distinct
 test positives across the five folds. Unique positives count distinct CDS pairs
@@ -1066,7 +1079,9 @@ metadata group minimum and after checking split feasibility, respectively.
 | 27 | 6-8 | NA-NS1 | 57,839 | 36,087 | 14,298 | 14,016 | 14,016 |
 | 28 | 7-8 | M1-NS1 | 58,905 | 26,157 | 9,296 | 8,964 | 8,964 |
 
-### Test pair counts by host and subtype
+<a id="supp-test-pair-counts"></a>
+
+### S3. Test Pair Counts by Host and HN Subtype
 
 `[supp]` Each row counts the test pairs for one schema pair across the five
 folds. Each host × HN subtype column counts the test pairs with that host and
@@ -1116,7 +1131,9 @@ Source: metadata_group_counts.csv and test_metrics_by_metadata.csv for the
 | 27 | 6-8 | NA-NS1 | 8,374 | 10,968 | 4,264 | 2,904 | 476 | 142 | 50 | 854 | 28,032 |
 | 28 | 7-8 | M1-NS1 | 4,910 | 5,546 | 3,792 | 2,532 | 296 | 130 | 48 | 674 | 17,928 |
 
-### Overall multi-group model performance
+<a id="supp-performance-by-schema-pair"></a>
+
+### S4. Performance by Schema Pair on All Test Pairs
 
 `[supp]` Dataset size, codon feature count, and multi-group model performance by
 schema pair.
@@ -1157,7 +1174,9 @@ Scores are the mean ± sample standard deviation across the five folds.
 | 27 | 6-8 | NA-NS1 | 14,016 | 725 | 0.803 ± 0.006 | 0.753 ± 0.007 | 0.907 ± 0.003 | 0.872 ± 0.007 | 0.836 ± 0.010 | 0.145 ± 0.003 |
 | 28 | 7-8 | M1-NS1 | 8,964 | 484 | 0.756 ± 0.005 | 0.713 ± 0.007 | 0.864 ± 0.006 | 0.834 ± 0.007 | 0.804 ± 0.008 | 0.166 ± 0.003 |
 
-### Paired model performance
+<a id="supp-paired-comparison"></a>
+
+### S5. Paired Comparison on Human H3N2 Test Pairs from 2024
 
 `[supp]` Both models scored the same Human/H3N2/2024 test pairs in each fold.
 Test-pair counts sum over all five folds and include positives and negatives in
@@ -1203,7 +1222,9 @@ The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differe
 | 27 | 6-8 | NA-NS1 | 1,476 | 0.761 ± 0.036 | 0.797 ± 0.024 | +0.035 ± 0.021 | 0.691 ± 0.031 | 0.716 ± 0.021 | +0.026 ± 0.034 | +0.029 ± 0.019 |
 | 28 | 7-8 | M1-NS1 | 730 | 0.666 ± 0.049 | 0.729 ± 0.012 | +0.062 ± 0.046 | 0.575 ± 0.040 | 0.668 ± 0.018 | +0.093 ± 0.041 | +0.065 ± 0.057 |
 
-### LightGBM settings
+<a id="supp-lightgbm-settings"></a>
+
+### S6. LightGBM Settings
 
 `[supp]` Settings shared by the multi-group and single-group models.
 
