@@ -192,42 +192,39 @@ same-isolate pair.
 
 ## 2. Methods
 
+<a id="sec-study-population"></a>
+
 ### 2.1. Source Data and Study Population
 
 <!--
-The unit here is the isolate. The metadata fields Host, HN subtype, and
-collection year, define the study population.
--->
-
-<!--
-Source of the July 2025 GTO collection and what one isolate record contains.
-Describes how CDSs were derived from the contigs.
+Source of the July 2025 GTO collection and contents of an isolate record.
 TODO:
-  * (awaiting details from Jim): Describe how the July 2025 GTO collection
-    was assembled and curated, and add the source Jim recommends citing.
-  * Find script that derives nt_cds from nt_ctg, and explain the process here.
+  * Confirm with Jim how the collection was assembled and curated and which
+    source to cite.
+  * Check how the CDSs were derived from the contigs before expanding this
+    description.
 -->
-We used the July 2025 GTO collection. Each file represents one IAV isolate
-and contains its contig sequences, protein sequences, quality information,
-and isolate metadata (Fig. 1b). The coding sequences (CDSs) used in this
-study were derived from the contig sequences.
+Our source corpus consists of the full July 2025 collection of Genome Typed
+Object (GTO) files. Each file represents one IAV isolate and contains its
+contig sequences, protein sequences, quality information, and metadata
+(Fig. 1b). The coding sequences (CDSs) used in this study were derived from
+the contig sequences.
 
 <!--
-Host, subtype, and collection-year filters define the study population.
-Results: “Population coverage” reports the number and percentage of isolates
-that met these filters. Figure 2 shows the distribution by host, subtype, and
-year.
+The study population consists of distinct isolates.
+Results: Section 3.1 and Fig. 2 report coverage by host, HN subtype, and year.
 -->
 We included IAV isolates collected from humans, swine, chickens, and ducks
 during 2010–2025. We restricted the analysis to three HN subtypes (H1N1, H3N2,
-and H5N1) and counted each distinct isolate once (Fig. 2).
+and H5N1). These isolates form the study population. We counted each distinct
+isolate once (Fig. 2).
 
-<!-- Epidemiological context for including the specific hosts and subtypes. -->
-This population allowed us to evaluate each schema-pair classifier across
-metadata groups spanning mammalian and avian hosts. H3N2 and H1N1 are the two
-seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
-@aphis-swine-influenza]. H5N1 is associated with recurrent outbreaks in poultry
-[@who-avian-influenza].
+<!-- Rationale for the choice of hosts and subtypes. -->
+We selected these hosts and subtypes to evaluate classification performance
+across mammalian and avian hosts. H1N1 and H3N2 are the two seasonal human
+IAV subtypes, and both also circulate in swine [@cdc-flu-types;
+@aphis-swine-influenza]. H5N1 is associated with recurrent outbreaks in
+poultry [@who-avian-influenza].
 
 
 <a id="sec-protein-alignment"></a>
@@ -235,238 +232,207 @@ seasonal human IAV subtypes, and both also circulate in swine [@cdc-flu-types;
 ### 2.2. Protein Sequence Alignment and Codon Features
 
 <!--
-Explain why we align protein sequences before encoding codon features. Alignment
-places codons from corresponding amino acid positions in the same feature columns
-and lets us retain variats of several common lengths in a shared feature
-representation.
-Results/TODO:
-  * Show alignment and retention examples. Probably "CDS Lengths and Protein Alignment".
+Alignment establishes positional correspondence and accommodates length variants.
+Results: Section 3.2 and Fig. 3 illustrate both points.
 -->
-We applied the host, HN subtype, and collection-year filters before alignment
-(see Section #). For each protein, we aligned the amino acid sequences translated
-from complete CDSs to identify corresponding positions across isolates.
-Even when two amino acid sequences have the same length, residues at the same
-position in the unaligned sequences may fall in different alignment columns.
-We used amino acid alignment to place codons from corresponding positions in the
-same feature column (further discussed in Section #). Alignment also allows to
-retain variants of several common lengths.
+For each of the eight proteins (Fig. 1a), we aligned the amino acid sequences
+translated from complete CDSs in the study population. Even in sequences of
+equal length, residues at the same position before alignment can fall in
+different alignment columns. We used the alignment to place codons for
+corresponding residues in the same feature column. Alignment also allowed
+us to retain sequences of different lengths in the same dataset.
 
 <!--
-The process of going from CDS records to the final set of set of CDS for a given
-protein. This includes dropping rare lengths seqs, alignment, dropping rare gap
-patterns, and final re-alignment (if needed).
-Flowchart steps:
-1. Choose one protein to illustrate the workflow. Start with isolates that
-    passed the population filters.
-2. Select complete CDS records for that protein. Count each distinct CDS sequence
-    once when calculating percentages. The observation that some proteins have
-    several common CDS lengths belongs in Results.
-3. Retain CDS lengths found in more than 2% of that protein’s unique complete
-    CDS sequences. The comment currently says “at least 2%.” A length at exactly
-    2% is excluded.
-4. Align the distinct amino acid sequences translated from the retained CDSs. A gap
-    pattern is the set of columns in which an aligned protein sequence has a gap.
-    Several distinct CDSs can translate to proteins with the same gap pattern.
-5. Retain gap patterns found in more than 2% of the unique CDS sequences that
-    passed step 3. This denominator matters because the length filter has already
-    been applied.
-6. If any gap patterns were dropped, realign the remaining protein sequences.
-    Otherwise, the alignment from step 4 is final.
-7. Place the original codons in the feature columns using the final protein
-    alignment. Show the stop codon and distinguish an empty position before it
-    (GAP) from one after it (AFTER_STOP).
-Results/TODO:
-  * Update the last block in Fig X. should say "Codon features for all records of the given protein".
-  * This section would benefit from a corresponding artifact in Results or Supp.
+The two filters use different sets of unique CDSs as their denominators.
+Results: Table 1 reports isolate retention after both filters.
 -->
-For each protein, we selected CDS records for codon encoding using two filters,
-one based on CDS length and one based on gap patterns in the protein alignment
-(Fig. X). For each protein, we first retained CDS lengths found in more than 2%
-of its unique complete CDS sequences. We used MAFFT to align the distinct amino
-acid sequences translated from those CDSs. Within each protein alignment, we
-grouped sequences by their *gap pattern*, defined as the set of columns in which
-a sequence has a gap. If all sequences aligned without gaps, we counted this
-scenario as one pattern. We retained gap patterns found in more than 2% of the
-unique CDS sequences that passed the length filter. If any patterns were
-excluded, we realigned the remaining protein sequences to obtain the final
-alignment.
+We applied two filters to the CDS records for each protein
+([Fig. X](#fig-codon-features)). For both filters, we counted each distinct
+CDS once, regardless of how many isolates carried it. We first retained CDS
+lengths that accounted for more than 2% of the unique complete CDSs for
+that protein.
+
+<!-- The gap-pattern filter applies to CDSs that passed the length filter. -->
+We used MAFFT to align the distinct amino acid sequences translated from
+the retained CDSs. A *gap pattern* is the set of columns in which an aligned
+sequence has a gap. Sequences without gaps share one pattern. We retained
+gap patterns that accounted for more than 2% of the unique CDSs that passed
+the length filter. If we excluded any patterns, we realigned the remaining
+protein sequences.
 
 <!--
-Converting sequences into features.
-[Alignment retention rule](../docs/results/2026-11-09_protein_alignment.md#method)
+How the final protein alignment determines the codon features.
+Source: ../docs/results/2026-11-09_protein_alignment.md#method
+TODO: Add a reference to Section S1 when the supplementary example is ready.
 -->
-Each column of the final protein alignment defined one codon feature.
-For each retained record, we placed the original codon for each residue in the
-corresponding alignment column. Two records could therefore have the
-same amino acid at a corresponding position but different codon values. We added
-one column after the final alignment column to accommodate terminal stop codons.
-Empty positions before a record’s stop codon were coded as `GAP` and those
-after it as `AFTER_STOP`.
-See section S# for an illustrated example of protein alignment and codon encoding
-(`TODO`).
+Each column of the final protein alignment corresponds to one codon feature.
+For each retained CDS, we placed the original codon for each residue in the
+corresponding alignment column. Two CDSs can therefore have different codons
+in the same feature column even when the corresponding amino acids are
+identical. We added one column beyond the alignment to accommodate terminal
+stop codons. We encoded empty positions before each record’s stop codon as
+`GAP` and those after it as `AFTER_STOP` ([Fig. 3](#fig-alignment-excerpts)).
 
-<img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing how complete CDS records are filtered, their protein translations aligned, and the original codons placed in feature columns.">
-
-**Figure X. A flowchart showing the process of selecting complete CDS records
-for one protein and placing their original codons in the corresponding alignment
-columns.**
+<figure id="fig-codon-features">
+  <img src="figs/fig_cds_to_codon_features/cds-to-codon-features-flowchart-chatgpt.png" width="700" alt="Flowchart showing the CDS length and gap-pattern filters for one protein and the correspondence between alignment columns and codon features.">
+  <figcaption><strong>Figure X. From complete CDSs to codon features for one protein.</strong>
+  The length filter uses all unique complete CDSs for the protein. The gap-pattern
+  filter uses only the unique CDSs that passed the length filter.
+  The final alignment determines the feature columns for all retained CDS
+  records.</figcaption>
+</figure>
 
 
 ### 2.3. Dataset Construction for a Schema Pair
 
-<!--
-The unit of focus here is a schema pair (rather than a protein or a segment).
--->
-
-<!-- Schema pair definition and use of pairs observed in the whole corpus. -->
-We built one dataset for each schema pair. A *schema pair* specifies the protein
-represented in each of two CDS slots. In the case of PB1–HA, PB1 occupies slot
-A and HA occupies slot B. The flowchart in [Fig. Y](#fig-dataset-build) describes
-this process. First (step 1), we listed all PB1–HA CDS pairs observed together in
-any isolate in the source corpus. Only pairs absent from this list were allowed
-as negatives. We applied this rule in the feasibility check (step 8) and the
-matched negative draw (step 9), both described below.
+<!-- The eight proteins define 28 schema pairs, each with its own dataset. -->
+We considered all 28 combinations of two distinct proteins from the eight
+described in [Section 2.2](#sec-protein-alignment). A *schema pair* specifies
+which protein occupies each of the two CDS slots. For example, in PB1–HA,
+PB1 occupies slot A and HA occupies slot B. We built one dataset for each
+schema pair. The flowchart in
+[Fig. Y](#fig-dataset-build) describes this process. First, we listed all
+PB1–HA CDS pairs observed together in any isolate in the source corpus
+(step 1). Only pairs absent from this list were allowed as negatives. We
+applied this rule in the feasibility check (step 8) and the matched negative
+draw (step 9), both described below.
 
 <!-- Isolate eligibility, deduplication, and positive pair selection. -->
-Then, we filtered the study population by host, HN subtype, and collection year
-and identified eligible isolates for the schema pair (steps 2 and 3).
-For PB1–HA, an isolate is eligible if both its PB1 and HA CDS records passed
-their respective length and gap-pattern filters (see Section XX).
-The two CDSs from each eligible isolate formed a positive pair. When
-multiple isolates contributed the same pair of nucleotide sequences, we kept
-the first occurrence in the input and used that isolate’s metadata for the pair
-(step 4). We used Hopcroft–Karp (HK) matching to select the largest set of
-distinct positive pairs in which each CDS occurred at most once in its
-respective slot (step 5).
+From the study population defined in [Section 2.1](#sec-study-population),
+we identified the isolates eligible for each schema pair (steps 2 and 3).
+For PB1–HA, an isolate is eligible if both its PB1 and HA CDS records pass
+the length and gap-pattern filters for their respective proteins
+([Section 2.2](#sec-protein-alignment)). The two CDSs from each eligible
+isolate formed a positive pair. When multiple isolates contributed the same
+pair of nucleotide sequences, we kept the first occurrence in the input
+and used that isolate’s metadata for the pair (step 4). We used
+Hopcroft–Karp (HK) matching to select the largest set of distinct positive
+pairs in which each CDS occurred at most once in its respective slot (step 5).
 
-<!-- Minimum metadata group size and stratified fold and split assignments. -->
+<!-- Metadata group definition, minimum group size, and stratification. -->
 A *metadata group* corresponds to one combination of host, HN subtype, and
-collection year. Before assigning folds, we kept metadata groups with at least
-20 HK-selected positives for that schema pair (step 6). We assigned each positive
-to one of five test folds (step 7). Within each fold, we divided the remaining
-positives into training and validation splits. We stratified both assignments by
-metadata group.
+collection year. For example, human H3N2 pairs from 2024 form one group
+and human H3N2 pairs from 2023 form another. For each schema pair, we kept
+groups with at least 20 HK-selected positives (step 6). We assigned each
+positive to one of five test folds (step 7). Within each fold, we divided
+the remaining positives into training and validation splits. We stratified
+both assignments by metadata group.
 
 <!--
 Feasibility check, matched negatives, and assembly of the final splits.
-Results/TODO:
-  * Report groups dropped due to step 8. Probably "Dataset Sizes across Schema Pairs".
+Results: Section 3.3 and the table in Section S2 report exclusions at step 8.
 -->
-We checked whether each metadata group could supply a full set of matched
-negatives in every split (step 8). If a group failed this check in even one
+A *matched negative* consists of two CDSs from the same metadata group
+that do not occur together in any isolate in the source corpus (step 1).
+We checked whether each group could supply one matched negative per
+positive in every split (step 8). If a group failed this check in even one
 split, we removed it from all splits of all five folds for that schema pair.
-The other groups kept their assignments. We then drew a full set of matched
-negatives within each retained group and split (step 9). A full set contains
-one negative per positive. Each CDS used in a positive appears exactly once
-among the negatives in the same slot, and every negative pair must be absent
-from the list in step 1. We combined the positives and negatives in each split
-(step 10).
+The other groups kept their assignments. We then drew the matched negatives
+within each retained group and split (step 9). Each CDS used in a positive
+appears exactly once among the negatives in the same slot. We combined the
+positives and negatives in each split (step 10).
 
-<!-- How to read the dataset build figure.
-TODO: Once the design and results are finalized, choose a schema pair and
-illustrate the intermediate results starting from eligible isolates to labeled
-pairs in one fold. Show which sequences are paired.
-The editable pptx slide and PNG are in figs/fig_dataset_build/. The flowchart
-step descriptions are in prompts.md. Recheck the in-text step references if the
-numbering changes. Revisit the wording “HK selection” versus “HK reduction”.
+<!--
+Figure Y uses PB1–HA as the example. The slide and PNG are in figs/fig_dataset_build/.
+TODO: Confirm the example fold and replace the three count placeholders in step 10.
+Consider illustrating intermediate counts once the design and results are final.
 -->
 <figure id="fig-dataset-build">
-  <img src="figs/fig_dataset_build/workflow.png" width="800" alt="PB1-HA example showing how eligible isolates contribute positive pairs and how the training, validation, and test splits receive matched negatives.">
-  <figcaption><strong>Figure Y. A flowchart showing how a dataset is built for one schema pair.</strong> PB1-HA is the example. Split counts refer to one fold.</figcaption>
+  <img src="figs/fig_dataset_build/workflow.png" width="800" alt="Dataset construction for PB1–HA, from the source corpus and study population to the training, validation, and test splits.">
+  <figcaption><strong>Figure Y. Dataset construction for one schema pair.</strong>
+  The flowchart uses PB1–HA as an example. Step 1 covers the entire source
+  corpus. Step 2 defines the study population by host, HN subtype, and
+  collection year. The split counts in step 10 refer to one fold.</figcaption>
 </figure>
 
 <!-- Source: “Dataset construction and size” in paper plan v2. -->
 
 
+<a id="sec-model-training"></a>
+
 ### 2.4. Model Training and Evaluation
 
-<!-- Model inputs and fitting. -->
-For each CDS pair, we concatenated the aligned codon features from slots A and B
-(Fig. 1c). LightGBM treated each codon feature column as categorical. For each
-of the 28 schema pairs, we fitted one multi-group and one single-group classifier
-in each of the five cross-validation folds. Both classifiers used the same model
-settings, listed in the [supplementary table](#supp-lightgbm-settings). Each fit used
-its own validation split for early stopping. We monitored AUC-ROC on that split.
-We capped training at 5,000 boosting rounds and set early stopping to allow 50
-rounds without improvement.
+<!-- Model inputs, training data, and early stopping for each classifier. -->
+In each of the five cross-validation folds, we fitted a separate LightGBM
+classifier for each of the 28 schema pairs. The training and validation
+sets included pairs from all metadata groups retained for that schema pair.
+For each CDS pair, we concatenated the aligned codon features from slots A
+and B (Fig. 1c). LightGBM treated each feature as categorical. We monitored
+AUC-ROC on the validation set. We capped training at 5,000 boosting rounds
+and allowed 50 rounds without improvement before stopping. The
+[supplementary table](#supp-lightgbm-settings) lists the model settings.
 
-<!-- Test metrics and classification threshold. -->
-We labeled a pair as positive when its predicted probability exceeded the
-threshold of 0.5. We used these labels to calculate F1 macro, precision, and
-recall. Precision and recall refer to the positive class. We used the predicted
-probabilities to calculate AUC-ROC, AUC-PR, and the Brier score.
+<!-- Test metrics and the decision threshold. -->
+We used the predicted probabilities to calculate AUC-PR, AUC-ROC, and the
+Brier score. Throughout this study, AUC-PR refers to average precision,
+which we computed with scikit-learn’s `average_precision_score`. To calculate
+F1 macro, precision, and recall, we labeled a pair as positive when its
+predicted probability exceeded 0.5. Precision and recall refer to the
+positive class.
 
 <!--
-Test score aggregation and paired model comparison.
-Results/TODO:
-  * Revise this paragraph once I know how I'll present the results.
-  * Consider moving the details of how single-group and multi-group are compared to Results.
+Two summaries of the same test predictions.
+Results: Sections 3.4 and 3.5 report performance by schema pair and by
+host–subtype combination, respectively (Figs. 4–6).
 -->
-We calculated test scores separately for each schema pair and fold. For each
-host × HN subtype combination, we pooled its test predictions and labels across
-collection years within the fold. For the overall multi-group scores, we used
-test predictions and labels from all retained metadata groups in the fold. We
-report the mean and sample standard deviation across the five folds for each
-cross-validation analysis. For the paired comparison, both models scored the same
-Human/H3N2/2024 test pairs in each fold. We subtracted the single-group score
-from the multi-group score within each fold and summarized the five paired
-differences by their mean and sample standard deviation.
+We calculated test scores separately for each schema pair and fold. We used
+all test pairs in the fold to calculate the six metrics. We also used the
+same predictions to calculate AUC-PR for each host–subtype combination.
+For this analysis, we pooled the predictions and labels for each combination
+across collection years within the fold. We report the mean and sample
+standard deviation (SD) across the five folds for both analyses.
 
 
 ### 2.5. Analysis of Human H3N2 in 2024
 
 <!--
-Why we selected Human/H3N2/2024 and what the derived datasets let us evaluate.
-
-1. Measure performance within one metadata group. For each schema pair, how well
-   does a classifier perform when training, validation, and testing all use
-   Human/H3N2/2024? Host, HN subtype, and collection year are constant throughout
-   this analysis.
-2. How the inclusion of multiple groups affect per-group performance? The
-   comparison is between the single-group and multi-group models on the same
-   Human/H3N2/2024 test pairs. Both training-set size and group composition change,
-   and validation also expands because it determines early stopping.
-3. Derive the datasets to make the comparison interpretable. An independent build
-   can select different positives, draw different negatives, and assign different
-   folds. Extracting the group preserves the actual pairs, labels, and split
-   assignments, so each model scores exactly the same examples. Extraction design
-   (docs/plans/2026-11-24_paper_plan_v2.md:133)
-4. Measure sensitivity to the choice of training negatives. The observed positives
-   are fixed, but more than one matched negative assignment is possible. The derived
-   datasets provide the basis for asking how much test scores and individual
-   predictions vary across training-negative draws. This is the separate Task 1B
-   objective. Current plan, Tasks 1A and 1B (docs/plans/2026-11-24_paper_plan_v2.md:12)
+Why we selected this group and what the comparison addresses.
+The training and validation sets differ in both size and composition.
+Source: ../docs/plans/2026-11-24_paper_plan_v2.md (Task 1A).
 -->
-
-The datasets described in the previous section span multiple hosts, HN subtypes,
-and collection years. For the single-group analysis, we selected Human/H3N2/2024,
-the largest metadata group by isolate count in the study population, to ask how
-well each classifier performed when trained and evaluated within one group. We
-also asked whether including other groups in training and validation changed
-performance on the same Human/H3N2/2024 test pairs. The smaller datasets make
-it practical to examine how much test scores and individual predictions vary
-when only the training negatives are redrawn.
+We selected human H3N2 isolates collected in 2024 because they form the
+largest metadata group by isolate count in the study population. We asked
+how well the classifiers performed when we restricted training, validation,
+and testing to this group. We also asked whether including pairs from other
+groups in training and validation changed performance on the same test pairs.
 
 <!--
-Extracts single-group pairs from the existing folds and preserving their labels
-and split assignments.
-Results: The paired model performance table reports the shared test-pair counts.
+The human H3N2 pairs from 2024 retain their original split assignments.
+Results: Section S5 reports the shared test-pair counts for each schema pair.
 -->
-For each schema pair, we extracted the Human/H3N2/2024 positives and matched
-negatives from the training, validation, and test splits of each of the five
-folds. Each pair kept its original label, fold, and split assignment.
+For each schema pair, we extracted the positive pairs and matched negatives
+for human H3N2 in 2024 from the training, validation, and test splits of all
+five folds. Each pair kept its original label, fold, and split assignment.
 
-<!-- 
-Training and validation data for each model and the test pairs they share.
-Results: Figure 7 shows the paired AUC-PR comparison.
+<!-- The two classifiers differ in the data used for training and validation. -->
+In each fold, we fitted a second classifier using only the training and
+validation pairs from this group (single-group model). The classifier
+described in [Section 2.4](#sec-model-training) used those same pairs plus
+pairs from the other retained groups (multi-group model). Both models used
+the same settings. Each used its own validation split for early stopping.
+
+<!--
+Shared test pairs and direction of the paired difference.
+Results: Section 3.6 and Fig. 7 compare AUC-PR across the five folds.
 -->
-Within each fold, the single-group model used only Human/H3N2/2024 pairs for
-training and validation. The multi-group model used those same pairs plus pairs
-from the other retained metadata groups. We evaluated both models on the same
-Human/H3N2/2024 test pairs.
+We evaluated both models on the same human H3N2 test pairs from 2024.
+Within each fold, we subtracted the single-group score from the multi-group
+score. For each schema pair and metric, we report the mean and sample SD
+of the five paired differences.
 
 
 ### 2.6. Sensitivity to the Choice of Training Negatives
+
+<!--
+Task 1B. Sensitivity of scores and individual predictions to the training negatives.
+TODO: Complete this subsection if the analysis is included in the manuscript.
+Results: Section 3.7.
+-->
+The smaller datasets for human H3N2 in 2024 make it practical to examine
+how much test scores and individual predictions vary when only the training
+negatives are redrawn.
+
+`TODO`
 
 
 ### 2.7. Temporal Evaluation
@@ -474,21 +440,21 @@ Human/H3N2/2024 test pairs.
 <!--
 Task 3. Generalization to collection years excluded from training and validation.
 TODO: Retain only the evaluations included in the final analysis.
+Results: Section 3.8.
 -->
 The temporal evaluation addresses how well the classifiers distinguish
 observed pairs from matched negatives in collection years excluded from
-training and validation. We distinguish two types of temporal evaluation
-based on the chronological order of the training and test periods. In
-*temporal extrapolation*, all test years follow the last training year. In
-*temporal interpolation*, the test years fall between two training periods.
+training and validation. The chronological order of the training and test
+periods distinguishes the two evaluations. In *temporal extrapolation*, all
+test years follow the last training year. In *temporal interpolation*, the
+test years fall between two training periods.
 
 <!-- Dataset construction and collection years for each split. -->
-[Describe which steps in the dataset construction process shown in
-[Fig. Y](#fig-dataset-build) applied to the entire study population and which
-depended on the temporal split.] For temporal extrapolation, we used [years]
-for training, [years] for validation, and [later years] for testing. For
-temporal interpolation, we used [two periods] for training, [years] for
-validation, and [intervening years] for testing.
+[Describe which steps in [Fig. Y](#fig-dataset-build) applied to the entire
+study population and which depended on the temporal split.] For temporal
+extrapolation, we used [years] for training, [years] for validation, and
+[later years] for testing. For temporal interpolation, we used [two periods]
+for training, [years] for validation, and [intervening years] for testing.
 
 <!--
 Test scores for a single temporal holdout.
@@ -497,9 +463,8 @@ Results: Temporal Evaluation and the supplementary performance table.
 -->
 Each temporal evaluation uses a single test set. For each schema pair, we
 report AUC-PR for each test year and for all test years combined.
-[Describe how the combined score was calculated.] A single holdout yields
-one score per schema pair for each period, so there is no fold-to-fold
-standard deviation.
+[Describe how the combined score was calculated.] Each evaluation yields
+one score per schema pair for each period, so there is no fold-to-fold SD.
 
 
 ## 3. Results
@@ -657,11 +622,10 @@ stage.
 
 <!-- AUC-PR summarizes ranking performance across decision thresholds. -->
 We use AUC-PR as our primary measure of how well the classifiers rank observed
-pairs above matched negatives. Throughout this study, AUC-PR refers to average
-precision, which we computed with scikit-learn’s `average_precision_score`.
-AUC-PR summarizes precision across recall levels as the decision threshold
-varies. This is particularly useful when the relative costs of false
-positives and false negatives depend on the application.
+pairs above matched negatives. AUC-PR summarizes precision across recall
+levels as the decision threshold varies. This is particularly useful when
+the relative costs of false positives and false negatives depend on the
+application.
 
 <!--
 Overall multi-group AUC-PR across schema pairs.
@@ -1226,7 +1190,8 @@ The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differe
 
 ### S6. LightGBM Settings
 
-`[supp]` Settings shared by the multi-group and single-group models.
+`[supp]` We used the same LightGBM settings for the primary analysis and the
+paired comparison on human H3N2 test pairs from 2024.
 
 | Setting | Value |
 |---|---:|
