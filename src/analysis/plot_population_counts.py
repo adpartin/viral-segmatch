@@ -1,4 +1,4 @@
-"""Count the isolates of one population by year, H/N subtype and host group, and plot them.
+"""Count the isolates of one population by year, HN subtype and host group, and plot them.
 
 The corpus isolates are the `assembly_id` values of a Stage 1 table. Their host group, subtype and
 year come from `metadata_enrichment.attach_isolate_metadata`, and the population is kept with
@@ -9,9 +9,9 @@ Outputs under <out_dir>/<population>/:
     isolate_counts.csv                isolates per (host, hn_subtype, year); every figure is drawn
                                       from this table
     isolates_per_year.png             one bar per year, one color
-    isolates_per_year_by_subtype.png  one bar per year, stacked by H/N subtype
+    isolates_per_year_by_subtype.png  one bar per year, stacked by HN subtype
     isolates_per_year_by_host.png     one bar per year, stacked by host group
-    host_subtype_heatmap.png          isolates per host group and H/N subtype, log color scale
+    host_subtype_heatmap.png          isolates per host group and HN subtype, log color scale
     population_counts_manifest.json   filters, inputs, counts and code state
 
 Subtype and host colors are fixed in `src/utils/plot_config.py`, so a subtype or host has the
@@ -169,10 +169,10 @@ def plot_isolates_per_year(counts: pd.DataFrame, out_png: Path, title: str,
         totals = per_year.sum(axis=1)
 
     for year, total in zip(years, totals):
-        ax.text(year, total, f'{total:,}', ha='center', va='bottom', fontsize=8)
+        ax.text(year, total, f'{total:,}', ha='center', va='bottom', fontsize=10)
     ax.set_xticks(years)
     ax.set_xticklabels(years)
-    ax.set_xlabel('Year')
+    ax.set_xlabel('Collection year')
     ax.set_ylabel('Isolates')
     ax.yaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
     ax.set_title(title)
@@ -208,8 +208,8 @@ def plot_host_subtype_heatmap(counts: pd.DataFrame, out_png: Path) -> None:
             row_labels=hosts,
             col_labels=subtypes,
             out_png=out_png,
-            title='Host x H/N Subtype Heatmap',
-            xlabel='H/N subtype',
+            title='Isolates by host and HN subtype',
+            xlabel='HN subtype',
             ylabel='Host',
             cbar_label='Isolates (log scale)',
             cmap=HOST_SUBTYPE_CMAP,
@@ -264,11 +264,11 @@ def main() -> None:
     plot_isolates_per_year(counts, out_dir / 'isolates_per_year.png',
                            title='Isolates per year')
     plot_isolates_per_year(counts, out_dir / 'isolates_per_year_by_subtype.png',
-                           title='Isolates per year by H/N subtype',
+                           title='Annual isolate counts by HN subtype',
                            stack_by='hn_subtype', colors=SUBTYPE_COLORS,
-                           legend_title='H/N subtype')
+                           legend_title='HN subtype')
     plot_isolates_per_year(counts, out_dir / 'isolates_per_year_by_host.png',
-                           title='Isolates per year by host',
+                           title='Annual isolate counts by host',
                            stack_by='host', colors=HOST_COLORS, legend_title='Host')
     plot_host_subtype_heatmap(counts, out_dir / 'host_subtype_heatmap.png')
 

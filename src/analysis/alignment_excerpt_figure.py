@@ -367,7 +367,7 @@ def draw_figure(panels: list[tuple[dict, list[dict], tuple[int, int]]], path: Pa
     ax.axis('off')
 
     top = EDGE_PAD
-    for letter, (panel, blocks, window) in zip('ABCDEF', panels):
+    for letter, (panel, blocks, window) in zip('abcdef', panels):
         top = draw_panel(ax, panel, blocks, window, cell, letter, top) + PANEL_GAP
     draw_legend(ax, cell, top)
     return savefig(path)
