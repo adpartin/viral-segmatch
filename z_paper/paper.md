@@ -450,6 +450,47 @@ in 2024 described in [Section 2.5](#sec-human-h3n2-2024).
 
 `TODO`
 
+Objective: Assess how much classification performance and individual predictions vary when only the training negatives change.
+
+`Paragraph 1 — Motivation and study population`
+
+* Explain that training negatives represent one sample from a larger set of possible negative pairs.
+* How much does test performance vary when only the choice of training negatives changes?
+* Explain why we restricted this computationally expensive analysis to the human H3N2 datasets from 2024 described in §2.5. -- one sentence strating with "To ..."
+
+Retain and extend the existing introductory paragraph.
+
+`Paragraph 2 — Experimental design`
+
+* All 28 schema pairs and five folds.
+* Ten new draws of training negatives per schema pair and fold.
+* Fixed training positives, validation pairs, test pairs, classifier settings, and LightGBM seed.
+* A total of 1,400 fitted classifiers.
+* The original fits from §2.5 remain separate.
+
+`Paragraph 3 — Variation in classification performance`
+
+For each schema pair and fold, we calculated the mean and sample SD of
+test AUC-PR and F1 macro across the ten draws of training negatives.
+We measured variation within each fold because the training, validation,
+and test pairs also change across folds. Each schema pair contributed
+five means and five within-fold SDs per metric, one of each per fold.
+For each metric, we calculated the median, interquartile range (IQR),
+and range of all 140 within-fold SDs (28 schema pairs × 5 folds).
+
+For a separate comparison, we averaged the five within-fold SDs of test
+AUC-PR for each schema pair. We compared this average with the SD of the
+five original test AUC-PR scores for the same schema pair in the
+single-group analysis ([Section 2.5](#sec-human-h3n2-2024)).
+
+`Paragraph 4 — Variation in individual predictions`
+
+* Calculate the sample SD of the ten predicted probabilities for each test pair.
+* Within each schema pair and fold, calculate the median of these SDs separately for positive and negative test pairs.
+* Compare the class-specific medians across the 140 combinations of schema pair and fold.
+
+Figures: None required in Methods.
+
 
 ### 2.7. Temporal Evaluation
 
@@ -886,6 +927,45 @@ test pairs.
 -->
 `TODO`
 
+`Paragraph 1 — Magnitude of variation in classification performance`
+
+[Figure 8](#fig-training-negative-sensitivity) shows how much test AUC-PR
+varies across draws of training negatives for human H3N2 pairs from 2024.
+Each of the 28 schema pairs contributes five open circles, one per fold.
+The 140 within-fold SDs shown by these circles range from 0.0029 to
+0.0547, with a median of 0.0138 (IQR, 0.0080–0.0202).
+[Table S6](#supp-training-negative-sensitivity) reports the mean and SD
+of test AUC-PR and F1 macro for each schema pair and fold.
+
+<!-- TODO: Insert one horizontal dot plot. Retain the original schema-pair
+IDs and label the horizontal axis "SD of test AUC-PR". -->
+<a id="fig-training-negative-sensitivity"></a>
+
+**Figure 8. Sensitivity of test AUC-PR to the choice of training negatives.**
+Each open circle shows the sample SD of the ten test AUC-PR scores for
+one fold. The filled diamond shows the SD across the five original folds
+for the single-group model in [Fig. 7a](#fig-paired-model-comparison).
+The number beside each schema pair is its mean test AUC-PR across all
+50 fits (5 folds × 10 draws). Rows appear in decreasing order of this mean.
+
+`Paragraph 2 — Patterns across schema pairs`
+
+Highlight two observations from Figure 8.
+
+* Schema pairs with lower mean AUC-PR generally exhibit greater sensitivity to the choice of training negatives.
+* For 27 of 28 schema pairs, the across-fold SD exceeds the mean of the 5 within-fold SDs.
+
+Avoid formal correlation analysis and causal interpretations of the relative contributions of the two sources of variation.
+
+`Paragraph 3 — Variation in individual predictions`
+
+Address the secondary question.
+
+* The median probability SD is higher for negative test pairs in 131 of 140 comparisons (93.6%).
+* Report the magnitude of the difference, potentially using the median paired difference of 0.0064.
+
+Two or three sentences should suffice. No additional main-text figure.
+
 
 ### 3.8. Temporal Evaluation
 
@@ -911,11 +991,13 @@ Supplementary Table [number] reports the number of test pairs and AUC-PR
 for each schema pair by test year and for all test years combined.
 
 
-### 3.9. [Optional or Supp] Feature Importance
+
+<!-- ### 3.9. [Optional or Supp] Feature Importance
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
 - Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and test, retrain, and
   report the share of above-chance AUC-ROC lost (`plot_site_shuffle_refit.py`).
+  -->
 
 
 
@@ -1307,3 +1389,30 @@ H3N2 test pairs from 2024 ([Section 2.5](#sec-human-h3n2-2024)).
 | Fraction of training rows sampled each boosting round | 0.70 |
 | L1 regularization | 0.1 |
 | L2 regularization | 0.1 |
+
+<a id="supp-training-negative-sensitivity"></a>
+
+### Table S6 — Sensitivity to the choice of training negatives
+
+One row per schema pair and fold, giving 140 rows.
+
+Across all 140 rows, the median within-fold SD of test F1 macro is
+0.0187 (IQR, 0.0109–0.0260). The SDs range from 0.0053 to 0.0559.
+
+  Column                 Content
+━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  #                      Original schema-pair ID
+─────────────────────  ──────────────────────────────────────
+  Schema pair            PB2–PB1, etc.
+─────────────────────  ──────────────────────────────────────
+  Fold                   Fold ID
+─────────────────────  ──────────────────────────────────────
+  AUC-PR                 Mean ± SD across ten draws
+─────────────────────  ──────────────────────────────────────
+  F1 macro               Mean ± SD across ten draws
+─────────────────────  ──────────────────────────────────────
+  Positive test pairs    Median SD of predicted probabilities
+─────────────────────  ──────────────────────────────────────
+  Negative test pairs    Median SD of predicted probabilities
+
+This adopts the useful components of Experiment 6 while aligning the reporting with the current manuscript.

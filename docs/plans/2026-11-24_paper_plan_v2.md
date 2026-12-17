@@ -10,7 +10,7 @@ This is the current paper plan. The task numbers follow the [October methods-dev
 |---|---|---|
 | 2. Performance across hosts, subtypes and years | How well does one classifier per schema pair perform across a wide population and within each metadata group? | All test pairs for that schema pair, then the same test pairs grouped by host/subtype/year combination. |
 | 1A. Performance within Human/H3N2/2024 | How well does a classifier trained within this one metadata group perform? How does its performance compare with the wide model on the same pairs? | The Human/H3N2/2024 test pairs from each Task 2 fold. |
-| 1B. Sensitivity to the sampling of training negatives | How much do test scores and individual predictions vary when the training negatives change? | The same Task 1A test pairs for every draw within a fold. |
+| 1B. Sensitivity to the choice of training negatives | How much does test performance vary when only the training negatives change? | The same Task 1A test pairs for every draw within a fold. |
 | 3. Test on future-year pairs | How well does a classifier trained on past years perform on held-out future years? | A separate holdout, reported by test year. |
 
 ## Task 2. Performance across hosts, subtypes and years
@@ -212,13 +212,15 @@ The narrow fits used the fitting rule of the wide fits: validation AUC-ROC with 
 
 The narrow model had a lower mean F1 macro than the wide model for 23 of the 28 schema pairs and a higher one for 5. It had the higher F1 macro in 42 of the 140 folds. It was lower in all five folds for nine schema pairs: HA-M1, HA-NS1, M1-NS1, NA-M1, NP-M1, NP-NS1, PA-HA, PA-NS1 and PB1-M1. It was higher in all five folds only for PB2-PA, by 0.029 ± 0.017. The largest mean difference was for PA-NS1, at −0.120 ± 0.025. These results cover one metadata group. The reported SD describes how much the paired difference varied across the five folds.
 
-## Task 1B. Sensitivity to the sampling of training negatives
+## Task 1B. Sensitivity to the choice of training negatives
 
-Measure how much test performance and each test pair's predicted probability vary across training-negative draws. Within each derived Task 1A fold, draw 1 is the training-negative set inherited from Task 2. Nine further draws give ten in total. The training positives, validation pairs, test pairs and LightGBM seed are fixed across draws. Draw 1 supplies the narrow fit in the paired comparison above.
+We used the human H3N2 datasets from 2024 described in Task 1A. For each of the 28 schema pairs and each of the five folds, we drew ten new sets of training negatives (seeds 0–9). We held the training positives, validation pairs, test pairs, and LightGBM seed fixed across draws. We kept the original Task 1A scores separate from this analysis.
 
-For each schema pair and fold, report the mean and sample SD of test F1 macro across the ten draws. For each test pair, calculate the sample SD of its ten predicted probabilities. Report the median of those SDs separately for true positives and true negatives. The first statistic measures variation in test performance. The other two measure variation in individual predictions. All ten predictions for a given pair use the same test example.
+**Test performance.** AUC-PR is the primary metric and F1 macro is secondary. For each schema pair and fold, we calculated the mean and sample SD of each metric across the ten draws. This gives five SDs per schema pair for each metric. We report the median, interquartile range, and range of all 140 SDs for each metric.
 
-The ten-draw score table for the derived population is pending. Decide whether to report 1B for PB1-HA alone or for all 28 schema pairs.
+**Individual predictions.** As a secondary analysis, we calculated the sample SD of the ten predicted probabilities for each test pair. Within each schema pair and fold, we compared the median SD for positive test pairs with the median SD for negative test pairs.
+
+All 1,400 fits are complete. Scores are available for every draw. The consolidated report is pending.
 
 ## Task 3. Test on future-year pairs
 
