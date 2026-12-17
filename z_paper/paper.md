@@ -435,13 +435,18 @@ five paired differences for AUC-PR, F1 macro, and AUC-ROC.
 ### 2.6. Sensitivity to the Choice of Training Negatives
 
 <!--
-Task 1B. Sensitivity of scores and individual predictions to the training negatives.
+Task 1B. Scope of the sensitivity analysis.
+Primary question: How sensitive is classification performance to the choice
+of training negatives?
+Optional question: How much does the predicted probability for an individual
+test pair vary across draws?
 TODO: Complete this subsection if the analysis is included in the manuscript.
 Results: Section 3.7.
 -->
-The smaller datasets for human H3N2 in 2024 make it practical to examine
-how much test scores and individual predictions vary when only the training
-negatives are redrawn.
+This analysis examines how much test performance varies with the choice of
+training negatives. Because fitting each classifier repeatedly is
+computationally expensive, we focus on the smaller datasets for human H3N2
+in 2024 described in [Section 2.5](#sec-human-h3n2-2024).
 
 `TODO`
 
@@ -872,7 +877,13 @@ of zero. In that fold, the single-group model scores 0.009 higher.
 
 ### 3.7. Sensitivity to the Choice of Training Negatives <!-- Task 1B -->
 
-<!-- TODO: Report variation in test scores and individual predictions if included. -->
+<!--
+TODO: Report the findings for the questions in Section 2.6.
+Primary question: How much do test scores vary across training-negative draws?
+Optional question: How much do individual predicted probabilities vary?
+If included, summarize this variation separately for positive and negative
+test pairs.
+-->
 `TODO`
 
 
