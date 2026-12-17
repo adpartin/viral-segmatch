@@ -366,7 +366,7 @@ For each CDS pair, we concatenated the aligned codon features from slots A
 and B ([Fig. 1c](#fig-study-overview)). LightGBM treated each feature as
 categorical. We used validation AUC-ROC for early stopping. We capped
 training at 5,000 boosting rounds and allowed 50 rounds without improvement
-before stopping. The table in [Section S6](#supp-lightgbm-settings) lists
+before stopping. The table in [Section S7](#supp-lightgbm-settings) lists
 the model settings.
 
 <!-- Test metrics and the decision threshold. -->
@@ -432,64 +432,45 @@ score. For each schema pair, the table in
 five paired differences for AUC-PR, F1 macro, and AUC-ROC.
 
 
+<a id="sec-training-negative-sensitivity"></a>
+
 ### 2.6. Sensitivity to the Choice of Training Negatives
 
-<!--
-Task 1B. Scope of the sensitivity analysis.
-Primary question: How sensitive is classification performance to the choice
-of training negatives?
-Optional question: How much does the predicted probability for an individual
-test pair vary across draws?
-TODO: Complete this subsection if the analysis is included in the manuscript.
-Results: Section 3.7.
--->
-This analysis examines how much test performance varies with the choice of
-training negatives. Because fitting each classifier repeatedly is
-computationally expensive, we focus on the smaller datasets for human H3N2
-in 2024 described in [Section 2.5](#sec-human-h3n2-2024).
+<!-- Task 1B. Motivation and study population. Results: Section 3.7. -->
+The training negatives in each fold represent one sample of the possible
+matched negatives. We asked how much test performance varies when only
+the choice of training negatives changes. To limit the computational cost
+of fitting each classifier repeatedly, we restricted this analysis to the
+smaller datasets for human H3N2 in 2024 described in
+[Section 2.5](#sec-human-h3n2-2024).
 
-`TODO`
+<!-- Ten new draws for each schema pair and fold. Results: Table S6. -->
+For each of the 28 schema pairs and each of the five folds, we drew ten
+new sets of matched training negatives. Within each fold, we held the
+training positives, validation pairs, test pairs, LightGBM settings, and
+model seed fixed. We fitted one classifier per draw, for a total of 1,400
+classifiers. We used the original single-group scores from Section 2.5
+only as a reference.
 
-Objective: Assess how much classification performance and individual predictions vary when only the training negatives change.
-
-`Paragraph 1 — Motivation and study population`
-
-* Explain that training negatives represent one sample from a larger set of possible negative pairs.
-* How much does test performance vary when only the choice of training negatives changes?
-* Explain why we restricted this computationally expensive analysis to the human H3N2 datasets from 2024 described in §2.5. -- one sentence strating with "To ..."
-
-Retain and extend the existing introductory paragraph.
-
-`Paragraph 2 — Experimental design`
-
-* All 28 schema pairs and five folds.
-* Ten new draws of training negatives per schema pair and fold.
-* Fixed training positives, validation pairs, test pairs, classifier settings, and LightGBM seed.
-* A total of 1,400 fitted classifiers.
-* The original fits from §2.5 remain separate.
-
-`Paragraph 3 — Variation in classification performance`
-
+<!-- Variation across draws within a fold and the reference across folds. Results: Fig. 8. -->
 For each schema pair and fold, we calculated the mean and sample SD of
-test AUC-PR and F1 macro across the ten draws of training negatives.
-We measured variation within each fold because the training, validation,
-and test pairs also change across folds. Each schema pair contributed
-five means and five within-fold SDs per metric, one of each per fold.
-For each metric, we calculated the median, interquartile range (IQR),
-and range of all 140 within-fold SDs (28 schema pairs × 5 folds).
+test AUC-PR and F1 macro across the ten draws. We measured variation
+within each fold because the training, validation, and test pairs also
+change across folds. Each schema pair contributed five within-fold SDs
+per metric, one per fold. For each metric, we calculated the median,
+interquartile range (IQR), and range of all 140 SDs (28 schema pairs ×
+5 folds). For each schema pair, we compared its five within-fold SDs of
+AUC-PR with the SD of the five original single-group AUC-PR scores.
+We also summarized the within-fold SDs of AUC-PR separately for the
+13 schema pairs involving M1 or NS1 (65 SDs) and the other 15 schema
+pairs (75 SDs).
 
-For a separate comparison, we averaged the five within-fold SDs of test
-AUC-PR for each schema pair. We compared this average with the SD of the
-five original test AUC-PR scores for the same schema pair in the
-single-group analysis ([Section 2.5](#sec-human-h3n2-2024)).
-
-`Paragraph 4 — Variation in individual predictions`
-
-* Calculate the sample SD of the ten predicted probabilities for each test pair.
-* Within each schema pair and fold, calculate the median of these SDs separately for positive and negative test pairs.
-* Compare the class-specific medians across the 140 combinations of schema pair and fold.
-
-Figures: None required in Methods.
+<!-- Variation in individual predictions by test label. Results: Table S6. -->
+For each test pair, we calculated the sample SD of its ten predicted
+probabilities. Within each schema pair and fold, we calculated the median
+of these SDs separately for positive and negative test pairs. We subtracted
+the median for positive test pairs from the median for negative test pairs
+and summarized the 140 differences by their median.
 
 
 ### 2.7. Temporal Evaluation
@@ -918,53 +899,42 @@ of zero. In that fold, the single-group model scores 0.009 higher.
 
 ### 3.7. Sensitivity to the Choice of Training Negatives <!-- Task 1B -->
 
-<!--
-TODO: Report the findings for the questions in Section 2.6.
-Primary question: How much do test scores vary across training-negative draws?
-Optional question: How much do individual predicted probabilities vary?
-If included, summarize this variation separately for positive and negative
-test pairs.
--->
-`TODO`
-
-`Paragraph 1 — Magnitude of variation in classification performance`
-
+<!-- Variation across draws of training negatives and comparison with the original folds. -->
 [Figure 8](#fig-training-negative-sensitivity) shows how much test AUC-PR
 varies across draws of training negatives for human H3N2 pairs from 2024.
-Each of the 28 schema pairs contributes five open circles, one per fold.
-The 140 within-fold SDs shown by these circles range from 0.0029 to
-0.0547, with a median of 0.0138 (IQR, 0.0080–0.0202).
-[Table S6](#supp-training-negative-sensitivity) reports the mean and SD
-of test AUC-PR and F1 macro for each schema pair and fold.
+Across the 28 schema pairs and five folds, the 140 within-fold SDs range
+from 0.0029 to 0.0547, with a median of 0.0138 (IQR, 0.0080–0.0202).
+For 27 of the 28 schema pairs, the SD across the five original folds
+exceeds the within-fold SD in at least four of the five folds.
 
-<!-- TODO: Insert one horizontal dot plot. Retain the original schema-pair
-IDs and label the horizontal axis "SD of test AUC-PR". -->
-<a id="fig-training-negative-sensitivity"></a>
+<!-- Figure data: ../results/flu/July_2025/runs/training_negative_sensitivity_20261217_193549/auc_pr_sensitivity.csv -->
+<figure id="fig-training-negative-sensitivity">
+  <img src="figs/fig_training_negative_sensitivity/auc_pr_sensitivity.png" width="700" alt="Five open circles per schema pair show the SD of test AUC-PR across ten draws in each fold. The 13 schema pairs involving M1 or NS1 appear below the horizontal line and generally have larger SDs.">
+  <figcaption><strong>Figure 8. Sensitivity of test AUC-PR to the choice of training negatives.</strong>
+  Each row shows one schema pair. Each of the five open circles shows the
+  sample SD of test AUC-PR across ten draws within one fold. The filled
+  diamond shows the SD across the five original folds for the single-group
+  model in <a href="#fig-paired-model-comparison">Fig. 7a</a>.
+  The right column gives the mean test AUC-PR across all 50 fits
+  (5 folds × 10 draws). Rows appear in decreasing order of this mean.
+  The 13 schema pairs involving M1 or NS1 appear below the horizontal line.
+  <a href="#supp-training-negative-sensitivity">Table S6</a> reports the
+  scores for each schema pair and fold.</figcaption>
+</figure>
 
-**Figure 8. Sensitivity of test AUC-PR to the choice of training negatives.**
-Each open circle shows the sample SD of the ten test AUC-PR scores for
-one fold. The filled diamond shows the SD across the five original folds
-for the single-group model in [Fig. 7a](#fig-paired-model-comparison).
-The number beside each schema pair is its mean test AUC-PR across all
-50 fits (5 folds × 10 draws). Rows appear in decreasing order of this mean.
+<!-- The 13 schema pairs with the lowest mean AUC-PR also show greater variation across draws. -->
+The 13 schema pairs involving M1 or NS1 have the lowest mean AUC-PR in
+both [Fig. 4b](#fig-overall-auc-pr-matrix) and
+[Fig. 8](#fig-training-negative-sensitivity). The median within-fold SD
+of AUC-PR for these 13 schema pairs is approximately 2.5 times that for
+the other 15 schema pairs (0.0201 vs. 0.0082).
 
-`Paragraph 2 — Patterns across schema pairs`
-
-Highlight two observations from Figure 8.
-
-* Schema pairs with lower mean AUC-PR generally exhibit greater sensitivity to the choice of training negatives.
-* For 27 of 28 schema pairs, the across-fold SD exceeds the mean of the 5 within-fold SDs.
-
-Avoid formal correlation analysis and causal interpretations of the relative contributions of the two sources of variation.
-
-`Paragraph 3 — Variation in individual predictions`
-
-Address the secondary question.
-
-* The median probability SD is higher for negative test pairs in 131 of 140 comparisons (93.6%).
-* Report the magnitude of the difference, potentially using the median paired difference of 0.0064.
-
-Two or three sentences should suffice. No additional main-text figure.
+<!-- Variation in predicted probabilities for positive and negative test pairs. -->
+Across draws, the median SD of individual predicted probabilities is
+higher for negative test pairs than for positive test pairs in 131 of the
+140 combinations of schema pair and fold (93.6%). The median difference
+(negative minus positive) is 0.0064
+([Table S6](#supp-training-negative-sensitivity)).
 
 
 ### 3.8. Temporal Evaluation
@@ -1054,7 +1024,7 @@ these two combinations also have lower mean scores.
 2024 ([Fig. 7](#fig-paired-model-comparison)). Cite the table in
 [Section S5](#supp-paired-comparison) for any comparison of F1 macro.]
 
-<!-- Task 1B. Revisit when the sensitivity results are available. -->
+<!-- Task 1B. Interpret the sensitivity results in Section 3.7 and Fig. 8. -->
 [Discuss the variation in scores and individual predictions when only the
 training negatives changed.]
 
@@ -1371,9 +1341,169 @@ The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differe
 | 27 | 6-8 | NA-NS1 | 1,476 | 0.761 ± 0.036 | 0.797 ± 0.024 | +0.035 ± 0.021 | 0.691 ± 0.031 | 0.716 ± 0.021 | +0.026 ± 0.034 | +0.029 ± 0.019 |
 | 28 | 7-8 | M1-NS1 | 730 | 0.666 ± 0.049 | 0.729 ± 0.012 | +0.062 ± 0.046 | 0.575 ± 0.040 | 0.668 ± 0.018 | +0.093 ± 0.041 | +0.065 ± 0.057 |
 
+<a id="supp-training-negative-sensitivity"></a>
+
+### S6. Sensitivity to the Choice of Training Negatives
+
+<!-- One row per schema pair and fold. Source: ../results/flu/July_2025/runs/training_negative_redraw_20261217_192109/redraw_by_pair_fold.csv -->
+`[supp]` **Table S6. Variation across ten draws of training negatives for human H3N2 in 2024.**
+Each row corresponds to one open circle in
+[Fig. 8](#fig-training-negative-sensitivity). Test AUC-PR and F1 macro
+are means ± sample SDs across the ten draws within a fold. The last two
+columns give the median SD of individual predicted probabilities for
+positive and negative test pairs, respectively. We used unrounded values
+for all comparisons.
+
+<!-- Distribution of the within-fold SDs of F1 macro. -->
+Across all 140 rows, the median within-fold SD of test F1 macro is
+0.0187 (IQR, 0.0109–0.0260). The SDs range from 0.0053 to 0.0559.
+
+| # | Pair ID | Schema pair | Fold | AUC-PR | F1 macro | Median SD, positive pairs | Median SD, negative pairs |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1-2 | PB2-PB1 | 0 | 0.9107 ± 0.0088 | 0.8749 ± 0.0120 | 0.0544 | 0.0648 |
+| 1 | 1-2 | PB2-PB1 | 1 | 0.9103 ± 0.0055 | 0.8926 ± 0.0086 | 0.0789 | 0.0944 |
+| 1 | 1-2 | PB2-PB1 | 2 | 0.9130 ± 0.0171 | 0.9023 ± 0.0259 | 0.0938 | 0.1096 |
+| 1 | 1-2 | PB2-PB1 | 3 | 0.9015 ± 0.0078 | 0.8967 ± 0.0062 | 0.0461 | 0.0494 |
+| 1 | 1-2 | PB2-PB1 | 4 | 0.9554 ± 0.0031 | 0.9090 ± 0.0093 | 0.0667 | 0.0815 |
+| 2 | 1-3 | PB2-PA | 0 | 0.9153 ± 0.0055 | 0.8551 ± 0.0133 | 0.0543 | 0.0628 |
+| 2 | 1-3 | PB2-PA | 1 | 0.8896 ± 0.0068 | 0.8235 ± 0.0109 | 0.0452 | 0.0499 |
+| 2 | 1-3 | PB2-PA | 2 | 0.8613 ± 0.0133 | 0.8081 ± 0.0196 | 0.0634 | 0.0719 |
+| 2 | 1-3 | PB2-PA | 3 | 0.8753 ± 0.0041 | 0.8278 ± 0.0118 | 0.0385 | 0.0440 |
+| 2 | 1-3 | PB2-PA | 4 | 0.8747 ± 0.0177 | 0.8102 ± 0.0305 | 0.0692 | 0.0807 |
+| 3 | 1-4 | PB2-HA | 0 | 0.9118 ± 0.0119 | 0.8925 ± 0.0226 | 0.0836 | 0.0968 |
+| 3 | 1-4 | PB2-HA | 1 | 0.9320 ± 0.0043 | 0.8960 ± 0.0092 | 0.0431 | 0.0478 |
+| 3 | 1-4 | PB2-HA | 2 | 0.9153 ± 0.0092 | 0.8974 ± 0.0072 | 0.0522 | 0.0532 |
+| 3 | 1-4 | PB2-HA | 3 | 0.9169 ± 0.0110 | 0.8672 ± 0.0219 | 0.0661 | 0.0753 |
+| 3 | 1-4 | PB2-HA | 4 | 0.9203 ± 0.0067 | 0.8957 ± 0.0075 | 0.0618 | 0.0639 |
+| 4 | 1-5 | PB2-NP | 0 | 0.8497 ± 0.0084 | 0.8113 ± 0.0078 | 0.0468 | 0.0683 |
+| 4 | 1-5 | PB2-NP | 1 | 0.8536 ± 0.0158 | 0.7943 ± 0.0164 | 0.0654 | 0.0884 |
+| 4 | 1-5 | PB2-NP | 2 | 0.9069 ± 0.0139 | 0.8372 ± 0.0166 | 0.0711 | 0.0970 |
+| 4 | 1-5 | PB2-NP | 3 | 0.8335 ± 0.0073 | 0.7850 ± 0.0117 | 0.0394 | 0.0585 |
+| 4 | 1-5 | PB2-NP | 4 | 0.8910 ± 0.0094 | 0.8349 ± 0.0173 | 0.0727 | 0.0956 |
+| 5 | 1-6 | PB2-NA | 0 | 0.8997 ± 0.0089 | 0.8805 ± 0.0056 | 0.0618 | 0.0731 |
+| 5 | 1-6 | PB2-NA | 1 | 0.8916 ± 0.0233 | 0.8510 ± 0.0340 | 0.0992 | 0.1278 |
+| 5 | 1-6 | PB2-NA | 2 | 0.9066 ± 0.0131 | 0.8752 ± 0.0175 | 0.0723 | 0.0865 |
+| 5 | 1-6 | PB2-NA | 3 | 0.8690 ± 0.0147 | 0.8625 ± 0.0168 | 0.1000 | 0.1209 |
+| 5 | 1-6 | PB2-NA | 4 | 0.8887 ± 0.0081 | 0.8623 ± 0.0079 | 0.0598 | 0.0685 |
+| 6 | 1-7 | PB2-M1 | 0 | 0.8006 ± 0.0174 | 0.7399 ± 0.0265 | 0.0332 | 0.0614 |
+| 6 | 1-7 | PB2-M1 | 1 | 0.8212 ± 0.0276 | 0.7584 ± 0.0333 | 0.0420 | 0.0556 |
+| 6 | 1-7 | PB2-M1 | 2 | 0.7826 ± 0.0359 | 0.7394 ± 0.0474 | 0.0539 | 0.0785 |
+| 6 | 1-7 | PB2-M1 | 3 | 0.7645 ± 0.0200 | 0.6984 ± 0.0327 | 0.0326 | 0.0519 |
+| 6 | 1-7 | PB2-M1 | 4 | 0.8294 ± 0.0161 | 0.7666 ± 0.0242 | 0.0306 | 0.0455 |
+| 7 | 1-8 | PB2-NS1 | 0 | 0.7770 ± 0.0356 | 0.6879 ± 0.0421 | 0.0282 | 0.0368 |
+| 7 | 1-8 | PB2-NS1 | 1 | 0.8026 ± 0.0165 | 0.7286 ± 0.0210 | 0.0234 | 0.0299 |
+| 7 | 1-8 | PB2-NS1 | 2 | 0.7665 ± 0.0250 | 0.6911 ± 0.0260 | 0.0271 | 0.0410 |
+| 7 | 1-8 | PB2-NS1 | 3 | 0.7901 ± 0.0202 | 0.7171 ± 0.0219 | 0.0236 | 0.0270 |
+| 7 | 1-8 | PB2-NS1 | 4 | 0.7057 ± 0.0215 | 0.6234 ± 0.0162 | 0.0204 | 0.0240 |
+| 8 | 2-3 | PB1-PA | 0 | 0.8991 ± 0.0091 | 0.8301 ± 0.0128 | 0.0426 | 0.0507 |
+| 8 | 2-3 | PB1-PA | 1 | 0.9009 ± 0.0052 | 0.8439 ± 0.0070 | 0.0376 | 0.0473 |
+| 8 | 2-3 | PB1-PA | 2 | 0.8599 ± 0.0089 | 0.8148 ± 0.0096 | 0.0411 | 0.0457 |
+| 8 | 2-3 | PB1-PA | 3 | 0.9142 ± 0.0162 | 0.8583 ± 0.0242 | 0.0579 | 0.0659 |
+| 8 | 2-3 | PB1-PA | 4 | 0.8976 ± 0.0071 | 0.8611 ± 0.0081 | 0.0463 | 0.0526 |
+| 9 | 2-4 | PB1-HA | 0 | 0.9304 ± 0.0055 | 0.9103 ± 0.0084 | 0.0353 | 0.0394 |
+| 9 | 2-4 | PB1-HA | 1 | 0.9318 ± 0.0052 | 0.8969 ± 0.0053 | 0.0392 | 0.0407 |
+| 9 | 2-4 | PB1-HA | 2 | 0.9339 ± 0.0043 | 0.9042 ± 0.0064 | 0.0414 | 0.0430 |
+| 9 | 2-4 | PB1-HA | 3 | 0.9166 ± 0.0093 | 0.8923 ± 0.0155 | 0.0797 | 0.0922 |
+| 9 | 2-4 | PB1-HA | 4 | 0.9227 ± 0.0059 | 0.9102 ± 0.0146 | 0.0649 | 0.0746 |
+| 10 | 2-5 | PB1-NP | 0 | 0.8580 ± 0.0166 | 0.7683 ± 0.0246 | 0.0384 | 0.0551 |
+| 10 | 2-5 | PB1-NP | 1 | 0.8591 ± 0.0128 | 0.7707 ± 0.0145 | 0.0416 | 0.0521 |
+| 10 | 2-5 | PB1-NP | 2 | 0.8668 ± 0.0120 | 0.8231 ± 0.0123 | 0.0548 | 0.0723 |
+| 10 | 2-5 | PB1-NP | 3 | 0.9010 ± 0.0153 | 0.8194 ± 0.0234 | 0.0790 | 0.0909 |
+| 10 | 2-5 | PB1-NP | 4 | 0.8632 ± 0.0088 | 0.8177 ± 0.0129 | 0.0382 | 0.0451 |
+| 11 | 2-6 | PB1-NA | 0 | 0.8560 ± 0.0171 | 0.8503 ± 0.0196 | 0.0672 | 0.0787 |
+| 11 | 2-6 | PB1-NA | 1 | 0.9082 ± 0.0067 | 0.8848 ± 0.0067 | 0.0364 | 0.0467 |
+| 11 | 2-6 | PB1-NA | 2 | 0.9259 ± 0.0052 | 0.8953 ± 0.0114 | 0.0958 | 0.1091 |
+| 11 | 2-6 | PB1-NA | 3 | 0.9046 ± 0.0082 | 0.8883 ± 0.0055 | 0.0583 | 0.0641 |
+| 11 | 2-6 | PB1-NA | 4 | 0.8718 ± 0.0110 | 0.8819 ± 0.0098 | 0.0474 | 0.0464 |
+| 12 | 2-7 | PB1-M1 | 0 | 0.7508 ± 0.0256 | 0.6705 ± 0.0211 | 0.0195 | 0.0249 |
+| 12 | 2-7 | PB1-M1 | 1 | 0.7770 ± 0.0124 | 0.6957 ± 0.0169 | 0.0267 | 0.0318 |
+| 12 | 2-7 | PB1-M1 | 2 | 0.7449 ± 0.0143 | 0.6994 ± 0.0190 | 0.0147 | 0.0189 |
+| 12 | 2-7 | PB1-M1 | 3 | 0.6900 ± 0.0179 | 0.6962 ± 0.0342 | 0.0252 | 0.0363 |
+| 12 | 2-7 | PB1-M1 | 4 | 0.7653 ± 0.0150 | 0.6991 ± 0.0182 | 0.0166 | 0.0233 |
+| 13 | 2-8 | PB1-NS1 | 0 | 0.7685 ± 0.0211 | 0.7038 ± 0.0358 | 0.0301 | 0.0361 |
+| 13 | 2-8 | PB1-NS1 | 1 | 0.7926 ± 0.0516 | 0.7214 ± 0.0507 | 0.0319 | 0.0355 |
+| 13 | 2-8 | PB1-NS1 | 2 | 0.7870 ± 0.0089 | 0.7087 ± 0.0157 | 0.0148 | 0.0192 |
+| 13 | 2-8 | PB1-NS1 | 3 | 0.7476 ± 0.0118 | 0.6740 ± 0.0249 | 0.0237 | 0.0243 |
+| 13 | 2-8 | PB1-NS1 | 4 | 0.7464 ± 0.0321 | 0.6588 ± 0.0239 | 0.0188 | 0.0212 |
+| 14 | 3-4 | PA-HA | 0 | 0.8738 ± 0.0056 | 0.8223 ± 0.0122 | 0.0411 | 0.0416 |
+| 14 | 3-4 | PA-HA | 1 | 0.8856 ± 0.0081 | 0.8235 ± 0.0152 | 0.0488 | 0.0518 |
+| 14 | 3-4 | PA-HA | 2 | 0.8837 ± 0.0067 | 0.8388 ± 0.0064 | 0.0433 | 0.0441 |
+| 14 | 3-4 | PA-HA | 3 | 0.9132 ± 0.0048 | 0.8382 ± 0.0079 | 0.0366 | 0.0404 |
+| 14 | 3-4 | PA-HA | 4 | 0.9072 ± 0.0094 | 0.8451 ± 0.0097 | 0.0444 | 0.0469 |
+| 15 | 3-5 | PA-NP | 0 | 0.8871 ± 0.0180 | 0.7999 ± 0.0233 | 0.0533 | 0.0569 |
+| 15 | 3-5 | PA-NP | 1 | 0.8521 ± 0.0139 | 0.7734 ± 0.0210 | 0.0530 | 0.0576 |
+| 15 | 3-5 | PA-NP | 2 | 0.8134 ± 0.0385 | 0.7180 ± 0.0307 | 0.0511 | 0.0556 |
+| 15 | 3-5 | PA-NP | 3 | 0.8759 ± 0.0142 | 0.8081 ± 0.0197 | 0.0511 | 0.0614 |
+| 15 | 3-5 | PA-NP | 4 | 0.8382 ± 0.0209 | 0.7421 ± 0.0378 | 0.0538 | 0.0714 |
+| 16 | 3-6 | PA-NA | 0 | 0.8780 ± 0.0081 | 0.8281 ± 0.0086 | 0.0669 | 0.0808 |
+| 16 | 3-6 | PA-NA | 1 | 0.8670 ± 0.0045 | 0.8024 ± 0.0096 | 0.0407 | 0.0452 |
+| 16 | 3-6 | PA-NA | 2 | 0.8769 ± 0.0078 | 0.8124 ± 0.0134 | 0.0489 | 0.0555 |
+| 16 | 3-6 | PA-NA | 3 | 0.8821 ± 0.0058 | 0.7996 ± 0.0135 | 0.0421 | 0.0485 |
+| 16 | 3-6 | PA-NA | 4 | 0.8825 ± 0.0075 | 0.8290 ± 0.0144 | 0.0594 | 0.0710 |
+| 17 | 3-7 | PA-M1 | 0 | 0.7139 ± 0.0110 | 0.6408 ± 0.0141 | 0.0205 | 0.0220 |
+| 17 | 3-7 | PA-M1 | 1 | 0.7676 ± 0.0094 | 0.6841 ± 0.0200 | 0.0204 | 0.0251 |
+| 17 | 3-7 | PA-M1 | 2 | 0.7448 ± 0.0139 | 0.6877 ± 0.0100 | 0.0140 | 0.0168 |
+| 17 | 3-7 | PA-M1 | 3 | 0.6306 ± 0.0340 | 0.5268 ± 0.0259 | 0.0157 | 0.0154 |
+| 17 | 3-7 | PA-M1 | 4 | 0.7217 ± 0.0080 | 0.6668 ± 0.0188 | 0.0247 | 0.0247 |
+| 18 | 3-8 | PA-NS1 | 0 | 0.7064 ± 0.0318 | 0.6028 ± 0.0280 | 0.0164 | 0.0170 |
+| 18 | 3-8 | PA-NS1 | 1 | 0.7276 ± 0.0175 | 0.6285 ± 0.0459 | 0.0180 | 0.0225 |
+| 18 | 3-8 | PA-NS1 | 2 | 0.6942 ± 0.0196 | 0.5921 ± 0.0370 | 0.0178 | 0.0213 |
+| 18 | 3-8 | PA-NS1 | 3 | 0.7104 ± 0.0262 | 0.6291 ± 0.0187 | 0.0184 | 0.0197 |
+| 18 | 3-8 | PA-NS1 | 4 | 0.6835 ± 0.0271 | 0.5772 ± 0.0308 | 0.0204 | 0.0236 |
+| 19 | 4-5 | HA-NP | 0 | 0.8608 ± 0.0091 | 0.8133 ± 0.0100 | 0.0499 | 0.0569 |
+| 19 | 4-5 | HA-NP | 1 | 0.8924 ± 0.0060 | 0.8267 ± 0.0097 | 0.0422 | 0.0516 |
+| 19 | 4-5 | HA-NP | 2 | 0.8783 ± 0.0096 | 0.8142 ± 0.0138 | 0.0549 | 0.0690 |
+| 19 | 4-5 | HA-NP | 3 | 0.8825 ± 0.0046 | 0.8019 ± 0.0120 | 0.0486 | 0.0478 |
+| 19 | 4-5 | HA-NP | 4 | 0.9208 ± 0.0081 | 0.8664 ± 0.0112 | 0.0499 | 0.0563 |
+| 20 | 4-6 | HA-NA | 0 | 0.9092 ± 0.0071 | 0.8825 ± 0.0059 | 0.0462 | 0.0365 |
+| 20 | 4-6 | HA-NA | 1 | 0.9378 ± 0.0062 | 0.9055 ± 0.0063 | 0.0619 | 0.0709 |
+| 20 | 4-6 | HA-NA | 2 | 0.9143 ± 0.0064 | 0.8894 ± 0.0077 | 0.0459 | 0.0442 |
+| 20 | 4-6 | HA-NA | 3 | 0.8923 ± 0.0029 | 0.8589 ± 0.0098 | 0.0509 | 0.0575 |
+| 20 | 4-6 | HA-NA | 4 | 0.8870 ± 0.0086 | 0.8761 ± 0.0107 | 0.0718 | 0.0806 |
+| 21 | 4-7 | HA-M1 | 0 | 0.8345 ± 0.0098 | 0.8140 ± 0.0147 | 0.0300 | 0.0361 |
+| 21 | 4-7 | HA-M1 | 1 | 0.7536 ± 0.0136 | 0.7158 ± 0.0196 | 0.0287 | 0.0383 |
+| 21 | 4-7 | HA-M1 | 2 | 0.7732 ± 0.0186 | 0.7311 ± 0.0188 | 0.0387 | 0.0486 |
+| 21 | 4-7 | HA-M1 | 3 | 0.8085 ± 0.0159 | 0.7345 ± 0.0224 | 0.0379 | 0.0529 |
+| 21 | 4-7 | HA-M1 | 4 | 0.7952 ± 0.0339 | 0.7736 ± 0.0559 | 0.0516 | 0.0652 |
+| 22 | 4-8 | HA-NS1 | 0 | 0.7778 ± 0.0245 | 0.7089 ± 0.0242 | 0.0360 | 0.0475 |
+| 22 | 4-8 | HA-NS1 | 1 | 0.7456 ± 0.0146 | 0.6514 ± 0.0248 | 0.0169 | 0.0215 |
+| 22 | 4-8 | HA-NS1 | 2 | 0.7476 ± 0.0222 | 0.6795 ± 0.0234 | 0.0277 | 0.0311 |
+| 22 | 4-8 | HA-NS1 | 3 | 0.7802 ± 0.0198 | 0.7221 ± 0.0264 | 0.0354 | 0.0526 |
+| 22 | 4-8 | HA-NS1 | 4 | 0.7271 ± 0.0161 | 0.6577 ± 0.0187 | 0.0196 | 0.0209 |
+| 23 | 5-6 | NP-NA | 0 | 0.8705 ± 0.0108 | 0.7829 ± 0.0105 | 0.0376 | 0.0483 |
+| 23 | 5-6 | NP-NA | 1 | 0.9062 ± 0.0069 | 0.8338 ± 0.0108 | 0.0413 | 0.0574 |
+| 23 | 5-6 | NP-NA | 2 | 0.8282 ± 0.0047 | 0.8028 ± 0.0082 | 0.0379 | 0.0544 |
+| 23 | 5-6 | NP-NA | 3 | 0.8415 ± 0.0155 | 0.7630 ± 0.0148 | 0.0355 | 0.0471 |
+| 23 | 5-6 | NP-NA | 4 | 0.8662 ± 0.0068 | 0.7985 ± 0.0146 | 0.0557 | 0.0696 |
+| 24 | 5-7 | NP-M1 | 0 | 0.6889 ± 0.0249 | 0.6210 ± 0.0333 | 0.0169 | 0.0165 |
+| 24 | 5-7 | NP-M1 | 1 | 0.6452 ± 0.0267 | 0.5904 ± 0.0476 | 0.0164 | 0.0175 |
+| 24 | 5-7 | NP-M1 | 2 | 0.6672 ± 0.0293 | 0.6131 ± 0.0263 | 0.0197 | 0.0205 |
+| 24 | 5-7 | NP-M1 | 3 | 0.6495 ± 0.0121 | 0.5453 ± 0.0107 | 0.0126 | 0.0129 |
+| 24 | 5-7 | NP-M1 | 4 | 0.6892 ± 0.0177 | 0.6620 ± 0.0222 | 0.0105 | 0.0135 |
+| 25 | 5-8 | NP-NS1 | 0 | 0.7053 ± 0.0201 | 0.6349 ± 0.0290 | 0.0222 | 0.0246 |
+| 25 | 5-8 | NP-NS1 | 1 | 0.6483 ± 0.0255 | 0.5658 ± 0.0251 | 0.0183 | 0.0176 |
+| 25 | 5-8 | NP-NS1 | 2 | 0.6997 ± 0.0291 | 0.6301 ± 0.0366 | 0.0152 | 0.0177 |
+| 25 | 5-8 | NP-NS1 | 3 | 0.6301 ± 0.0252 | 0.5671 ± 0.0345 | 0.0185 | 0.0202 |
+| 25 | 5-8 | NP-NS1 | 4 | 0.6515 ± 0.0487 | 0.5726 ± 0.0291 | 0.0175 | 0.0184 |
+| 26 | 6-7 | NA-M1 | 0 | 0.7524 ± 0.0077 | 0.7309 ± 0.0243 | 0.0213 | 0.0300 |
+| 26 | 6-7 | NA-M1 | 1 | 0.8111 ± 0.0154 | 0.7601 ± 0.0254 | 0.0363 | 0.0539 |
+| 26 | 6-7 | NA-M1 | 2 | 0.7787 ± 0.0135 | 0.7052 ± 0.0152 | 0.0292 | 0.0449 |
+| 26 | 6-7 | NA-M1 | 3 | 0.7950 ± 0.0145 | 0.7288 ± 0.0256 | 0.0273 | 0.0305 |
+| 26 | 6-7 | NA-M1 | 4 | 0.8015 ± 0.0191 | 0.7405 ± 0.0333 | 0.0447 | 0.0832 |
+| 27 | 6-8 | NA-NS1 | 0 | 0.7665 ± 0.0289 | 0.6736 ± 0.0369 | 0.0207 | 0.0258 |
+| 27 | 6-8 | NA-NS1 | 1 | 0.6751 ± 0.0246 | 0.6166 ± 0.0280 | 0.0184 | 0.0206 |
+| 27 | 6-8 | NA-NS1 | 2 | 0.7594 ± 0.0209 | 0.6607 ± 0.0358 | 0.0200 | 0.0271 |
+| 27 | 6-8 | NA-NS1 | 3 | 0.7887 ± 0.0317 | 0.7323 ± 0.0310 | 0.0307 | 0.0519 |
+| 27 | 6-8 | NA-NS1 | 4 | 0.8004 ± 0.0193 | 0.7013 ± 0.0254 | 0.0221 | 0.0266 |
+| 28 | 7-8 | M1-NS1 | 0 | 0.6128 ± 0.0153 | 0.5544 ± 0.0259 | 0.0051 | 0.0073 |
+| 28 | 7-8 | M1-NS1 | 1 | 0.6400 ± 0.0547 | 0.5734 ± 0.0535 | 0.0105 | 0.0121 |
+| 28 | 7-8 | M1-NS1 | 2 | 0.7260 ± 0.0443 | 0.6504 ± 0.0408 | 0.0064 | 0.0064 |
+| 28 | 7-8 | M1-NS1 | 3 | 0.5849 ± 0.0204 | 0.5374 ± 0.0274 | 0.0087 | 0.0090 |
+| 28 | 7-8 | M1-NS1 | 4 | 0.6201 ± 0.0378 | 0.5373 ± 0.0521 | 0.0093 | 0.0078 |
+
 <a id="supp-lightgbm-settings"></a>
 
-### S6. LightGBM Settings
+### S7. LightGBM Settings
 
 <!-- Settings shared by the classifiers in Sections 2.4 and 2.5. -->
 `[supp]` We used the same LightGBM settings for the primary analysis
@@ -1389,30 +1519,3 @@ H3N2 test pairs from 2024 ([Section 2.5](#sec-human-h3n2-2024)).
 | Fraction of training rows sampled each boosting round | 0.70 |
 | L1 regularization | 0.1 |
 | L2 regularization | 0.1 |
-
-<a id="supp-training-negative-sensitivity"></a>
-
-### Table S6 — Sensitivity to the choice of training negatives
-
-One row per schema pair and fold, giving 140 rows.
-
-Across all 140 rows, the median within-fold SD of test F1 macro is
-0.0187 (IQR, 0.0109–0.0260). The SDs range from 0.0053 to 0.0559.
-
-  Column                 Content
-━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  #                      Original schema-pair ID
-─────────────────────  ──────────────────────────────────────
-  Schema pair            PB2–PB1, etc.
-─────────────────────  ──────────────────────────────────────
-  Fold                   Fold ID
-─────────────────────  ──────────────────────────────────────
-  AUC-PR                 Mean ± SD across ten draws
-─────────────────────  ──────────────────────────────────────
-  F1 macro               Mean ± SD across ten draws
-─────────────────────  ──────────────────────────────────────
-  Positive test pairs    Median SD of predicted probabilities
-─────────────────────  ──────────────────────────────────────
-  Negative test pairs    Median SD of predicted probabilities
-
-This adopts the useful components of Experiment 6 while aligning the reporting with the current manuscript.

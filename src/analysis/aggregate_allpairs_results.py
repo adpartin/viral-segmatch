@@ -36,10 +36,11 @@ check stops the report before anything is written:
   CSV the dataset manifest records, by population and pair. Outputs: `allpairs_summary.csv` (numeric), `allpairs_display.csv`
   (`mean ± SD` text), and the lower-triangle F1 macro matrix colored by the mean over folds with
   the SD over folds on a second line.
-- From a redraw run: one row per pair and fold, with the mean and SD of test F1 macro across
+- From a redraw run: one row per pair and fold, with the mean and SD of test AUC-PR and F1 macro across
   draws, the median per-pair probability and raw-score SD across draws for each test class, and
   the two negative-pair overlap counts. The lower-triangle matrix shows, per pair, the mean over
-  folds of the within-fold SD of F1 macro across draws.
+  folds of the within-fold SD of F1 macro across draws. A separate CSV summarizes each pair.
+  The JSON report summarizes the distribution of all pair-by-fold SDs before averaging folds.
 - `--final` also requires every pair the datasets cover, and every fit at the datasets' commit
   with a clean worktree. How many pairs that is comes from the dataset manifest, so a 21-pair
   screen is held to 21 and a 28-pair screen to 28.
@@ -716,12 +717,14 @@ def redraw_run_table(run_manifest_path: Path, final: bool):
       The table (numeric; SD columns named `_sd_draws`, since only the training negatives vary
       between the fits of one row) and the failure messages.
     """
-    _, pd = _import_data_libs()
+    np, pd = _import_data_libs()
     from src.models.baseline_fits import REQUIRED_FIT_OUTPUTS
     run_manifest, dataset_manifest = _load_run_manifests(run_manifest_path)
     commit = dataset_manifest["code"]["commit"]
     labels = _pair_labels(dataset_manifest)
     seeds = run_manifest["seeds"]
+    if len(set(seeds)) != len(seeds) or len(seeds) < 2:
+        raise ValueError("A redraw report requires at least two distinct seeds and no duplicates.")
 
     failures, rows = [], []
     failures.extend(final_pair_coverage_failures(run_manifest, dataset_manifest, final))
@@ -735,7 +738,21 @@ def redraw_run_table(run_manifest_path: Path, final: bool):
             continue
         by_seed = pd.read_csv(metrics_path)
         sd_table = pd.read_csv(sd_path, keep_default_na=False, na_values=[""])
+        folds = set(map(int, plan["folds"]))
+        if folds != set(range(dataset_manifest["n_folds"])) or set(by_seed["fold"]) != folds:
+            failures.append(f"{label}: incomplete or unexpected redraw folds")
+            continue
+        metrics = ["f1_macro", "auc_pr"]
+        if "auc_pr" not in by_seed and not final:
+            # Older exploratory reports have only F1 macro.
+            metrics = ["f1_macro"]
+        if not set(metrics).issubset(by_seed) or not np.isfinite(by_seed[metrics]).all().all():
+            failures.append(f"{label}: missing or nonfinite redraw scores in {metrics_path}")
+            continue
         for fold_id, fold in sorted(plan["folds"].items(), key=lambda kv: int(kv[0])):
+            if sorted(map(int, fold["seeds"])) != sorted(seeds):
+                failures.append(f"{label} fold {fold_id}: incomplete or unexpected fit seeds")
+                continue
             for paths in fold["seeds"].values():
                 model_dir = Path(paths["model_dir"])
                 missing = [name for name in REQUIRED_FIT_OUTPUTS if not (model_dir / name).exists()]
@@ -749,21 +766,26 @@ def redraw_run_table(run_manifest_path: Path, final: bool):
                                 f"{sorted(draws['seed'])}, the run has {sorted(seeds)}")
                 continue
             summary = json.loads((Path(fold["redraw_dir"]) / "redraw_summary.json").read_text())
-            row = {"Schema pair": label, "fold": int(fold_id), "n_draws": len(draws),
-                   "f1_macro_mean_draws": draws["f1_macro"].mean(),
-                   "f1_macro_sd_draws": draws["f1_macro"].std(ddof=1)}
+            row = {"Schema pair": label, "fold": int(fold_id), "n_draws": len(draws)}
+            for metric in metrics:
+                row[f"{metric}_mean_draws"] = draws[metric].mean()
+                row[f"{metric}_sd_draws"] = draws[metric].std(ddof=1)
             fold_sd = sd_table[sd_table["fold"] == int(fold_id)]
             for score in ("prob", "logit"):
                 for name, short in (("positive", "pos"), ("negative", "neg")):
                     cell = fold_sd[(fold_sd["score"] == score) & (fold_sd["class"] == name)]
-                    row[f"median_{score}_sd_draws_{short}"] = (float(cell["median_sd"].iloc[0])
-                                                              if len(cell) == 1 else None)
+                    if len(cell) != 1 or not np.isfinite(cell["median_sd"].iloc[0]):
+                        failures.append(f"{label} fold {fold_id}: expected one finite {score} median for {name}")
+                        continue
+                    row[f"median_{score}_sd_draws_{short}"] = float(cell["median_sd"].iloc[0])
             for key in ("max_negative_pairs_shared_by_two_draws", "negative_pairs_in_multiple_draws"):
                 if key not in summary:
                     failures.append(f"{label} fold {fold_id}: redraw_summary.json has no {key}")
                 row[key] = summary.get(key)
             rows.append(row)
     table = pd.DataFrame(rows)
+    if "auc_pr_sd_draws" in table and table["auc_pr_sd_draws"].isna().any():
+        failures.append("AUC-PR coverage differs across schema pairs")
     return table, failures
 
 
@@ -797,20 +819,61 @@ def write_training_report(table, n_folds: int, output_dir: Path) -> None:
     print(f"Saved the training-run tables and matrix in {output_dir}")
 
 
+def summarize_redraws(table):
+    """Summarize sensitivity at two levels, keeping fold SDs separate for the overall statistics.
+
+    Args:
+      table: one row per schema pair and fold from redraw_run_table.
+
+    Returns:
+      One row per schema pair and a dictionary of statistics across all pair-by-fold rows.
+    """
+    if table.empty or table.duplicated(["Schema pair", "fold"]).any():
+        raise ValueError("Expected one redraw report row per schema pair and fold.")
+    if table["n_draws"].nunique() != 1:
+        raise ValueError("Averaging fold means requires the same draw count in every fold.")
+    columns = {}
+    distributions = {}
+    for metric in ("auc_pr", "f1_macro"):
+        if f"{metric}_sd_draws" not in table:
+            continue
+        columns[f"{metric}_mean_draws"] = f"{metric}_mean"
+        columns[f"{metric}_sd_draws"] = f"{metric}_mean_within_fold_sd"
+        sd = table[f"{metric}_sd_draws"]
+        distributions[metric] = {
+            "min": float(sd.min()), "q1": float(sd.quantile(0.25)), "median": float(sd.median()),
+            "q3": float(sd.quantile(0.75)), "max": float(sd.max()),
+        }
+    per_pair = table.groupby("Schema pair")[list(columns)].mean().rename(columns=columns)
+    difference = table["median_prob_sd_draws_neg"] - table["median_prob_sd_draws_pos"]
+    summary = {
+        "n_pairs": len(per_pair), "n_pair_folds": len(table), "n_fits": int(table["n_draws"].sum()),
+        "within_fold_sd": distributions,
+        "median_probability_sd": {
+            "negative_higher": int((difference > 0).sum()),
+            "positive_higher": int((difference < 0).sum()),
+            "equal": int((difference == 0).sum()),
+            "median_negative_minus_positive": float(difference.median()),
+        },
+    }
+    return per_pair, summary
+
+
 def write_redraw_report(table, output_dir: Path) -> None:
-    """Write the redraw-run table and the matrix of the mean within-fold SD of F1 macro across draws.
+    """Write fold scores, pair summaries, overall distributions and the F1 macro matrix.
 
     Args:
       table: from `redraw_run_table`.
       output_dir: where the files go.
 
     Returns:
-      None. Writes `redraw_by_pair_fold.csv`, `matrix_f1_macro_sd_draws.csv` and
-      `matrix_f1_macro_sd_draws.png`.
+      None. Writes the tables, JSON and matrix files in output_dir.
     """
+    per_pair, summary = summarize_redraws(table)
     table.to_csv(output_dir / "redraw_by_pair_fold.csv", index=False)
-    per_pair = table.groupby("Schema pair")["f1_macro_sd_draws"].mean()
-    matrix = lower_triangle_matrix(per_pair.to_dict())
+    per_pair.to_csv(output_dir / "redraw_by_pair.csv")
+    (output_dir / "redraw_summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    matrix = lower_triangle_matrix(per_pair["f1_macro_mean_within_fold_sd"].to_dict())
     matrix.to_csv(output_dir / "matrix_f1_macro_sd_draws.csv")
     plot_lower_triangle(matrix, None,
                         "Test F1 macro: mean across folds of the within-fold SD across draws",
@@ -873,6 +936,8 @@ def run_manifest_mode(args) -> None:
     output_dir = Path(args.output_dir) if args.output_dir else None
     if output_dir is None:
         raise SystemExit("ERROR: --output_dir is required with a run manifest")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise SystemExit(f"ERROR: report directory is not empty: {output_dir}")
 
     failures, training, redraw = [], None, None
     if args.training_run_manifest:
@@ -889,7 +954,19 @@ def run_manifest_mode(args) -> None:
         sys.exit(1)
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    write_report_info(output_dir, run_manifest_inputs(args))
+    inputs = run_manifest_inputs(args)
+    if redraw is not None:
+        from src.utils.experiment_utils import file_sha256
+        manifest = json.loads(Path(args.redraw_run_manifest).read_text())
+        inputs["redraw_seeds"] = manifest["seeds"]
+        inputs["redraw_scores"] = {
+            str(path): file_sha256(path)
+            for plan in manifest["pairs"].values()
+            for path in (Path(plan["analysis_dir"]) / "test_metrics_by_seed.csv",
+                         Path(plan["analysis_dir"]) / "per_pair_sd_by_class.csv")
+        }
+        inputs["aggregator_sha256"] = file_sha256(Path(__file__))
+    write_report_info(output_dir, inputs)
     if training is not None:
         write_training_report(*training, output_dir)
     if redraw is not None:
