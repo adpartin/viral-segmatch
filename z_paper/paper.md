@@ -184,11 +184,12 @@ Settings used throughout, unless a section says otherwise:
   <strong>(b)</strong> One isolate record from the July 2025 collection of
   Genome Typed Object (GTO) files. The record includes contig sequences,
   protein sequences, quality information, and metadata.
-  <strong>(c)</strong> In the PB1–HA example, the LightGBM classifier uses
-  aligned codon features to estimate the probability that the two coding
-  sequences occur together in the same isolate. The classifier assigns a
-  positive label (1) when the probability exceeds 0.5 and a negative label
-  (0) otherwise.</figcaption>
+  <strong>(c)</strong> In the PB1–HA example, the LightGBM classifier
+  outputs the predicted probability of the positive class. Positives are
+  pairs of coding sequences observed together in an isolate. Negatives
+  are matched pairs absent from the source corpus. The classifier assigns
+  a positive label (1) when the probability exceeds 0.5 and a negative
+  label (0) otherwise.</figcaption>
 </figure>
 
 
@@ -338,7 +339,6 @@ positives and negatives in each split (step 10).
 
 <!--
 Figure Y uses PB1–HA as the example. The slide and PNG are in figs/fig_dataset_build/.
-TODO: Confirm the example fold and replace the three count placeholders in step 10.
 Consider illustrating intermediate counts once the design and results are final.
 -->
 <figure id="fig-dataset-build">
@@ -346,9 +346,9 @@ Consider illustrating intermediate counts once the design and results are final.
   <figcaption><strong>Figure Y. Dataset construction for one schema pair.</strong>
   The flowchart uses PB1–HA as an example. Step 1 covers the entire source
   corpus. Step 2 defines the study population by host, HN subtype, and
-  collection year. The split counts in step 10 refer to one fold.
-  The table in <a href="#supp-dataset-construction-counts">Section S2</a>
-  gives the counts at successive stages for all 28 schema pairs.</figcaption>
+  collection year. The table in
+  <a href="#supp-dataset-construction-counts">Section S2</a> gives the
+  counts at successive stages for all 28 schema pairs.</figcaption>
 </figure>
 
 <!-- Source: “Dataset construction and size” in paper plan v2. -->
@@ -364,14 +364,14 @@ classifier for each of the 28 schema pairs. The training and validation
 sets included pairs from all metadata groups retained for that schema pair.
 For each CDS pair, we concatenated the aligned codon features from slots A
 and B ([Fig. 1c](#fig-study-overview)). LightGBM treated each feature as
-categorical. We monitored AUC-ROC on the validation set. We capped training
-at 5,000 boosting rounds and allowed 50 rounds without improvement before
-stopping. The table in [Section S6](#supp-lightgbm-settings) lists the
-model settings.
+categorical. We used validation AUC-ROC for early stopping. We capped
+training at 5,000 boosting rounds and allowed 50 rounds without improvement
+before stopping. The table in [Section S6](#supp-lightgbm-settings) lists
+the model settings.
 
 <!-- Test metrics and the decision threshold. -->
 We used the predicted probabilities to calculate AUC-PR, AUC-ROC, and the
-Brier score. Throughout this study, AUC-PR refers to average precision,
+Brier score. Our primary test metric, AUC-PR, refers to average precision,
 which we computed with scikit-learn’s `average_precision_score`. To calculate
 F1 macro, precision, and recall, we labeled a pair as positive when its
 predicted probability exceeded 0.5. Precision and recall refer to the
@@ -417,8 +417,9 @@ five folds. Each pair kept its original label, fold, and split assignment.
 In each fold, we fitted a second classifier using only the training and
 validation pairs from this group (single-group model). The classifier
 described in [Section 2.4](#sec-model-training) used those same pairs plus
-pairs from the other retained groups (multi-group model). Both models used
-the same settings. Each used its own validation split for early stopping.
+pairs from the other retained groups (multi-group model). The training and
+validation sets therefore differ in both size and composition. Both models
+used the same settings. Each used its own validation split for early stopping.
 
 <!--
 Shared test pairs and direction of the paired difference.
@@ -426,8 +427,9 @@ Results: Section 3.6 and Fig. 7 compare AUC-PR across the five folds.
 -->
 We evaluated both models on the same human H3N2 test pairs from 2024.
 Within each fold, we subtracted the single-group score from the multi-group
-score. For each schema pair and metric, we report the mean and sample SD
-of the five paired differences.
+score. For each schema pair, the table in
+[Section S5](#supp-paired-comparison) reports the mean and sample SD of the
+five paired differences for AUC-PR, F1 macro, and AUC-ROC.
 
 
 ### 2.6. Sensitivity to the Choice of Training Negatives
@@ -552,7 +554,6 @@ M1 to 18 for PB2 and PB1 ([Table 1](#cds-lengths-and-retention-by-protein)).
 For each protein, the CDS length and gap-pattern filters described in
 [Section 2.2](#sec-protein-alignment) retain more than 97% of isolates with
 a complete CDS for that protein. Retention is lowest for NS1 (97.37%).
-The length filter accounts for most exclusions for each protein.
 
 <a id="cds-lengths-and-retention-by-protein"></a>
 
@@ -581,11 +582,9 @@ CDS lengths can share corresponding positions.
 In [Section 2.2](#sec-protein-alignment), we discuss two reasons for aligning
 proteins before encoding codons as features. [Figure 3](#fig-alignment-excerpts)
 illustrates how alignment identifies corresponding residues and allows us to
-retain sequences of different lengths. For both HA and NA, amino acid
-sequences translated from CDSs of equal length can have internal gaps in
-different columns. For example, the H3N2 and H1N1 HA sequences in
-[Fig. 3a](#fig-alignment-excerpts) all have 566 residues, yet their internal
-gaps occur in different columns. The two NS1 forms have 219 and 230
+retain sequences of different lengths. The H3N2 and H1N1 HA sequences in
+[Fig. 3a](#fig-alignment-excerpts) all have 566 residues, yet their
+internal gaps occur in different columns. The two NS1 forms have 219 and 230
 residues and are translated from CDSs of 660 and 693 nucleotides,
 respectively. The shorter form has only trailing gaps, so the first 219
 residues of both forms occupy the same feature columns
@@ -652,8 +651,7 @@ Across the 28 schema pairs, mean test AUC-PR ranges from 0.804 for M1–NS1 to
 rows of the matrix contain the 13 schema pairs involving M1 or NS1. All 13
 have lower mean AUC-PR than the other 15 schema pairs (0.804–0.843 and
 0.862–0.895, respectively). These 13 schema pairs also have the smallest
-datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)) and the fewest test pairs
-(see the table in [Section S3](#supp-test-pair-counts)).
+datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)).
 
 <!-- How the same 13 schema pairs compare on the other four performance metrics. -->
 The same 13 schema pairs have higher mean Brier scores, indicating larger
@@ -766,12 +764,10 @@ from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
 ### 3.5. Performance by Host and HN Subtype
 
 <!-- The same test predictions summarized by host and HN subtype. -->
-To examine how performance varies by host and HN subtype, we used the same
-test predictions as in [Fig. 4b](#fig-overall-auc-pr-matrix). We calculated
-AUC-PR separately for each host–subtype combination, pooling test pairs
-across collection years within each fold. For reference, the rightmost
-column of [Fig. 6](#fig-multi-group-performance) repeats the scores for
-all test pairs.
+For each host–subtype combination, we pooled the test predictions used in
+[Fig. 4b](#fig-overall-auc-pr-matrix) across collection years within each
+fold. [Figure 6](#fig-multi-group-performance) shows mean AUC-PR across the
+five folds and repeats the scores for all test pairs in the rightmost column.
 
 <!-- Range of scores and median performance across schema pairs. -->
 Across the eight host–subtype combinations and 28 schema pairs, mean test
@@ -828,16 +824,26 @@ all retained metadata groups for training and validation (multi-group
 model). The second classifier used only human H3N2 pairs from 2024
 (single-group model).
 
-<!-- Direction and magnitude of the differences in mean AUC-PR. -->
-Of the 28 schema pairs, 23 have higher mean AUC-PR with the multi-group
-model and five with the single-group model
-([Fig. 7a](#fig-paired-model-comparison)). Across the 28 schema pairs, the
-median absolute difference in mean AUC-PR is 0.018. The largest differences
-favoring the multi-group and single-group models are 0.098 for PA–NS1 and
-0.010 for PB2–PA, respectively.
+<!-- Performance within the selected group and differences between models. -->
+Across the 28 schema pairs, mean test AUC-PR for the single-group model
+ranges from 0.666 for M1–NS1 to 0.925 for PB1–HA
+([Fig. 7a](#fig-paired-model-comparison) and
+[Section S5](#supp-paired-comparison)). On the same test pairs, the
+multi-group model has higher mean AUC-PR for 23 schema pairs and the
+single-group model for the remaining five. The median absolute difference
+in mean AUC-PR is 0.018. The largest differences favoring the multi-group
+and single-group models are 0.098 for PA–NS1 and 0.010 for PB2–PA,
+respectively.
+
+<!-- The 13 schema pairs involving M1 or NS1 in the two evaluations. -->
+On human H3N2 test pairs from 2024, the multi-group model has higher mean
+AUC-PR for all 13 schema pairs involving M1 or NS1
+([Fig. 7a](#fig-paired-model-comparison)). These same 13 schema pairs rank
+lowest by mean AUC-PR on all test pairs
+([Fig. 4b](#fig-overall-auc-pr-matrix)).
 
 <!-- Similar mean differences can vary in direction across folds. -->
-For 17 schema pairs, the model with the higher AUC-PR varies across folds
+For 17 of the 28 schema pairs, each model scores higher in at least one fold
 ([Fig. 7b](#fig-paired-model-comparison)). For example, the multi-group
 model scores 0.039 higher on average for both HA–M1 and PB1–NS1. For HA–M1,
 all five circles lie to the right of zero, indicating higher AUC-PR for the
@@ -1228,11 +1234,12 @@ pairs from all other retained metadata groups. Test-pair counts sum over
 the five folds and include equal numbers of positives and matched negatives.
 
 <!-- Direction and precision of the paired differences. -->
-We subtracted the SG score from the MG score within each fold before
-rounding. Positive differences favor the multi-group model. Scores and
-differences are means ± sample standard deviations across the five folds.
-F1 macro uses a decision threshold of 0.5. For PA–HA, both mean AUC-PR
-values round to 0.894, although the mean paired difference is −0.0004.
+For AUC-PR, F1 macro, and AUC-ROC, we subtracted the SG score from the MG
+score within each fold before rounding. Positive differences favor the
+multi-group model. Scores and differences are means ± sample standard
+deviations across the five folds. F1 macro uses a decision threshold of
+0.5. For PA–HA, both mean AUC-PR values round to 0.894, although the mean
+paired difference is −0.0004.
 
 <!--
 AUC-PR source: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv
