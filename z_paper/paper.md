@@ -588,14 +588,14 @@ complete CDS for each protein were retained.
 -->
 The number of distinct lengths among complete CDSs ranges from 2 for NP and
 M1 to 18 for PB2 and PB1 ([Table 1](#cds-lengths-and-retention-by-protein)).
-For each protein, the CDS length and gap-pattern filters described in
-[Section 2.2](#sec-protein-alignment) retain more than 97% of isolates with
+For each protein, the CDS length and gap-pattern filters, described in
+[Section 2.2](#sec-protein-alignment), retain more than 97% of isolates with
 a complete CDS for that protein. Retention is lowest for NS1 (97.37%).
 
 <a id="cds-lengths-and-retention-by-protein"></a>
 
-**Table 1. CDS lengths and isolate retention by segment.** Distinct CDS
-lengths refer to complete CDSs before filtering. “Isolates retained” counts
+**Table 1. CDS lengths and isolate retention by segment.** The count of distinct
+CDS lengths considers complete CDSs before filtering. “Isolates retained” counts
 isolates whose CDS passes both the length and gap-pattern filters
 ([Section 2.2](#sec-protein-alignment)). The percentage is relative to all
 isolates with a complete CDS for that protein.
@@ -619,37 +619,43 @@ CDS lengths can share corresponding positions.
 In [Section 2.2](#sec-protein-alignment), we discuss two reasons for aligning
 proteins before encoding codons as features. [Figure 3](#fig-alignment-excerpts)
 illustrates how alignment identifies corresponding residues and allows us to
-retain sequences of different lengths. The H3N2 and H1N1 HA sequences in
-[Fig. 3a](#fig-alignment-excerpts) all have 566 residues, yet their
-internal gaps occur in different columns. The two NS1 forms have 219 and 230
-residues and are translated from CDSs of 660 and 693 nucleotides,
-respectively. The shorter form has only trailing gaps, so the first 219
-residues of both forms occupy the same feature columns
-([Fig. 3b](#fig-alignment-excerpts)).
+retain sequences of different lengths. The HA sequences from H3N2 and H1N1
+isolates in [Fig. 3a](#fig-alignment-excerpts) each have 566 residues before
+alignment (1,701 nucleotides per CDS, including the stop codon), yet the
+positions of their 15 internal gaps differ in the 581 column alignment.
+In contrast, the NS1 sequences in [Fig. 3b](#fig-alignment-excerpts) comprise
+two forms with 219 and 230 residues, translated from CDSs of 660 and 693
+nucleotides, respectively. Both forms align without gaps through residue 219.
+The shorter sequences have 11 trailing gaps in columns 220–230.
 
 <!--
 Figure 3 data: ../results/flu/July_2025/runs/alignment_excerpt_figure_20261210_183419/alignment_excerpt_cells.csv
 Figure 3 report: ../results/flu/July_2025/runs/manuscript_figure_labels_20261216_134753/report_info.json
+TODO:
+* what does strip refer to?
+* read the caption one more time.
 -->
 
 <figure id="fig-alignment-excerpts">
   <img src="figs/fig_alignment_excerpts/alignment_excerpts.png" width="700" alt="Two examples of protein alignments and the corresponding codon features. In HA, equal-length H3N2 and H1N1 proteins have internal gaps in different columns. In NS1, the shorter protein has trailing gaps, and the codon features place the stops in different columns.">
   <figcaption><strong>Figure 3. Protein alignment and codon features for HA and NS1.</strong>
-  <strong>(a)</strong> The H3N2 and H1N1 HA sequences have the same length
-  but differ in the positions of internal gaps (<code>GAP</code>). Across
-  the study population, the two patterns shown account for 52.82% and
-  42.48%, respectively, of the unique HA CDSs entering the gap-pattern
-  filter.
-  <strong>(b)</strong> The 230- and 219-residue NS1 forms account for 52.46%
+  <strong>(a)</strong> Each HA sequence contains 566 residues before alignment.
+  In the full 581-column alignment, each sequence has 15 internal gaps
+  (<code>GAP</code>). The H3N2 and H1N1 sequences differ in the positions
+  of these gaps. Across the study population defined in
+  <a href="#sec-study-population">Section 2.1</a>, these two patterns
+  account for 52.82% and 42.48%, respectively, of the unique HA CDSs
+  entering the gap-pattern filter.
+  <strong>(b)</strong> The 230- and 219-residue forms of NS1 account for 52.46%
   and 47.54%, respectively, of the retained unique NS1 CDSs across the study
-  population. The longer form’s stop codon occupies the added feature
+  population. The longer form's stop codon occupies the added feature
   column 231, to the right of the dashed line. The shorter form has
   trailing gaps. Its stop codon occupies feature column 220, followed by
   <code>AFTER_STOP</code>.
-  In each panel, darker blue indicates that a larger fraction of the six
-  sequences share the most common residue in a column. Gaps count toward
-  the denominator. Each strip shows the feature categories shared by the
-  three sequences above it. The stop codon shown is from a representative CDS.</figcaption>
+  In each panel, darker blue indicates greater agreement among the six
+  sequences at a given alignment column. Each strip shows the feature
+  categories shared by the three sequences above it. The stop codon shown is
+  from a representative CDS.</figcaption>
 </figure>
 
 
@@ -660,9 +666,10 @@ We built datasets for all 28 schema pairs. The total number of pairs in the
 training, validation, and test sets of each fold ranges from 17,928 for
 M1–NS1 to 56,870 for PB2–PA ([Fig. 4a](#fig-overall-auc-pr-matrix)).
 Each dataset contains equal numbers of positives and matched negatives, and
-each positive appears in exactly one test fold. Thus, the number of distinct
-test positives across the five folds is half the total shown for each schema
-pair (see the table in [Section S2](#supp-dataset-construction-counts)).
+each positive appears in exactly one test fold. The table in
+[Section S2](#supp-dataset-construction-counts) summarizes the number of
+isolates and positive pairs at successive stages of dataset construction
+for each schema pair.
 
 <!-- Additional exclusions at the split feasibility check. -->
 Only two schema pairs lost a metadata group at the split feasibility check
@@ -1159,7 +1166,10 @@ counts each observed CDS pair once. Among the positives selected by
 Hopcroft–Karp (HK) matching, each CDS occurs at most once in its respective
 slot. The last two columns give the numbers of positives remaining after
 the metadata group minimum and the split feasibility check, respectively.
-Each retained positive appears in exactly one test fold.
+Each retained positive appears in exactly one test fold. Because each
+dataset contains equal numbers of positive pairs and matched negatives,
+the total number of pairs shown in [Fig. 4a](#fig-overall-auc-pr-matrix)
+is twice the number of test positives reported in the last column.
 
 | # | Pair ID | Schema pair | Eligible isolates | Distinct positives | HK-selected positives | After group minimum | Test positives |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
