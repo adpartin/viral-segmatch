@@ -9,10 +9,17 @@ import numpy as np
 import pandas as pd
 
 from src.analysis.aggregate_allpairs_results import _load_run_manifests, _pair_labels, write_report_info
-from src.analysis.host_subtype_performance import AUC_PR_TICKS, read_overall_auc_pr
+from src.analysis.host_subtype_performance import (
+    AUC_PR_TICKS,
+    NUMBERED_PAIRS,
+    overall_pair_order,
+    pair_separator,
+    read_auc_pr_summary,
+    read_overall_auc_pr,
+)
 from src.analysis.metadata_group_report import pair_columns, read_pairs
 from src.utils.experiment_utils import file_sha256
-from src.utils.plot_utils import left_align_y_tick_labels, numbered_row_labels, savefig
+from src.utils.plot_utils import left_align_y_tick_labels, savefig
 
 FOLD_SCORES = 'task1a_paired_folds.csv'
 MEAN_SCORES = 'task1a_paired_summary.csv'
@@ -165,7 +172,7 @@ def plot_paired_auc_pr(folds: pd.DataFrame, summary: pd.DataFrame, output_path: 
     left.set_xlabel('Mean test AUC-PR ± SD' if show_sd else 'Mean test AUC-PR')
     left.set_xticks(SCORE_TICKS)
     left.set_xlim(*SCORE_LIMITS)
-    left.set_yticks(positions, labels=numbered_row_labels(pairs), fontsize=8)
+    left.set_yticks(positions, labels=[NUMBERED_PAIRS[p] for p in pairs], fontsize=8)
     left.set_ylim(len(pairs) - 0.5, -0.5)
 
     right.axvline(0, color='#9da5ad', lw=1.0, zorder=1)
@@ -183,7 +190,10 @@ def plot_paired_auc_pr(folds: pd.DataFrame, summary: pd.DataFrame, output_path: 
     right.set_xlim(*DIFFERENCE_LIMITS)
     right.tick_params(axis='y', left=False, labelleft=False)
 
+    boundary = pair_separator(pairs)
     for ax in (left, right):
+        if boundary is not None:
+            ax.axhline(boundary - 0.5, color='#93a4b3', linewidth=0.85)
         ax.set_axisbelow(True)
         ax.grid(axis='y', color='#e7eaed', linewidth=0.6)
         ax.tick_params(axis='x', labelsize=8)
@@ -206,6 +216,7 @@ def main() -> None:
     parser.add_argument('--single_group_run_manifest', required=True, type=Path)
     parser.add_argument('--multi_group_run_manifest', required=True, type=Path)
     parser.add_argument('--out_dir', required=True, type=Path)
+    parser.add_argument('--order_csv', type=Path, help='Use the All test pairs order from the Figure 6 CSV.')
     parser.add_argument('--show_sd', action='store_true', help='Show ± one sample SD in panel (a).')
     args = parser.parse_args()
     if args.out_dir.exists():
@@ -217,7 +228,13 @@ def main() -> None:
                                   args.multi_group_run_manifest.resolve())
     inputs['reports'] = {str(report_dir / name): file_sha256(report_dir / name)
                          for name in (FOLD_SCORES, MEAN_SCORES, METADATA_SCORES)}
+    if args.order_csv:
+        order = overall_pair_order(read_auc_pr_summary(args.order_csv))
+        summary = summary.loc[order]
+        inputs['reports'][str(args.order_csv.resolve())] = file_sha256(args.order_csv)
+    inputs['script_sha256'] = file_sha256(Path(__file__))
     inputs['settings'] = {'metric': 'auc_pr', 'difference': 'multi_group minus single_group',
+                          'pair_order': summary.index.tolist(),
                           'n_folds': 5, 'auc_pr_limits': SCORE_LIMITS, 'show_sd': args.show_sd,
                           'difference_limits': DIFFERENCE_LIMITS}
 

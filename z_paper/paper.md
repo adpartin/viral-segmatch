@@ -722,7 +722,7 @@ test fold, the proportion predicted positive equals 0.5 × recall / precision.
 TODO:
 * Is it necessary to say every time "matched" when we refer to negatives?
 -->
-Each test set contains equal numbers of positives and matched negatives.
+Each test set contains equal numbers of positives and negatives.
 At the 0.5 threshold, the mean percentage of test pairs that the classifiers
 label as positive ranges from 58.4% to 61.0% across schema pairs.
 In all five folds for every schema pair, FPs outnumber FNs, and therefore
@@ -754,8 +754,8 @@ percentage points ([Fig. 4e,f](#fig-overall-auc-pr-matrix)).
     </tr>
   </table>
   <figcaption><strong>Figure 4. Dataset size and classification performance by schema pair.</strong>
-  Each cell below the diagonal represents one schema pair. Columns identify
-  the protein in slot A and rows identify the protein in slot B.
+  Each cell below the diagonal represents one schema pair.
+  The columns and rows identify the proteins in slots A and B, respectively.
   <strong>(a)</strong> Total number of positives and matched negatives in
   the training, validation, and test sets combined. For a given schema pair,
   this total is the same in every fold.
@@ -765,20 +765,27 @@ percentage points ([Fig. 4e,f](#fig-overall-auc-pr-matrix)).
   Brier score use predicted probabilities. <strong>(d)</strong> F1 macro,
   <strong>(e)</strong> precision, and <strong>(f)</strong> recall use a
   decision threshold of 0.5. Precision and recall refer to the positive class.
-  Within each panel, darker cells indicate larger values. Lower Brier scores
-  and higher values of the other metrics indicate better performance.</figcaption>
+  Lower Brier scores and higher values of the other metrics indicate better
+  performance.</figcaption>
 </figure>
 
-<!-- Similar differences between recall and precision can accompany different error rates. -->
-[Figure 5](#fig-precision-recall-analysis) illustrates how similar differences
-between recall and precision can accompany different error rates. Mean
-recall exceeds mean precision by 14.0 percentage points for PB2–PB1 and
-14.6 percentage points for PB2–M1. For both schema pairs, the orange area
-to the right of the 0.5 threshold (FPs) is larger than the teal area to
-its left (FNs) in [Fig. 5a,b](#fig-precision-recall-analysis).
-The predicted probability distributions for the two classes overlap more
-for PB2–M1 than for PB2–PB1, particularly near the threshold. Both error
-rates are higher for PB2–M1. For example, the false negative rate is more
+<!--
+Similar differences between recall and precision can accompany different error rates.
+TODO:
+* Check if it makes sense to define FPR and FNR.
+-->
+To better understand the difference between recall and precision, we took
+a closer look at PB2–PB1 and PB2–M1 ([Fig. 5](#fig-precision-recall-analysis)).
+For both schema pairs, recall exceeds precision by approximately 14 percentage points.
+In [Fig. 5a,b](#fig-precision-recall-analysis), the orange area to the right
+of the 0.5 threshold (FPs) is larger than the teal area to its left (FNs).
+
+<!-- Differences in class overlap and error rates at the same threshold. -->
+Despite the similar gaps between recall and precision, the predicted
+probability distributions for the two classes overlap more for PB2–M1
+than for PB2–PB1, particularly near the threshold. Both the false positive
+and false negative rates are higher for PB2–M1. For example, the false
+negative rate is more
 than twice as high for PB2–M1 (10.3%) as for PB2–PB1 (4.8%)
 ([Fig. 5e,f](#fig-precision-recall-analysis)).
 
@@ -786,8 +793,10 @@ than twice as high for PB2–M1 (10.3%) as for PB2–PB1 (4.8%)
 For both schema pairs, the precision–recall curves largely overlap across the
 five folds ([Fig. 5c,d](#fig-precision-recall-analysis)). Precision drops
 sharply as recall approaches 1.0. The curves are flatter to the left of the
-purple circles marking the 0.5 threshold. For PB2–PB1, precision increases
-from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
+purple circles, which mark the 0.5 threshold. For PB2–PB1, increasing
+precision from approximately 0.81 to 0.87 comes at the cost of decreasing
+recall from 0.95 to 0.80. A different decision threshold can bring
+precision and recall closer together.
 
 <!-- Figure 5 report: ../results/flu/July_2025/runs/precision_recall_analysis_20261215_175143/report_info.json -->
 
@@ -815,6 +824,8 @@ from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
 
 
 ### 3.5. Performance by Host and HN Subtype
+
+<!-- TODO: Read (I skipped it) -->
 
 <!-- The same test predictions summarized by host and HN subtype. -->
 For each host–subtype combination, we pooled the test predictions used in
@@ -845,8 +856,8 @@ schema pairs, the median fold-to-fold SD of AUC-PR is 0.130 for duck H3N2
 and 0.010 for human H3N2
 ([Fig. 6](#fig-multi-group-performance)).
 
-<!-- Figure data: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261216_131347/auc_pr_by_host_subtype.csv -->
-<!-- Figure report: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261216_131347/report_info.json -->
+<!-- Figure data: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261218_061248/auc_pr_by_host_subtype.csv -->
+<!-- Figure report: ../results/flu/July_2025/runs/host_subtype_auc_pr_20261218_061248/report_info.json -->
 
 <figure id="fig-multi-group-performance">
   <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Mean test AUC-PR and sample standard deviation for 28 schema pairs by host and HN subtype. The All test pairs column repeats the scores from Figure 4b. The bottom row shows the median across schema pairs.">
@@ -857,8 +868,11 @@ and 0.010 for human H3N2
   column (“All test pairs”), we calculated AUC-PR using all test predictions
   and labels in the fold (<a href="#fig-overall-auc-pr-matrix">Fig. 4b</a>).
   Each schema-pair cell shows the mean AUC-PR ± sample standard deviation
-  across the five folds. The bottom row (“Median”) gives the median of the
-  28 means in each column. The table in
+  across the five folds. Schema pairs are ordered by decreasing mean
+  AUC-PR in the “All test pairs” column. The thin horizontal line separates
+  the 13 schema pairs involving M1 or NS1 (below the line) from the other 15.
+  The row below the thicker line gives the median of the 28 means in each
+  column. The table in
   <a href="#supp-test-pair-counts">Section S3</a> gives the corresponding
   test-pair counts.</figcaption>
 </figure>
@@ -867,35 +881,44 @@ and 0.010 for human H3N2
 ### 3.6. Performance on Human H3N2 Test Pairs from 2024
 
 <!-- Change the training and validation data while holding the test pairs fixed. -->
-The human H3N2 column in [Fig. 6](#fig-multi-group-performance) includes
-test pairs from multiple collection years. We next focused on human H3N2
-test pairs from 2024. We asked whether including pairs from other metadata
-groups in training and validation changed performance on these test pairs.
+The "human H3N2" column in [Fig. 6](#fig-multi-group-performance) includes
+test pairs from multiple collection years. Next, we focused on test pairs
+derived from human H3N2 isolates collected in 2024.
+We asked whether adding pairs from other metadata groups to the training and
+validation sets would change performance on these test pairs.
 For each schema pair and fold, we compared two classifiers on the same
 test pairs. The classifier in [Fig. 6](#fig-multi-group-performance) used
-all retained metadata groups for training and validation (multi-group
-model). The second classifier used only human H3N2 pairs from 2024
-(single-group model).
+all retained metadata groups for training and validation (*multi-group*
+model). The second classifier used only pairs from this group
+(*single-group* model).
 
 <!-- Performance within the selected group and differences between models. -->
 Across the 28 schema pairs, mean test AUC-PR for the single-group model
 ranges from 0.666 for M1–NS1 to 0.925 for PB1–HA
 ([Fig. 7a](#fig-paired-model-comparison) and
 [Section S5](#supp-paired-comparison)). On the same test pairs, the
-multi-group model has higher mean AUC-PR for 23 schema pairs and the
-single-group model for the remaining five. The median absolute difference
-in mean AUC-PR is 0.018. The largest differences favoring the multi-group
-and single-group models are 0.098 for PA–NS1 and 0.010 for PB2–PA,
+multi-group model has higher mean AUC-PR for 23 schema pairs.
+The median absolute difference in mean AUC-PR is 0.018.
+The largest differences favoring the multi-group and single-group models are
+0.098 for PA–NS1 and 0.010 for PB2–PA,
 respectively.
 
-<!-- The 13 schema pairs involving M1 or NS1 in the two evaluations. -->
+<!-- The 13 schema pairs involving M1 or NS1 in the two evaluations.
+TODO:
+* Do we really need the openning "On human H3N2 test pairs from 2024" as this entire
+  section discusses this population?
+* Should we rank the pairs similar to Fig 7, so that this would be more visible?
+-->
 On human H3N2 test pairs from 2024, the multi-group model has higher mean
 AUC-PR for all 13 schema pairs involving M1 or NS1
 ([Fig. 7a](#fig-paired-model-comparison)). These same 13 schema pairs rank
 lowest by mean AUC-PR on all test pairs
 ([Fig. 4b](#fig-overall-auc-pr-matrix)).
 
-<!-- Similar mean differences can vary in direction across folds. -->
+<!-- Similar mean differences can vary in direction across folds.
+TODO:
+* This para should start with a gentler into to what Fig 6b is.
+-->
 For 17 of the 28 schema pairs, each model scores higher in at least one fold
 ([Fig. 7b](#fig-paired-model-comparison)). For example, the multi-group
 model scores 0.039 higher on average for both HA–M1 and PB1–NS1. For HA–M1,
@@ -903,7 +926,7 @@ all five circles lie to the right of zero, indicating higher AUC-PR for the
 multi-group model in every fold. For PB1–NS1, one circle lies to the left
 of zero. In that fold, the single-group model scores 0.009 higher.
 
-<!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261216_105335/paired_auc_pr.csv -->
+<!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261218_061248/paired_auc_pr.csv -->
 
 <figure id="fig-paired-model-comparison">
   <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Mean AUC-PR on the same human H3N2 test pairs from 2024 for models trained and validated with or without additional metadata groups. The second panel shows the five paired differences and their mean for each schema pair.">
@@ -917,7 +940,11 @@ of zero. In that fold, the single-group model scores 0.009 higher.
   multi-group model (filled blue circles).
   <strong>(b)</strong> Open circles show the AUC-PR difference in each
   fold (multi-group − single-group). Diamonds show the mean difference.
-  Values to the right of zero favor the multi-group model. The table in
+  Values to the right of zero favor the multi-group model.
+  Both panels follow the schema-pair order in
+  <a href="#fig-multi-group-performance">Fig. 6</a>. The horizontal line
+  separates the 13 schema pairs involving M1 or NS1 (below the line)
+  from the other 15. The table in
   <a href="#supp-paired-comparison">Section S5</a> reports the scores,
   sample standard deviations, and shared test-pair counts.</figcaption>
 </figure>
@@ -927,27 +954,32 @@ of zero. In that fold, the single-group model scores 0.009 higher.
 
 <!-- Variation across draws of training negatives and comparison with the original folds. -->
 We examined how much test AUC-PR varies across draws of training negatives
-for human H3N2 pairs from 2024. Across the 28 schema pairs and five folds,
-the 140 within-fold SDs range from 0.0029 to 0.0547, with a median of
-0.0138 (IQR, 0.0080–0.0202). To put this variation in context,
-we compared it with the variation in test AUC-PR across the five original
-folds. For 27 of the 28 schema pairs, the across-fold SD exceeds the
-within-fold SD in at least four of the five folds
-([Fig. 8](#fig-training-negative-sensitivity)).
+for human/H3N2/2024. Across the 28 schema pairs and five folds,
+the 140 within-fold SDs range from 0.0029 (for HA–NA) to 0.0547 (for M1–NS1),
+with a median of 0.0138. The five blue circles in each row of
+[Fig. 8](#fig-training-negative-sensitivity) represent the within-fold SDs
+for one schema pair. Within each fold, only the training negatives change.
+To put this variation in context, the orange diamonds show the SD across
+the five original folds, where the training, validation, and test pairs
+all change. For 27 of the 28 schema pairs, the across-fold SD exceeds the
+within-fold SD in at least four of the five folds.
 
-<!-- Figure data: ../results/flu/July_2025/runs/training_negative_sensitivity_20261217_200933/auc_pr_sensitivity.csv -->
+<!-- Figure data: ../results/flu/July_2025/runs/training_negative_sensitivity_20261218_061248/auc_pr_sensitivity.csv -->
 <figure id="fig-training-negative-sensitivity">
-  <img src="figs/fig_training_negative_sensitivity/auc_pr_sensitivity.png" width="700" alt="Five open circles per schema pair show the SD of test AUC-PR across ten draws in each fold. The 13 schema pairs involving M1 or NS1 appear below the horizontal line and generally have larger SDs.">
+  <img src="figs/fig_training_negative_sensitivity/auc_pr_sensitivity.png" width="700" alt="Five blue circles per schema pair show the SD of test AUC-PR across ten draws in each fold. The 13 schema pairs involving M1 or NS1 appear below the horizontal line and generally have larger SDs.">
   <figcaption><strong>Figure 8. Sensitivity of test AUC-PR to the choice of training negatives.</strong>
-  Each row shows one schema pair. Each of the five open circles shows the
+  Each row shows one schema pair. Each of the five blue circles shows the
   sample SD of test AUC-PR across ten draws within one fold
   (<a href="#supp-training-negative-sensitivity">Table S6</a>).
+  Overlapping circles appear darker.
   The filled diamond shows the SD of test AUC-PR across the five original
   folds for the single-group model, as reported in
   <a href="#supp-paired-comparison">Section S5</a>.
   The right column gives the mean test AUC-PR across all 50 fits
-  (5 folds × 10 draws). Rows appear in decreasing order of this mean.
-  The 13 schema pairs involving M1 or NS1 appear below the horizontal line.</figcaption>
+  (5 folds × 10 draws). Schema pairs follow the same order as in
+  <a href="#fig-multi-group-performance">Fig. 6</a>. The horizontal line
+  separates the 13 schema pairs involving M1 or NS1 (below the line)
+  from the other 15.</figcaption>
 </figure>
 
 <!-- The 13 schema pairs with the lowest mean AUC-PR also show greater variation across draws. -->
@@ -1027,8 +1059,10 @@ correct (precision ≈ 0.81).
 
 <!-- The preferred balance between precision and recall depends on the application. -->
 We used a threshold of 0.5 as a common reference across schema pairs.
-The preferred threshold depends on the intended application. For example,
-when reviewers can examine only a small number of predicted positives, they
+Although adjusting the decision threshold can bring precision and recall
+closer together, the preferred balance depends on the application and the
+consequences associated with FPs and FNs. For example, when reviewers
+can examine only a small number of predicted positives, they
 may favor higher precision. When missing an observed pair is more costly
 than reviewing additional candidates, they may favor higher recall. The
 precision–recall curves show how much recall decreases for a given gain in
@@ -1161,9 +1195,10 @@ length and gap-pattern tables, including the PB2 example in the source report.
 
 ### S2. Dataset Construction Counts
 
-<!-- Row numbers and segment identifiers shared by the tables in Sections S2–S5. -->
-`[supp]` The tables in Sections S2–S5 use the same row numbers (#) as
-[Fig. 6](#fig-multi-group-performance) and [Fig. 7](#fig-paired-model-comparison).
+<!-- Schema-pair numbers remain fixed when the display order changes. -->
+`[supp]` Each schema pair has the same number (#) in the tables in
+Sections S2–S6 and in [Fig. 6](#fig-multi-group-performance),
+[Fig. 7](#fig-paired-model-comparison), and [Fig. 8](#fig-training-negative-sensitivity).
 “Pair ID” gives the segment numbers in slot order. For example, 2-4 denotes
 PB1–HA ([Table 1](#cds-lengths-and-retention-by-protein)).
 
@@ -1378,7 +1413,7 @@ The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differe
 
 <!-- One row per schema pair and fold. Source: ../results/flu/July_2025/runs/training_negative_redraw_20261217_192109/redraw_by_pair_fold.csv -->
 `[supp]` **Table S6. Variation across ten draws of training negatives for human H3N2 in 2024.**
-Each row corresponds to one open circle in
+Each row corresponds to one blue circle in
 [Fig. 8](#fig-training-negative-sensitivity). Test AUC-PR and F1 macro
 are means ± sample SDs across the ten draws within a fold. The last two
 columns give the median SD of individual predicted probabilities for

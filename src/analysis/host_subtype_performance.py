@@ -31,6 +31,35 @@ COLUMNS = (
 AUC_PR_CMAP = 'Blues'
 AUC_PR_TICKS = (0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
 SUMMARY_CSV = 'auc_pr_by_host_subtype.csv'
+PAIR_LABELS = [f'{a}-{b}' for a, b in combinations(PROTEINS, 2)]
+NUMBERED_PAIRS = dict(zip(PAIR_LABELS, numbered_row_labels(PAIR_LABELS)))
+
+
+def overall_pair_order(summary: pd.DataFrame) -> list[str]:
+    """Order Figures 6–8 by unrounded mean AUC-PR on all test pairs.
+
+    Args:
+        summary: Figure 6 scores indexed by schema pair and host–subtype combination.
+
+    Returns:
+        Schema pairs in decreasing score order, breaking exact ties by original ID.
+    """
+    means = summary.xs('Overall', level='host_subtype')['auc_pr_mean'].loc[PAIR_LABELS]
+    return means.sort_values(ascending=False, kind='stable').index.tolist()
+
+
+def pair_separator(pairs) -> int | None:
+    """Find the first row of the lower block when M1 and NS1 pairs form a separate block.
+
+    Args:
+        pairs: schema pairs in display order.
+
+    Returns:
+        Zero-based row index, or None when the two groups are interleaved.
+    """
+    group = [bool({'M1', 'NS1'}.intersection(pair.split('-'))) for pair in pairs]
+    boundaries = np.flatnonzero(np.diff(group))
+    return int(boundaries[0]) + 1 if len(boundaries) == 1 else None
 
 
 def read_overall_auc_pr(run_manifest: dict, labels: dict) -> tuple[pd.DataFrame, list[int]]:
@@ -116,7 +145,7 @@ def plot_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
     Returns:
         None. Writes the heatmap to `output_path`.
     """
-    pair_order = summary.index.get_level_values('pair').unique()
+    pair_order = overall_pair_order(summary)
     mean = summary['auc_pr_mean'].unstack().reindex(index=pair_order, columns=COLUMNS)
     sd = summary['auc_pr_sd'].unstack().reindex(index=pair_order, columns=COLUMNS)
     values = mean.to_numpy()
@@ -129,8 +158,12 @@ def plot_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
     values = np.vstack((values, medians))
     column_labels = [label.replace(' ', '\n') for label in COLUMNS]
     column_labels[COLUMNS.index('Overall')] = 'All test\npairs'
-    row_labels = numbered_row_labels(pair_order)
+    row_labels = [NUMBERED_PAIRS[pair] for pair in pair_order]
     row_labels.append('Median')
+    separators = {len(pair_order): 2.5}
+    boundary = pair_separator(pair_order)
+    if boundary is not None:
+        separators[boundary] = 1.2
     annotated_heatmap(values, row_labels=row_labels, col_labels=column_labels,
                       out_png=output_path, title='Test AUC-PR by host and HN subtype',
                       ylabel='Schema pair', cbar_label='Mean test AUC-PR', cmap=AUC_PR_CMAP,
@@ -138,7 +171,7 @@ def plot_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
                       cell_text=cell_text, figsize=(8.1, 10.5), dpi=300,
                       cell_fontsize=7, row_fontsize=8, left_align_rows=True,
                       separator_before_column=COLUMNS.index('Overall'),
-                      separator_before_row=len(pair_order))
+                      separator_before_row=separators)
 
 
 def plot_overall_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
@@ -152,7 +185,7 @@ def plot_overall_auc_pr(summary: pd.DataFrame, output_path: Path) -> None:
         None. Writes the matrix to `output_path`.
     """
     overall = summary.xs('Overall', level='host_subtype')
-    expected_pairs = {f'{a}-{b}' for a, b in combinations(PROTEINS, 2)}
+    expected_pairs = set(PAIR_LABELS)
     if not overall.index.is_unique or set(overall.index) != expected_pairs:
         raise ValueError('Expected one Overall score per schema pair.')
     if not np.isfinite(overall[['auc_pr_mean', 'auc_pr_sd']]).all().all():
@@ -175,8 +208,7 @@ def read_auc_pr_summary(path: Path) -> pd.DataFrame:
     """
     summary = pd.read_csv(path, index_col=['pair', 'host_subtype'],
                           dtype={'n_folds': int}, float_precision='round_trip')
-    pairs = [f'{a}-{b}' for a, b in combinations(PROTEINS, 2)]
-    expected = pd.MultiIndex.from_product([pairs, COLUMNS], names=['pair', 'host_subtype'])
+    expected = pd.MultiIndex.from_product([PAIR_LABELS, COLUMNS], names=['pair', 'host_subtype'])
     if not summary.index.is_unique or set(summary.index) != set(expected):
         raise ValueError('Expected one score per schema pair and column.')
     if not np.isfinite(summary[['auc_pr_mean', 'auc_pr_sd']]).all().all():
@@ -269,6 +301,7 @@ def main() -> None:
         'figure_sha256': {path.name: file_sha256(path) for path in (host_subtype_figure, overall_figure)},
         'settings': {
             'metric': 'auc_pr', 'n_folds': int(summary['n_folds'].iat[0]),
+            'pair_order': overall_pair_order(summary),
             'column_order': COLUMNS, 'cmap': AUC_PR_CMAP, 'colorbar_ticks': AUC_PR_TICKS,
         },
         'environment': {'python': sys.version.split()[0], 'numpy': np.__version__,

@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from src.analysis import aggregate_allpairs_results as aggregate
+from src.analysis import host_subtype_performance as performance
 from src.analysis.training_negative_sensitivity import PAIR_LABELS, figure_rows, marker_offsets
 
 
@@ -108,3 +109,28 @@ def test_nearby_markers_are_separated():
     assert len(set(offsets[[0, 2, 5]])) == 3
     assert max(abs(offsets)) < 0.5
     assert offsets[1] == 0
+
+
+def test_figure_order_uses_unrounded_scores_and_original_ids(monkeypatch, tmp_path):
+    index = pd.MultiIndex.from_product([PAIR_LABELS, performance.COLUMNS], names=['pair', 'host_subtype'])
+    summary = pd.DataFrame({'auc_pr_mean': 0.75, 'auc_pr_sd': 0.01}, index=index)
+    top = [p for p in PAIR_LABELS if not {'M1', 'NS1'}.intersection(p.split('-'))]
+    for p in top:
+        summary.loc[(p, 'Overall'), 'auc_pr_mean'] = 0.89
+    summary.loc[(top[-1], 'Overall'), 'auc_pr_mean'] = 0.8901
+    summary.loc[(top[-1], 'Human H1N1'), 'auc_pr_mean'] = 0.74
+    summary = summary.iloc[::-1]
+    order = performance.overall_pair_order(summary)
+    assert order[:15] == [top[-1], *top[:-1]]
+    assert performance.pair_separator(order) == 15
+    assert performance.pair_separator(PAIR_LABELS) is None
+    plotted = {}
+    monkeypatch.setattr(performance, 'annotated_heatmap',
+                        lambda values, **kwargs: plotted.update(values=values, **kwargs))
+    performance.plot_auc_pr(summary, tmp_path / 'scores.png')
+    assert plotted['row_labels'][0].split() == ['23', 'NP-NA']
+    assert plotted['row_labels'][-1] == 'Median'
+    assert plotted['separator_before_row'][15] < plotted['separator_before_row'][28]
+    assert plotted['values'][0, 0] == 0.74
+    assert plotted['values'][0, -1] == 0.8901
+    assert plotted['values'][-1, -1] == 0.89

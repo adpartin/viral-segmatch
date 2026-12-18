@@ -3,7 +3,7 @@ Shared plotting utilities for viral-segmatch project.
 """
 
 from pathlib import Path
-from typing import Optional, Sequence, Union
+from typing import Mapping, Optional, Sequence, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -713,7 +713,7 @@ def annotated_heatmap(
     separator_before_column: Optional[int] = None,
     left_align_rows: bool = False,
     cbar_ticks: Optional[Sequence[float]] = None,
-    separator_before_row: Optional[int] = None,
+    separator_before_row: Optional[Union[int, Mapping[int, float]]] = None,
     cbar_format: Optional[str] = None,
     ) -> None:
     """Annotated 2-D heatmap (imshow + per-cell value text + colorbar) for a labeled metric grid.
@@ -747,7 +747,7 @@ def annotated_heatmap(
         separator_before_column: zero-based index of the column preceded by a thin white line.
         left_align_rows: align row labels to a shared left edge outside the grid.
         cbar_ticks: explicit positions for colorbar ticks, or None for automatic ticks.
-        separator_before_row: zero-based index of the row preceded by a thin white line.
+        separator_before_row: zero-based row index or mapping of indices to white line widths in points.
         cbar_format: format string for colorbar tick labels, or None for automatic formatting.
     """
     m = np.asarray(matrix, dtype=float)
@@ -763,7 +763,13 @@ def annotated_heatmap(
     nrow, ncol = m.shape
     if separator_before_column is not None and not 0 < separator_before_column < ncol:
         raise ValueError('annotated_heatmap: separator must be between two columns.')
-    if separator_before_row is not None and not 0 < separator_before_row < nrow:
+    if isinstance(separator_before_row, Mapping):
+        row_lines = separator_before_row
+    elif separator_before_row is None:
+        row_lines = {}
+    else:
+        row_lines = {separator_before_row: 1.2}
+    if any(not 0 < index < nrow for index in row_lines):
         raise ValueError('annotated_heatmap: separator must be between two rows.')
     if figsize is None:
         figsize = (max(4.0, 1.15 * ncol + 2.5), max(3.0, 0.52 * nrow + 1.6))
@@ -806,8 +812,8 @@ def annotated_heatmap(
 
     if separator_before_column is not None:
         ax.axvline(separator_before_column - 0.5, color='white', linewidth=1.2, zorder=4)
-    if separator_before_row is not None:
-        ax.axhline(separator_before_row - 0.5, color='white', linewidth=1.2, zorder=4)
+    for index, width in row_lines.items():
+        ax.axhline(index - 0.5, color='white', linewidth=width, zorder=4)
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03, ticks=cbar_ticks,
                         format=cbar_format)
