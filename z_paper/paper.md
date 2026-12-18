@@ -373,9 +373,17 @@ the model settings.
 We used the predicted probabilities to calculate AUC-PR, AUC-ROC, and the
 Brier score. Our primary test metric, AUC-PR, refers to average precision,
 which we computed with scikit-learn’s `average_precision_score`. To calculate
-F1 macro, precision, and recall, we labeled a pair as positive when its
-predicted probability exceeded 0.5. Precision and recall refer to the
-positive class.
+F1 macro, precision, and recall, we classified a pair as positive when its
+predicted probability exceeded 0.5 and as negative otherwise.
+
+<!-- Classification outcomes and threshold-dependent metrics. Results: Figs. 4 and 5. -->
+For observed pairs, positive predictions are true positives (TPs) and
+negative predictions are false negatives (FNs). For matched negatives,
+positive predictions are false positives (FPs) and negative predictions
+are true negatives (TNs). Precision is the fraction of positive predictions
+that are correct, TP/(TP + FP). Recall is the fraction of observed pairs
+that the classifier identifies as positive, TP/(TP + FN). F1 macro is the
+mean of the F1 scores for the two classes.
 
 <!--
 Two summaries of the same test predictions.
@@ -673,18 +681,18 @@ for each schema pair.
 
 <!-- Additional exclusions at the split feasibility check. -->
 Only two schema pairs lost a metadata group at the split feasibility check
-([Fig. Y](#fig-dataset-build), step 8). We excluded duck H1N1 pairs from
-2012 for PB1–NP and from 2014 for NP–M1. Each exclusion removed 20 positives.
+([Fig. Y](#fig-dataset-build), step 8). We excluded the Duck/H1N1/2012
+metadata group for PB1–NP and the Duck/H1N1/2014 metadata group for
+NP–M1. Each exclusion removed 20 positives.
 
 
 ### 3.4. Classification Performance across Schema Pairs
 
 <!-- AUC-PR summarizes ranking performance across decision thresholds. -->
-We use AUC-PR as our primary measure of how well the classifiers rank
-observed pairs above matched negatives. AUC-PR summarizes precision across
-recall levels as the decision threshold varies. This is particularly useful when
-the relative costs of false positives and false negatives depend on the
-application.
+AUC-PR summarizes the trade-off between precision and recall across different
+decision threshold values. The preferred decision threshold may vary across
+applications depending on the consequences associated with false positives and
+false negatives.
 
 <!--
 AUC-PR across schema pairs using all test pairs in each fold.
@@ -701,11 +709,8 @@ datasets ([Fig. 4a](#fig-overall-auc-pr-matrix)).
 The same 13 schema pairs have higher mean Brier scores, indicating larger
 mean squared differences between predicted probabilities and observed labels
 ([Fig. 4c](#fig-overall-auc-pr-matrix)). At the decision threshold of 0.5,
-the classifiers for these schema pairs identify a smaller fraction of the
-observed pairs (lower recall), and a smaller fraction of their positive
-predictions are correct (lower precision). F1 macro, which gives equal
-weight to the F1 scores of the two classes, is also lower for all 13 schema
-pairs ([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The table in
+the classifiers for these 13 schema pairs also have lower precision,
+recall, and F1 macro ([Fig. 4d–f](#fig-overall-auc-pr-matrix)). The table in
 [Section S4](#supp-performance-by-schema-pair) reports all six metrics,
 including AUC-ROC.
 
@@ -714,14 +719,16 @@ Class balance and the proportion of positive predictions at the 0.5 threshold.
 Source: ../results/flu/July_2025/runs/test_score_plots_20261214_235433/test_scores.csv
 For each schema pair, average the five fold proportions. In each balanced
 test fold, the proportion predicted positive equals 0.5 × recall / precision.
+TODO:
+* Is it necessary to say every time "matched" when we refer to negatives?
 -->
 Each test set contains equal numbers of positives and matched negatives.
 At the 0.5 threshold, the mean percentage of test pairs that the classifiers
-label as positive ranges from 58.4% to 61.0% across schema pairs. In all
-five folds for every schema pair, false positives outnumber false negatives
-and recall exceeds precision. The difference between mean recall and mean
-precision ranges from 13.7 to 16.5 percentage points
-([Fig. 4e,f](#fig-overall-auc-pr-matrix)).
+label as positive ranges from 58.4% to 61.0% across schema pairs.
+In all five folds for every schema pair, FPs outnumber FNs, and therefore
+recall exceeds precision.
+The difference between mean recall and mean precision ranges from 13.7 to 16.5
+percentage points ([Fig. 4e,f](#fig-overall-auc-pr-matrix)).
 
 <!-- AUC-PR matrix report: ../results/flu/July_2025/runs/multigroup_auc_pr_blues_20261211_093452/report_info.json -->
 <!-- Count, Brier, and F1 macro matrices: ../results/flu/July_2025/runs/schema_pair_metric_matrices_20261214_135157/report_info.json -->
@@ -767,8 +774,8 @@ precision ranges from 13.7 to 16.5 percentage points
 between recall and precision can accompany different error rates. Mean
 recall exceeds mean precision by 14.0 percentage points for PB2–PB1 and
 14.6 percentage points for PB2–M1. For both schema pairs, the orange area
-to the right of the 0.5 threshold (false positives) is larger than the teal
-area to its left (false negatives) in [Fig. 5a,b](#fig-precision-recall-analysis).
+to the right of the 0.5 threshold (FPs) is larger than the teal area to
+its left (FNs) in [Fig. 5a,b](#fig-precision-recall-analysis).
 The predicted probability distributions for the two classes overlap more
 for PB2–M1 than for PB2–PB1, particularly near the threshold. Both error
 rates are higher for PB2–M1. For example, the false negative rate is more
@@ -799,9 +806,11 @@ from approximately 0.81 to 0.87 as recall decreases from 0.95 to 0.80.
   AUC-PR (average precision) and the mean precision and recall at the 0.5
   threshold across the five folds.
   <strong>(e, f)</strong> Rows indicate the test labels and columns indicate
-  the predictions at the 0.5 threshold. We calculated percentages within
-  each row for each fold. Each cell shows the mean percentage across
-  the five folds.</figcaption>
+  the predictions at the 0.5 threshold. From left to right, the top row
+  shows true negatives (TNs) and false positives (FPs), and the bottom row
+  shows false negatives (FNs) and true positives (TPs). We calculated
+  percentages within each row for each fold. Each cell shows the mean
+  percentage across the five folds.</figcaption>
 </figure>
 
 
@@ -1007,13 +1016,12 @@ in performance is attributable to dataset size.
 
 <!-- Why recall exceeds precision despite equal numbers of positives and negatives. -->
 Equal numbers of positive and negative test pairs do not imply equal precision
-and recall. Both metrics count true positives in the numerator. At the 0.5
-threshold, false positives outnumber false negatives for every schema pair.
-Consequently, the number of predicted positives (the denominator for precision)
-exceeds the number of observed pairs (the denominator for recall). For example,
+and recall. Both metrics have the same numerator (TP). At the 0.5 threshold,
+FPs outnumber FNs for every schema pair. Consequently, the denominator for
+precision (TP + FP) exceeds the denominator for recall (TP + FN). For example,
 the mean rates for PB2–PB1 ([Fig. 5e](#fig-precision-recall-analysis))
-correspond to about 95 true positives and 22 false positives per 100 observed
-pairs and 100 matched negatives. The classifier thus identifies 95 of the 100
+correspond to about 95 TPs and 5 FNs per 100 observed pairs and 22 FPs and
+78 TNs per 100 matched negatives. The classifier thus identifies 95 of the 100
 observed pairs (recall ≈ 0.95), and 95 of its 117 positive predictions are
 correct (precision ≈ 0.81).
 
