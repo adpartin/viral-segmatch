@@ -517,13 +517,14 @@ Size of the study population after the metadata filters.
 The denominator counts distinct assembly_id values in protein_final.parquet.
 An isolate with several protein records is counted once.
 [Population count record](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
+TODO: should we reveal 60,751 (56.0%) so bluntly? Should we omit the 108,530 number and report 60,751 w/o 56.0%?
 -->
 The July 2025 collection contains protein sequences from 108,530 distinct IAV
 isolates. Of these, 60,751 (56.0%) meet the inclusion criteria for the study
 population ([Section 2.1](#sec-study-population)).
 
 <!--
-Why 12 host–subtype combinations appear in Fig. 2a and eight in Fig. 6.
+Why 12 host–subtype combos appear in Fig. 2a but only 8 in Fig. 6.
 [Population coverage in paper plan v2](../docs/plans/2026-11-24_paper_plan_v2.md#population-and-labels)
 -->
 The study population includes all 12 host–subtype combinations
@@ -539,13 +540,20 @@ analysis in [Fig. 6](#fig-multi-group-performance).
 <!--
 Variation in annual isolate counts and partial coverage of 2025.
 [Counts underlying Fig 2](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/isolate_counts.csv)
-TODO: Check the evidence before attributing changes in annual counts to COVID-19.
+TODO:
+* Check if the decline is due to the COVID-19 effects: lower monitoring, less people interaction, masks, etc. If so, find the evidence/references and cite.
+* Instead of providing exact numbers such as 5,268 (which depend on our filters) consider focusing on trends and more around numbers.
 -->
 Annual isolate counts decline from 5,268 in 2019 to 1,540 in 2021 and
 peak at 11,108 in 2024 ([Fig. 2b,c](#fig-population-coverage)).
 The July 2025 release covers only part of 2025.
 
-<!-- Figure 2 report: ../results/flu/July_2025/runs/manuscript_figure_labels_20261216_134753/report_info.json -->
+<!--
+Figure 2 report: ../results/flu/July_2025/runs/manuscript_figure_labels_20261216_134753/report_info.json
+TODO:
+* Explain what's "eligibility check", or provide the section where it's described, or both. For example: "... 60,751 distinct isolates before the eligibility check for each schema pair (step 3 in Fig .Y)."
+* 
+-->
 
 <figure id="fig-population-coverage">
   <table>
@@ -560,8 +568,7 @@ The July 2025 release covers only part of 2025.
   <figcaption><strong>Figure 2. Study population by host, HN subtype, and collection year.</strong>
   Each panel counts the same 60,751 distinct isolates before the eligibility
   check for each schema pair.
-  <strong>(a)</strong> Isolate counts by host and HN subtype across 2010–2025.
-  Cell colors follow a logarithmic scale.
+  <strong>(a)</strong> Isolate counts by host and HN subtype pooled across 2010–2025.
   <strong>(b, c)</strong> Annual isolate counts by HN subtype and host,
   respectively. The number above each bar gives the annual total.
   The July 2025 release covers only part of 2025.</figcaption>
