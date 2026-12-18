@@ -123,7 +123,7 @@ def plot_sensitivity(rows: pd.DataFrame, out_dir: Path) -> None:
     ax.scatter(sd, y[:, None] + offsets[:, :-1], marker='o', s=17, facecolors='none',
                edgecolors='#235789', lw=0.9, label='Across 10 draws within a fold', zorder=3)
     ax.scatter(rows['single_group_sd'], y + offsets[:, -1], marker='D', s=19, color='#ac4b25',
-               lw=0, label='Across 5 folds (Fig. 7a)', zorder=4)
+               lw=0, label='Across 5 original folds', zorder=4)
     ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False,
               fontsize=8.5, handletextpad=0.3, columnspacing=1.2)
     fig.suptitle('Human/H3N2/2024 test pairs', fontsize=11, y=0.985)

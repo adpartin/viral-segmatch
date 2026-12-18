@@ -452,25 +452,28 @@ model seed fixed. We fitted one classifier per draw, for a total of 1,400
 classifiers. We used the original single-group scores from Section 2.5
 only as a reference.
 
-<!-- Variation across draws within a fold and the reference across folds. Results: Fig. 8. -->
+<!-- Variation in test performance across draws within each fold. Results: Fig. 8 and Table S6. -->
 For each schema pair and fold, we calculated the mean and sample SD of
 test AUC-PR and F1 macro across the ten draws. We measured variation
 within each fold because the training, validation, and test pairs also
-change across folds. Each schema pair contributed five within-fold SDs
-per metric, one per fold. For each metric, we calculated the median,
-interquartile range (IQR), and range of all 140 SDs (28 schema pairs ×
-5 folds). For each schema pair, we compared its five within-fold SDs of
-AUC-PR with the SD of the five original single-group AUC-PR scores.
-We also summarized the within-fold SDs of AUC-PR separately for the
-13 schema pairs involving M1 or NS1 (65 SDs) and the other 15 schema
-pairs (75 SDs).
+change across folds. For each metric, we calculated the median,
+interquartile range (IQR), and range of the 140 within-fold SDs
+(28 schema pairs × 5 folds).
+
+<!-- Comparisons across folds and between sets of schema pairs. Results: Fig. 8. -->
+For each schema pair, we compared its five within-fold SDs of test AUC-PR
+with the SD of the five original single-group scores
+([Section S5](#supp-paired-comparison)). We also compared the median
+within-fold SD of test AUC-PR for the 13 schema pairs involving M1 or NS1
+(65 SDs) with that for the other 15 schema pairs (75 SDs).
 
 <!-- Variation in individual predictions by test label. Results: Table S6. -->
 For each test pair, we calculated the sample SD of its ten predicted
 probabilities. Within each schema pair and fold, we calculated the median
-of these SDs separately for positive and negative test pairs. We subtracted
-the median for positive test pairs from the median for negative test pairs
-and summarized the 140 differences by their median.
+of these SDs separately for positive and negative test pairs. We then
+subtracted the median for positive pairs from the median for negative
+pairs. For each class, we calculated the median of the 140 class-specific
+values. We also calculated the median of the 140 paired differences.
 
 
 ### 2.7. Temporal Evaluation
@@ -900,26 +903,28 @@ of zero. In that fold, the single-group model scores 0.009 higher.
 ### 3.7. Sensitivity to the Choice of Training Negatives <!-- Task 1B -->
 
 <!-- Variation across draws of training negatives and comparison with the original folds. -->
-[Figure 8](#fig-training-negative-sensitivity) shows how much test AUC-PR
-varies across draws of training negatives for human H3N2 pairs from 2024.
-Across the 28 schema pairs and five folds, the 140 within-fold SDs range
-from 0.0029 to 0.0547, with a median of 0.0138 (IQR, 0.0080–0.0202).
-For 27 of the 28 schema pairs, the SD across the five original folds
-exceeds the within-fold SD in at least four of the five folds.
+We examined how much test AUC-PR varies across draws of training negatives
+for human H3N2 pairs from 2024. Across the 28 schema pairs and five folds,
+the 140 within-fold SDs range from 0.0029 to 0.0547, with a median of
+0.0138 (IQR, 0.0080–0.0202). To put this variation in context,
+we compared it with the variation in test AUC-PR across the five original
+folds. For 27 of the 28 schema pairs, the across-fold SD exceeds the
+within-fold SD in at least four of the five folds
+([Fig. 8](#fig-training-negative-sensitivity)).
 
-<!-- Figure data: ../results/flu/July_2025/runs/training_negative_sensitivity_20261217_193549/auc_pr_sensitivity.csv -->
+<!-- Figure data: ../results/flu/July_2025/runs/training_negative_sensitivity_20261217_200933/auc_pr_sensitivity.csv -->
 <figure id="fig-training-negative-sensitivity">
   <img src="figs/fig_training_negative_sensitivity/auc_pr_sensitivity.png" width="700" alt="Five open circles per schema pair show the SD of test AUC-PR across ten draws in each fold. The 13 schema pairs involving M1 or NS1 appear below the horizontal line and generally have larger SDs.">
   <figcaption><strong>Figure 8. Sensitivity of test AUC-PR to the choice of training negatives.</strong>
   Each row shows one schema pair. Each of the five open circles shows the
-  sample SD of test AUC-PR across ten draws within one fold. The filled
-  diamond shows the SD across the five original folds for the single-group
-  model in <a href="#fig-paired-model-comparison">Fig. 7a</a>.
+  sample SD of test AUC-PR across ten draws within one fold
+  (<a href="#supp-training-negative-sensitivity">Table S6</a>).
+  The filled diamond shows the SD of test AUC-PR across the five original
+  folds for the single-group model, as reported in
+  <a href="#supp-paired-comparison">Section S5</a>.
   The right column gives the mean test AUC-PR across all 50 fits
   (5 folds × 10 draws). Rows appear in decreasing order of this mean.
-  The 13 schema pairs involving M1 or NS1 appear below the horizontal line.
-  <a href="#supp-training-negative-sensitivity">Table S6</a> reports the
-  scores for each schema pair and fold.</figcaption>
+  The 13 schema pairs involving M1 or NS1 appear below the horizontal line.</figcaption>
 </figure>
 
 <!-- The 13 schema pairs with the lowest mean AUC-PR also show greater variation across draws. -->
@@ -930,11 +935,12 @@ of AUC-PR for these 13 schema pairs is approximately 2.5 times that for
 the other 15 schema pairs (0.0201 vs. 0.0082).
 
 <!-- Variation in predicted probabilities for positive and negative test pairs. -->
-Across draws, the median SD of individual predicted probabilities is
-higher for negative test pairs than for positive test pairs in 131 of the
-140 combinations of schema pair and fold (93.6%). The median difference
-(negative minus positive) is 0.0064
-([Table S6](#supp-training-negative-sensitivity)).
+[Table S6](#supp-training-negative-sensitivity) reports the median SD
+of individual predicted probabilities for each class within each schema
+pair and fold. Across the 140 rows, the median is 0.0386 for positive
+test pairs and 0.0474 for negative test pairs. The median SD is higher
+for negative pairs in 131 of the 140 comparisons (93.6%). The median
+paired difference (negative minus positive) is 0.0064.
 
 
 ### 3.8. Temporal Evaluation
