@@ -122,8 +122,7 @@ Biological background and importance of segment association.
 
 Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
 Genomic surveillance of IAVs provides a means of characterizing circulating viruses and monitoring their evolution over time.
-The IAV genome consists of eight single-stranded RNA segments
-([Fig. 1a](#fig-study-overview)).
+The IAV genome consists of eight single-stranded RNA segments ([Fig. 1a](#fig-study-overview)).
 Characterizing the genome of an individual virus requires knowing both the nucleotide sequence of each segment and which segments belong together.
 
 `Paragraph 2. Knowledge gap (unknown info).`
