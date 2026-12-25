@@ -112,52 +112,74 @@ Settings used throughout, unless a section says otherwise:
 -->
 
 `Paragraph 1. Background (known info).`
+Biological background and importance of segment association.
+<!-- 
 - [JD] Why IAV is bad?
-- [JD] What is being done to monitor IAV? -- [AP] Clarify what "monitoring"
-  refers to. Whatever it covers, frame it around the need for whole-genome
-  sequences. [Ask JD]
-- [JD] Explain that it has 8 segments. -- [AP] Use the phrase "whole genome".
-- [JD] Explain that H and N typing is done from segs 4 and 6. -- [AP] Ask JD:
-  The HN label comes from segments 4 and 6. Do you mean that the other six
-  segments are less sequenced or studied?
-- [AP] **Message**: IAV causes recurring epidemics in humans and outbreaks in
-  animals. Its whole genome is 8 segments, each encoding a major protein
-  ([Fig. 1a](#fig-study-overview)). The HxNy subtype is read from segments 4 and 6, so it labels 2 of
-  the 8. Sequencing advances have produced large public collections of IAV
-  sequences, which makes computational analysis at whole-genome scale possible.
-  - `TODO`: find relevant citations.
-  - `TODO`: cite the claims on epidemics, outbreaks and collection size.
-- [AP] Finish with: whole-genome analysis depends on knowing which segments
-  belong to the same isolate.
+- [JD] What is being done to monitor IAV?
+- [JD] Explain that it has 8 segments.
+- [JD] Explain that H and N typing is done from segs 4 and 6.
+-->
+
+Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
+Genomic surveillance of IAVs provides a means of characterizing circulating viruses and monitoring their evolution over time.
+The IAV genome consists of eight single-stranded RNA segments (Fig. 1a).
+Characterizing the genome of an individual virus requires knowing both the nucleotide sequence of each segment and which segments belong together.
 
 `Paragraph 2. Knowledge gap (unknown info).`
+Practical motivation through coinfection and wastewater surveillance.
+<!--
 - [JD] How wastewater monitoring is being done for flu?
-- [JD] What can and cannot be done? -- [AP] Ask JD: Does this refer to
-  wastewater specifically, meaning what wastewater sequencing can recover, such
-  as assigning segments to individual isolates?
-- [AP] **Message**: Whole genomes could be essential for reassortment and
-  evolutionary analysis. Moreover, segments often arrive without a reliable
-  link to an isolate. This happens in mixed or environmental samples such as
-  wastewater, where several isolates contribute sequences to one sample, and
-  in public records where segments were assembled or deposited separately. No
-  established method decides whether two segments came from the same isolate.
-  - `TODO`: find relevant citations.
-  - `TODO`: keep wastewater as one example among several to balance it with other
-    "pain points".
-- [AP] Finish with: this leaves the pairing question open. Given two segments,
-  did they come from the same isolate?
+- [JD] What can and cannot be done?
+-->
+
+<!-- What is a sample?
+In the context of the Bevins study, a sample is biological material collected
+from an individual bird. A bird can be infected with multiple IAVs simultaneously,
+a condition referred to as coinfection. Consequently, a single sample can contain
+genetic material from multiple viruses.
+
+Suppose a sample contains genetic material from two viruses, and we identify the
+following subtypes.
+- HA — H1 and H3
+- NA — N1 and N2
+There are two possible assignments: 
+Possibility 1. Virus A: H1N1, and virus B H3N2
+Possibility 2. Virus A: H1N2, and virus B H3N1
+
+Both assignments are consistent with the observed H and N subtypes. The subtype
+information alone cannot distinguish between them.
+-->
+
+<!-- Coinfection	vs. Wastewater surveillance
+| Feature | Coinfection | Wastewater surveillance |
+| ---     | ---         | ---                     |
+| Source | A single host | Potentially numerous hosts |
+| Origin of the mixture | Multiple viruses infect the same host | Genetic material from different hosts enters the same wastewater system |
+| Is coinfection required? | Yes, by definition | No |
+| Number of contributing viruses | Potentially small | Potentially large |
+| Biological context | Individual-level surveillance | Population-level surveillance |
+| Supporting literature | Bevins et al. (2014) journals.plos.org | Farkas et al. (2024), John et al. (2025) |
+-->
+
+A sample from a bird infected with two IAVs may contain genetic material from
+both viruses. In municipal wastewater, different IAVs may originate from different
+individuals. In either case, detecting two segments in the same sample does not
+establish that they belong to the same virus.
+Consider, for example, segments 4 and 6, which carry the genes for hemagglutinin
+(HA) and neuraminidase (NA), respectively. The combination of HA and NA subtypes
+defines the subtype of an IAV. Suppose that H1 and H3 are detected along with N1
+and N2 in a sample containing two IAVs. The two viruses could be H1N1 and H3N2 or
+H1N2 and H3N1. A similar ambiguity can arise within a subtype because two H3N2
+viruses can differ in both their HA and NA gene sequences.
 
 `Paragraph 3.`
-- [JD] What has been done in the past for metagenomic binning of segmented
-  viruses? -- [AP] does "metagenomic binning" refer to methods match segments?
-- [JD] If nothing has been done, explain what people do for bacteria and other
-  organisms. -- [AP]
+Prior work, existing approaches, their limitations, and the knowledge gap.
+<!--
+- [JD] What has been done in the past for metagenomic binning of segmented viruses?
+- [JD] If nothing has been done, explain what people do for bacteria and other organisms.
 - [JD] Why this won't work is because its usually done based on conserved
-  genes ... of which IAV has ~10. -- [AP] I assume Jim is trying to say here
-  that these methods won't work for IAV. Correct? What does "~10" refer to?
-- [AP] **Message**: existing approaches in IAV and other organisms, and their
-  problems.
-- [AP] Finish with: ... ML methods
+  genes ... of which IAV has ~10.
+-->
 
 `Paragraph 4. Proposed solution.`
 - [JD] This is the setup.
