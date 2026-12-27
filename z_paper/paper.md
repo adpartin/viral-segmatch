@@ -112,7 +112,6 @@ Settings used throughout, unless a section says otherwise:
 -->
 
 `Paragraph 1. Background (known info).`
-Biological background and importance of segment association.
 <!-- 
 - [JD] Why IAV is bad?
 - [JD] What is being done to monitor IAV?
@@ -120,17 +119,20 @@ Biological background and importance of segment association.
 - [JD] Explain that H and N typing is done from segs 4 and 6.
 -->
 
+<!-- Biological background and importance of segment association. -->
+
 Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
 Genomic surveillance of IAVs provides a means of characterizing circulating viruses and monitoring their evolution over time.
 The IAV genome consists of eight single-stranded RNA segments ([Fig. 1a](#fig-study-overview)).
 Characterizing the genome of an individual virus requires knowing both the nucleotide sequence of each segment and which segments belong together.
 
 `Paragraph 2. Knowledge gap (unknown info).`
-Practical motivation through coinfection and wastewater surveillance.
 <!--
 - [JD] How wastewater monitoring is being done for flu?
 - [JD] What can and cannot be done?
 -->
+
+<!-- Practical motivation through coinfection and wastewater surveillance. -->
 
 <!-- What is a sample?
 In the context of the Bevins study, a sample is biological material collected
@@ -173,13 +175,34 @@ H1N2 and H3N1. A similar ambiguity can arise within a subtype because two H3N2
 viruses can differ in both their HA and NA gene sequences.
 
 `Paragraph 3.`
-Prior work, existing approaches, their limitations, and the knowledge gap.
 <!--
 - [JD] What has been done in the past for metagenomic binning of segmented viruses?
 - [JD] If nothing has been done, explain what people do for bacteria and other organisms.
 - [JD] Why this won't work is because its usually done based on conserved
   genes ... of which IAV has ~10.
 -->
+
+<!-- Prior work, existing approaches, their limitations, and the knowledge gap. -->
+
+<!-- Previous studies have investigated relationships between the HA and NA sequences
+of IAVs. Sequence-based measures of HA–NA interdependence have been shown to vary
+across subtypes and to change when HA and NA sequences are exchanged between strains
+(Nandy and Basak, 2015). Machine learning models have also been used to predict the
+amino acid sequence of HA from that of NA and vice versa with high sequence similarity
+(Wang et al., 2022). However, it remains unclear to what extent sequence information
+alone can distinguish segment pairs observed together in an isolate from alternative
+pairings, particularly among viruses of the same subtype, and how this ability varies
+across segment pairs. -->
+
+Analyses of IAV nucleotide sequences have suggested that the degree of association
+between HA and NA varies across subtypes (Nandy and Basak, 2015). At the protein
+level, machine learning models have been used to predict the amino acid sequence
+of HA from that of NA and vice versa (Wang et al., 2022). However, a predicted NA
+sequence may closely resemble several NA sequences, even if only one was observed
+with the given HA sequence.
+It remains unclear how well sequence information alone can distinguish pairs observed
+together in an isolate from alternative pairings within the same subtype. A related
+question is how this ability varies across pairs of IAV genome segments.
 
 `Paragraph 4. Proposed solution.`
 - [JD] This is the setup.
@@ -189,7 +212,6 @@ Prior work, existing approaches, their limitations, and the knowledge gap.
   whether a classifier can distinguish CDS pairs observed in the same isolate from
   generated pairs unobserved in the corpus.
 - [AP] List the paper's contributions.
-- [AP] Finish with: ...
 
 
 <figure id="fig-study-overview">
