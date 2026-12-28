@@ -119,7 +119,15 @@ Settings used throughout, unless a section says otherwise:
 - [JD] Explain that H and N typing is done from segs 4 and 6.
 -->
 
-<!-- Biological background and importance of segment association. -->
+<!--
+Biological background and importance of segment association.
+TODO:
+- Should we mention metadata?
+- Should we mention public databases with IAV data?
+- Should we mention the lack of enfocring standartization in terms of how people upload data into these databases? 
+- Should we mention vaccine development?
+- The placement of info should make sense. For example, the "The IAV genome consists of" placed in the right place?
+-->
 
 Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
 Genomic surveillance of IAVs provides a means of characterizing circulating viruses and monitoring their evolution over time.
