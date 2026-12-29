@@ -438,7 +438,6 @@ positives and negatives in each split (step 10).
 
 <!--
 Figure Y uses PB1–HA as the example. The slide and PNG are in figs/fig_dataset_build/.
-Consider illustrating intermediate counts once the design and results are final.
 -->
 <figure id="fig-dataset-build">
   <img src="figs/fig_dataset_build/workflow.png" width="800" alt="Dataset construction for PB1–HA, from the source corpus and study population to the training, validation, and test splits.">
@@ -583,36 +582,47 @@ pairs. For each class, we calculated the median of the 140 class-specific
 values. We also calculated the median of the 140 paired differences.
 
 
-### 2.7. Temporal Evaluation
+<!-- ### 2.7. Temporal Evaluation -->
 
 <!--
-Task 3. Generalization to collection years excluded from training and validation.
-TODO: Retain only the evaluations included in the final analysis.
-Results: Section 3.8.
+Task 3. Generalization across years.
+
+I exclude temporal evaluation because it introduces a separate scientific question.
+
+Including temporal evaluation requires addressing additional methodological questions
+concerning:
+
+* Selection of training and test periods.
+* Sequence overlap across periods.
+* Changes in population composition over time.
+* Interpretation of temporal interpolation versus extrapolation.
 -->
+
+<!--
 The temporal evaluation addresses how well the classifiers distinguish
 observed pairs from matched negatives in collection years excluded from
 training and validation. The chronological order of the training and test
 periods distinguishes the two evaluations. In *temporal extrapolation*, all
 test years follow the last training year. In *temporal interpolation*, the
 test years fall between two training periods.
+-->
 
-<!-- Dataset construction and collection years for each split. -->
+<!-- Dataset construction and collection years for each split.
+
 [Describe which steps in [Fig. Y](#fig-dataset-build) applied to the entire
 study population and which depended on the temporal split.] For temporal
 extrapolation, we used [years] for training, [years] for validation, and
 [later years] for testing. For temporal interpolation, we used [two periods]
 for training, [years] for validation, and [intervening years] for testing.
-
-<!--
-Test scores for a single temporal holdout.
-TODO: Confirm the metrics and how the combined score was calculated.
-Results: Temporal Evaluation and the supplementary performance table.
 -->
+
+<!-- Test scores for a single temporal holdout.
+
 Each temporal evaluation uses a single test set. For each schema pair, we
 report AUC-PR for each test year and for all test years combined.
 [Describe how the combined score was calculated.] Each evaluation yields
 one score per schema pair for each period, so there is no fold-to-fold SD.
+-->
 
 
 ## 3. Results
@@ -927,10 +937,15 @@ precision and recall closer together.
 <!-- TODO: Read (I skipped it) -->
 
 <!-- The same test predictions summarized by host and HN subtype. -->
-For each host–subtype combination, we pooled the test predictions used in
-[Fig. 4b](#fig-overall-auc-pr-matrix) across collection years within each
-fold. [Figure 6](#fig-multi-group-performance) shows mean AUC-PR across the
-five folds and repeats the scores for all test pairs in the rightmost column.
+To examine how predictive performance varies across hosts and HN subtypes,
+we analyzed the test predictions used in [Fig. 4b](#fig-overall-auc-pr-matrix)
+separately for each host–subtype combination. For each schema pair and fold,
+the classifier that generated these predictions used pairs from all retained
+metadata groups for training and validation. Each of the first eight columns
+in [Fig. 6](#fig-multi-group-performance) reports performance on test pairs
+from a single host–subtype combination, pooled across collection years.
+The rightmost column repeats the scores for all test pairs shown in
+[Fig. 4b](#fig-overall-auc-pr-matrix).
 
 <!-- Range of scores and median performance across schema pairs. -->
 Across the eight host–subtype combinations and 28 schema pairs, mean test
@@ -962,8 +977,9 @@ and 0.010 for human H3N2
   <img src="figs/fig_multi_group_performance/auc_pr_by_host_subtype.png" width="800" alt="Mean test AUC-PR and sample standard deviation for 28 schema pairs by host and HN subtype. The All test pairs column repeats the scores from Figure 4b. The bottom row shows the median across schema pairs.">
   <figcaption><strong>Figure 6. Test AUC-PR by host and HN subtype.</strong>
   For each schema pair and fold, all columns use predictions from the same
-  classifier. In the first eight columns, each score includes test pairs
-  from one host–subtype combination across collection years. For the last
+  classifier, trained and validated using pairs from all retained metadata
+  groups. Each of the first eight columns includes only test pairs from the
+  indicated host–subtype combination across collection years. For the last
   column (“All test pairs”), we calculated AUC-PR using all test predictions
   and labels in the fold (<a href="#fig-overall-auc-pr-matrix">Fig. 4b</a>).
   Each schema-pair cell shows the mean AUC-PR ± sample standard deviation
@@ -1097,37 +1113,42 @@ for negative pairs in 131 of the 140 comparisons (93.6%). The median
 paired difference (negative minus positive) is 0.0064.
 
 
-### 3.8. Temporal Evaluation
+<!-- ### 3.8. Temporal Evaluation -->
 
 <!--
 Task 3. The third scientific question concerns generalization across years.
-TODO: Report the extent of sequence overlap between the test set and the
-training and validation sets. Retain only the evaluations reported here.
--->
-How well do the classifiers perform on test pairs from collection years
-excluded from both training and validation?
 
-<!-- Temporal extrapolation across schema pairs and later collection years. -->
+At this point, I exclude this. See the rational in section 2.7.
+-->
+
+<!-- Temporal extrapolation across schema pairs and later collection years.
+
 For temporal extrapolation, AUC-PR for all test years combined ranges from
 [minimum] to [maximum] across the [number] schema pairs. [Summarize the
 main pattern across later collection years and any notable exception.]
+-->
 
-<!-- Temporal interpolation across schema pairs and intervening collection years. -->
+<!-- Temporal interpolation across schema pairs and intervening collection years.
+
 For temporal interpolation, [summarize performance across schema pairs and
 intervening collection years].
+-->
 
-<!-- [supp] Test-pair counts and scores for each temporal evaluation. -->
+<!-- [supp] Test-pair counts and scores for each temporal evaluation.
+
 Supplementary Table [number] reports the number of test pairs and AUC-PR
 for each schema pair by test year and for all test years combined.
+-->
 
 
-
-<!-- ### 3.9. [Optional or Supp] Feature Importance
+<!--
+### 3.9. [Optional or Supp] Feature Importance
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
-- Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and test, retrain, and
-  report the share of above-chance AUC-ROC lost (`plot_site_shuffle_refit.py`).
-  -->
+- Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and
+  test, retrain, and report the share of above-chance AUC-ROC lost
+  (`plot_site_shuffle_refit.py`).
+-->
 
 
 
@@ -1189,18 +1210,22 @@ these two combinations also have lower mean scores.
 [Discuss the variation in scores and individual predictions when only the
 training negatives changed.]
 
-### 4.3. Temporal Generalization
+<!-- ### 4.3. Temporal Generalization -->
 
-<!-- Interpret the temporal results within the study population. -->
+<!-- Interpret the temporal results within the study population.
+
 [Explain what the results suggest about performance in later collection
 years. If reported, discuss performance in the intervening years separately.]
+-->
 
-<!-- Scope of the temporal evaluation and the role of cohort selection. -->
+<!-- Scope of the temporal evaluation and the role of cohort selection.
+
 The temporal evaluation addresses generalization across collection years
 within the study population. [Explain how the use of information from the
 full collection period in dataset construction limits conclusions about
 performance at an earlier point in time.] [Clarify what the observed
 sequence overlap allows us to conclude about previously unseen sequences.]
+-->
 
 ### 4.4. Findings in Context
 
@@ -1228,6 +1253,13 @@ the two CDSs are biologically compatible remains unknown.
 untested, including for H1N2 in swine and H9N2 in poultry
 [@aphis-swine-influenza; @who-avian-influenza].
 
+**Generalization to later years.** We stratified the cross-validation splits
+by host, HN subtype, and collection year. For example, both models evaluated
+on human H3N2 test pairs from 2024 ([Fig. 7](#fig-paired-model-comparison))
+also used human H3N2 pairs from 2024 for training and validation. Our results
+therefore leave open how well classifiers trained and validated on earlier
+years alone would perform on isolates collected in later years.
+
 **What the comparisons establish.** Explain how matching negatives makes the
 two endpoints agree on host, HN subtype, and collection year for both labels.
 In [Fig. 7](#fig-paired-model-comparison), identical test pairs allow a
@@ -1240,6 +1272,12 @@ could serve all schema pairs and how scores would change with another sequence
 representation, such as k-mers.
 
 ### 4.6. Future Work
+
+For genomic surveillance, an important question is how predictive performance
+changes over time as new isolates are collected. Future studies could
+restrict training and validation to isolates collected through a given
+year and evaluate the same classifiers separately for each subsequent
+collection year.
 
 <!--
 Topic: Using the classifier to flag public records for curation.
