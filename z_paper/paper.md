@@ -254,15 +254,20 @@ Predicting these associations might be particularly challenging among viruses of
 It remains unclear how accurately sequence information alone can distinguish observed pairs from alternative pairings within the same subtype and how predictive performance varies across pairs of IAV genome segments.
 
 `Paragraph 4. Proposed solution.`
+<!--
 - [JD] This is the setup.
 - [JD] In this study we designed a ML experiment to: 1) determine if segments from
   the flu could be identified as belonging to the same genome or not.  
 - [AP] **Message**: We propose a simple ML approach. For each schema pair, we ask
   whether a classifier can distinguish CDS pairs observed in the same isolate from
   generated pairs unobserved in the corpus.
-- [AP] List the paper's contributions.
+-->
 
-In this proof-of-concept study, we investigated whether machine learning models could distinguish pairs of IAV coding sequences observed together in an isolate from alternative pairings. We evaluated this approach using existing isolate records for which segment associations were known.
+In this study, we investigated whether ML models could distinguish pairs of IAV coding sequences (CDSs) observed together in an isolate from alternative pairings.
+We used CDSs to retain nucleotide sequence variation that would otherwise be lost upon translation into amino acid sequences.
+We evaluated this approach using publicly available IAV isolate records for which segment associations were known.
+We examined all 28 pairs of IAV genome segments and assessed how predictive performance varied across segment pairs, hosts, and viral subtypes.
+
 
 <figure id="fig-study-overview">
   <table>
