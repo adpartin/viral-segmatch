@@ -130,9 +130,9 @@ TODO:
 -->
 
 Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
-Genomic surveillance of IAVs provides a means of characterizing circulating viruses and monitoring their evolution over time.
 The IAV genome consists of eight single-stranded RNA segments ([Fig. 1a](#fig-study-overview)).
-Characterizing the genome of an individual virus requires knowing both the nucleotide sequence of each segment and which segments belong together.
+Genomic surveillance of IAVs has generated large collections of nucleotide sequences and associated metadata that are available through public databases [cite BV-BRC and GenBank].
+These data enable researchers to investigate genetic variation in individual segments and across entire viral genomes.
 
 `Paragraph 2. Knowledge gap (unknown info).`
 <!--
@@ -140,13 +140,11 @@ Characterizing the genome of an individual virus requires knowing both the nucle
 - [JD] What can and cannot be done?
 -->
 
-<!-- Practical motivation through coinfection and wastewater surveillance. -->
-
-<!-- What is a sample?
-In the context of the Bevins study, a sample is biological material collected
-from an individual bird. A bird can be infected with multiple IAVs simultaneously,
-a condition referred to as coinfection. Consequently, a single sample can contain
-genetic material from multiple viruses.
+<!-- What is a sample in Bevins et al 2014?
+In Bevins study, a sample is biological material collected from an individual bird.
+A bird can be infected with multiple IAVs simultaneously, a condition referred to
+as coinfection. Consequently, a single sample can contain genetic material from
+multiple viruses.
 
 Suppose a sample contains genetic material from two viruses, and we identify the
 following subtypes.
@@ -160,7 +158,7 @@ Both assignments are consistent with the observed H and N subtypes. The subtype
 information alone cannot distinguish between them.
 -->
 
-<!-- Coinfection	vs. Wastewater surveillance
+<!-- Coinfection vs. Wastewater surveillance
 | Feature | Coinfection | Wastewater surveillance |
 | ---     | ---         | ---                     |
 | Source | A single host | Potentially numerous hosts |
@@ -171,16 +169,66 @@ information alone cannot distinguish between them.
 | Supporting literature | Bevins et al. (2014) journals.plos.org | Farkas et al. (2024), John et al. (2025) |
 -->
 
-A sample from a bird infected with two IAVs may contain genetic material from
-both viruses. In municipal wastewater, different IAVs may originate from different
-individuals. In either case, detecting two segments in the same sample does not
-establish that they belong to the same virus.
-Consider, for example, segments 4 and 6, which carry the genes for hemagglutinin
-(HA) and neuraminidase (NA), respectively. The combination of HA and NA subtypes
-defines the subtype of an IAV. Suppose that H1 and H3 are detected along with N1
-and N2 in a sample containing two IAVs. The two viruses could be H1N1 and H3N2 or
-H1N2 and H3N1. A similar ambiguity can arise within a subtype because two H3N2
-viruses can differ in both their HA and NA gene sequences.
+<!-- A sample from a bird infected with two IAVs may contain genetic material from both viruses.
+In municipal wastewater, different IAVs may originate from different individuals.
+In either case, detecting two segments in the same sample does not establish that they belong to the same virus.
+Consider segments 4 and 6, which carry the genes for hemagglutinin (HA) and
+neuraminidase (NA), respectively. The combination of HA and NA subtypes defines
+the subtype of an IAV. Suppose that H1 and H3 are detected along with N1 and N2
+in a sample containing two IAVs. The two viruses could be H1N1 and H3N2 or H1N2
+and H3N1. A similar ambiguity can arise within a subtype because two H3N2 viruses
+can differ in both their HA and NA gene sequences. -->
+
+<!-- Refs:
+1. Why are HA and NA of particular interest?
+Five main reasons:
+- Subtype classification. IAV subtypes are defined by HA and NA.
+- Viral infection. HA facilitates attachment to and entry into host cells, whereas NA facilitates the release of newly produced viral particles.
+- Immune recognition and vaccine development. HA and NA are major targets of antibodies generated following infection or vaccination. Monitoring changes in their antigenic properties, particularly those of HA, informs the selection of strains for seasonal influenza vaccines. https://pmc.ncbi.nlm.nih.gov/articles/PMC6452307/
+- Antiviral development. NA is the target of several antiviral drugs, including oseltamivir, which inhibit its enzymatic activity. This mechanism is independent of the antibody response. https://www.cdc.gov/flu/hcp/antivirals/
+
+For our manuscript, I recommend including the first bullet and omitting the second. Vaccine selection provides a concrete explanation of why studying these proteins is important. Introducing antiviral drugs would further expand the biological background.
+
+https://www.cdc.gov/flu/php/viruses/genetic-characterization.html
+
+2. Are the other six segments of interest?
+- PB2. Viral RNA transcription and replication
+- PB1. Viral RNA synthesis
+- PA. Viral RNA transcription; antiviral drug target
+- NP. Viral RNA binding and organization
+- M. Viral structure, assembly and uncoating
+- NS. Regulation of host immune response and viral RNA export
+
+While HA and NA are particularly informative about subtype and antigenic characteristics,
+the other segments provide complementary information about viral replication, evolution,
+immune interactions and antiviral susceptibility.
+
+3. What applications require information from multiple segments?
+- Subtype identification. HA and NA. Both are needed to establish the complete HxNy subtype.
+- Reassortment detection. Multiple or all eight. Comparing segment-specific evolutionary histories can reveal exchanges of genetic material.
+- Genomic epidemiology. Multiple or all eight. Provides greater resolution when investigating genetic relatedness and transmission among isolates.
+- Evolutionary analysis. Multiple or all eight. Different segments can have different evolutionary histories.
+- Antiviral resistance surveillance. NA, PA, M. Different classes of antiviral drugs target proteins encoded by different segments.
+- Genome reconstruction. All eight. Characterizing a complete viral genome requires establishing which segments belong together.
+
+Meinel et al. (2018). https://pubmed.ncbi.nlm.nih.gov/29086356/
+- Topic: Genomic epidemiology (investigate outbreaks)
+- Scientific question: Are viruses collected from different individuals genetically consistent with a common outbreak?
+- Quote:   "Whole genome sequencing (WGS) was superior in resolution compared to analysis of single segments or partial segment analysis."
+- Context: The authors analyzed 50 H3N2 viruses collected during the 2014–2015 influenza season in Bavaria, Germany. Their dataset included specimens from three suspected transmission clusters. They used sequence identity to identify outbreak-associated samples. This directly supports the value of analyzing multiple segments for outbreak investigations. We should be cautious about using this study to support a broad claim about tracking viral transmission.
+
+Rambaut et al. (2008) https://www.pure.ed.ac.uk/ws/portalfiles/portal/7615814/NIH_2008_Rambaut.pdf
+- Topic: Evolutionary analysis (study viral evolution)
+- Scientific question: How do individual genome segments evolve over time, and how similar are their evolutionary histories?
+- Quote:   "We used multivariate statistics to summarize the differences in phylogenetic history among segments for A/H3N2 viruses from New York state."
+- Context: The authors found substantial differences in the evolutionary histories of individual segments, particularly between HA and NA. They also observed similarities between the evolutionary histories of several other segments. This is a particularly good reference for motivating our interest in examining associations across different segment pairs.
+-->
+
+Among the eight IAV genome segments, segments 4 and 6, which carry the genes for hemagglutinin (HA) and neuraminidase (NA), respectively, have received particular attention in influenza surveillance [cite CDC].
+These two surface proteins form the basis of IAV subtype classification (McHardy and Adams, 2009) and are major targets of the antibody response following infection or vaccination (Crowe, 2019). Assessing how well these antibodies recognize the HA of circulating viruses helps guide the selection of strains for seasonal influenza vaccines (CDC, 2024).
+More broadly, analyses of all eight genome segments have provided insights into the evolutionary histories of individual segments (Rambaut et al., 2008) and improved the resolution of outbreak investigations (Meinel et al., 2018).
+These analyses rely on knowing which segment sequences belong to the same virus.
+Establishing these associations can be challenging when a sample contains genetic material from multiple IAVs, as may occur in coinfected hosts (Bevins et al., 2014) or in municipal wastewater (John et al., 2025).
 
 `Paragraph 3.`
 <!--
@@ -192,25 +240,18 @@ viruses can differ in both their HA and NA gene sequences.
 
 <!-- Prior work, existing approaches, their limitations, and the knowledge gap. -->
 
-<!-- Previous studies have investigated relationships between the HA and NA sequences
-of IAVs. Sequence-based measures of HA–NA interdependence have been shown to vary
-across subtypes and to change when HA and NA sequences are exchanged between strains
-(Nandy and Basak, 2015). Machine learning models have also been used to predict the
-amino acid sequence of HA from that of NA and vice versa with high sequence similarity
-(Wang et al., 2022). However, it remains unclear to what extent sequence information
-alone can distinguish segment pairs observed together in an isolate from alternative
-pairings, particularly among viruses of the same subtype, and how this ability varies
-across segment pairs. -->
+<!--
+- Guo et al. demonstrate the feasibility of learning sequence pairing relationships through binary classification in another biological system.
+- Wang et al. demonstrate that predictive relationships between IAV sequences can be learned computationally. mdpi.com
+Together, they motivate investigating whether sequence-based pair classification is feasible for IAV genome segments.
+-->
 
-Analyses of IAV nucleotide sequences have suggested that the degree of association
-between HA and NA varies across subtypes (Nandy and Basak, 2015). At the protein
-level, machine learning models have been used to predict the amino acid sequence
-of HA from that of NA and vice versa (Wang et al., 2022). However, a predicted NA
-sequence may closely resemble several NA sequences, even if only one was observed
-with the given HA sequence.
-It remains unclear how well sequence information alone can distinguish pairs observed
-together in an isolate from alternative pairings within the same subtype. A related
-question is how this ability varies across pairs of IAV genome segments.
+Can genome sequences alone predict whether two segments could be observed in the same virus?
+In the context of antibody research, Guo et al. (2026) demonstrated that machine learning (ML) models can distinguish observed pairs of antibody heavy and light chains from alternative pairings based on their amino acid sequences.
+In IAVs, Wang et al. (2022) used ML to predict the amino acid sequence of HA from that of NA and vice versa.
+Together, these findings suggest that ML could be used to predict associations between IAV genome segments based on their nucleotide sequences.
+Predicting these associations might be particularly challenging among viruses of the same subtype, where distinguishing between alternative pairings requires information beyond subtype identity.
+It remains unclear how accurately sequence information alone can distinguish observed pairs from alternative pairings within the same subtype and how predictive performance varies across pairs of IAV genome segments.
 
 `Paragraph 4. Proposed solution.`
 - [JD] This is the setup.
@@ -221,6 +262,7 @@ question is how this ability varies across pairs of IAV genome segments.
   generated pairs unobserved in the corpus.
 - [AP] List the paper's contributions.
 
+In this proof-of-concept study, we investigated whether machine learning models could distinguish pairs of IAV coding sequences observed together in an isolate from alternative pairings. We evaluated this approach using existing isolate records for which segment associations were known.
 
 <figure id="fig-study-overview">
   <table>
@@ -1196,9 +1238,14 @@ representation, such as k-mers.
 
 <!--
 Topic: Using the classifier to flag public records for curation.
-TODO: State this as a possible application, not a demonstrated one. We have not
-tested the classifier on records with known errors.
+
+Refs:
+- https://www.ncbi.nlm.nih.gov/labs/virus/vssi/docs/help/. "Submitters can support the creation of accurate groups by ensuring that the appropriate metadata fields match exactly among all the segments submitted from the same sample."
+- https://academic.oup.com/nar/article/45/D1/D482/2605702. "descriptors that provide information about the source of nucleotide sequences are notoriously inconsistent." The authors subsequently describe their efforts to standardize metadata extracted from GenBank records.
+- 
 -->
+
+<!-- v1 -->
 A classifier that scores segment pairs could be used to flag public records for
 review. A segment that does not match the rest of the genome may indicate a
 mis-assembled record or mislabeled metadata. The classifier predicts whether two
@@ -1206,7 +1253,16 @@ segments came from the same isolate, and it does not predict the host, subtype o
 collection year, so a low score marks a record to re-examine rather than naming
 the field that is wrong.
 
-
+<!-- v2 -->
+NCBI Virus groups influenza genome segments from the same sample by matching
+metadata across sequence records (NCBI Virus, “Virus Segment Grouping”).
+Inconsistent descriptions of the source of a sequence have been documented in
+GenBank (Hatcher et al., 2017).
+Future work could evaluate whether scores for pairs of coding sequences help
+curators identify records that warrant review when the metadata are inconsistent.
+This evaluation would require records with independently verified segment
+assignments. A low score alone would be insufficient to establish that two
+segments were incorrectly grouped.
 
 ## 5. Conclusion
 <!-- - Restate our main findings
