@@ -110,29 +110,19 @@ Settings used throughout, unless a section says otherwise:
 ## 1. Introduction
 
 <!--
-1) Background (known info)
-2) Knowledge gap (unknown info)
-3) Background to the suggested solution (known info) - 
-4) Hypothesis, question, aim, purpose statement
-5) Approach, plan of attack, proposed solution
+Introduction structure. Establish the background and knowledge gap, then
+connect prior work to the study question and approach.
 -->
 
 `Paragraph 1. Background (known info).`
-<!-- 
-- [JD] Why IAV is bad?
-- [JD] What is being done to monitor IAV?
-- [JD] Explain that it has 8 segments.
-- [JD] Explain that H and N typing is done from segs 4 and 6.
--->
-
 <!--
 Biological background and importance of segment association.
-TODO:
-- Should we mention metadata?
-- Should we mention public databases with IAV data?
-- Should we mention the lack of enfocring standartization in terms of how people upload data into these databases? 
-- Should we mention vaccine development?
-- The placement of info should make sense. For example, the "The IAV genome consists of" placed in the right place?
+TODO
+- [JD] Check whether the opening gives enough context on the impact of IAV
+  and how it is monitored.
+- Should the background mention differences in database submission standards
+  or vaccine development?
+- Does the sentence introducing the eight genome segments fit here?
 -->
 
 Influenza A viruses (IAVs) cause seasonal epidemics in humans and recurrent outbreaks in animals worldwide.
@@ -142,80 +132,18 @@ These data enable researchers to investigate genetic variation in individual seg
 
 `Paragraph 2. Knowledge gap (unknown info).`
 <!--
-- [JD] How wastewater monitoring is being done for flu?
-- [JD] What can and cannot be done?
+Why a shared sample can leave segment associations uncertain.
+[JD] TODO Decide how much to explain about wastewater monitoring and its limits.
+Sources for the two settings
+- Individual birds and coinfection (Bevins et al., 2014, journals.plos.org).
+- Municipal wastewater (Farkas et al., 2024, and John et al., 2025).
 -->
 
-<!-- What is a sample in Bevins et al 2014?
-In Bevins study, a sample is biological material collected from an individual bird.
-A bird can be infected with multiple IAVs simultaneously, a condition referred to
-as coinfection. Consequently, a single sample can contain genetic material from
-multiple viruses.
-
-Suppose a sample contains genetic material from two viruses, and we identify the
-following subtypes.
-- HA — H1 and H3
-- NA — N1 and N2
-There are two possible assignments: 
-Possibility 1. Virus A: H1N1, and virus B H3N2
-Possibility 2. Virus A: H1N2, and virus B H3N1
-
-Both assignments are consistent with the observed H and N subtypes. The subtype
-information alone cannot distinguish between them.
--->
-
-<!-- Coinfection vs. Wastewater surveillance
-| Feature | Coinfection | Wastewater surveillance |
-| ---     | ---         | ---                     |
-| Source | A single host | Potentially numerous hosts |
-| Origin of the mixture | Multiple viruses infect the same host | Genetic material from different hosts enters the same wastewater system |
-| Is coinfection required? | Yes, by definition | No |
-| Number of contributing viruses | Potentially small | Potentially large |
-| Biological context | Individual-level surveillance | Population-level surveillance |
-| Supporting literature | Bevins et al. (2014) journals.plos.org | Farkas et al. (2024), John et al. (2025) |
--->
-
-<!-- A sample from a bird infected with two IAVs may contain genetic material from both viruses.
-In municipal wastewater, different IAVs may originate from different individuals.
-In either case, detecting two segments in the same sample does not establish that they belong to the same virus.
-Consider segments 4 and 6, which carry the genes for hemagglutinin (HA) and
-neuraminidase (NA), respectively. The combination of HA and NA subtypes defines
-the subtype of an IAV. Suppose that H1 and H3 are detected along with N1 and N2
-in a sample containing two IAVs. The two viruses could be H1N1 and H3N2 or H1N2
-and H3N1. A similar ambiguity can arise within a subtype because two H3N2 viruses
-can differ in both their HA and NA gene sequences. -->
-
-<!-- Refs:
-1. Why are HA and NA of particular interest?
-Five main reasons:
-- Subtype classification. IAV subtypes are defined by HA and NA.
-- Viral infection. HA facilitates attachment to and entry into host cells, whereas NA facilitates the release of newly produced viral particles.
-- Immune recognition and vaccine development. HA and NA are major targets of antibodies generated following infection or vaccination. Monitoring changes in their antigenic properties, particularly those of HA, informs the selection of strains for seasonal influenza vaccines. https://pmc.ncbi.nlm.nih.gov/articles/PMC6452307/
-- Antiviral development. NA is the target of several antiviral drugs, including oseltamivir, which inhibit its enzymatic activity. This mechanism is independent of the antibody response. https://www.cdc.gov/flu/hcp/antivirals/
-
-For our manuscript, I recommend including the first bullet and omitting the second. Vaccine selection provides a concrete explanation of why studying these proteins is important. Introducing antiviral drugs would further expand the biological background.
-
-https://www.cdc.gov/flu/php/viruses/genetic-characterization.html
-
-2. Are the other six segments of interest?
-- PB2. Viral RNA transcription and replication
-- PB1. Viral RNA synthesis
-- PA. Viral RNA transcription; antiviral drug target
-- NP. Viral RNA binding and organization
-- M. Viral structure, assembly and uncoating
-- NS. Regulation of host immune response and viral RNA export
-
-While HA and NA are particularly informative about subtype and antigenic characteristics,
-the other segments provide complementary information about viral replication, evolution,
-immune interactions and antiviral susceptibility.
-
-3. What applications require information from multiple segments?
-- Subtype identification. HA and NA. Both are needed to establish the complete HxNy subtype.
-- Reassortment detection. Multiple or all eight. Comparing segment-specific evolutionary histories can reveal exchanges of genetic material.
-- Genomic epidemiology. Multiple or all eight. Provides greater resolution when investigating genetic relatedness and transmission among isolates.
-- Evolutionary analysis. Multiple or all eight. Different segments can have different evolutionary histories.
-- Antiviral resistance surveillance. NA, PA, M. Different classes of antiviral drugs target proteins encoded by different segments.
-- Genome reconstruction. All eight. Characterizing a complete viral genome requires establishing which segments belong together.
+<!--
+Background sources for the Introduction
+- Genetic characterization (https://www.cdc.gov/flu/php/viruses/genetic-characterization.html)
+- Vaccine strain selection (https://pmc.ncbi.nlm.nih.gov/articles/PMC6452307/)
+- Antiviral drugs (https://www.cdc.gov/flu/hcp/antivirals/)
 
 Meinel et al. (2018). https://pubmed.ncbi.nlm.nih.gov/29086356/
 - Topic: Genomic epidemiology (investigate outbreaks)
@@ -238,18 +166,14 @@ Establishing these associations can be challenging when a sample contains geneti
 
 `Paragraph 3.`
 <!--
-- [JD] What has been done in the past for metagenomic binning of segmented viruses?
-- [JD] If nothing has been done, explain what people do for bacteria and other organisms.
-- [JD] Why this won't work is because its usually done based on conserved
-  genes ... of which IAV has ~10.
--->
-
-<!-- Prior work, existing approaches, their limitations, and the knowledge gap. -->
-
-<!--
-- Guo et al. demonstrate the feasibility of learning sequence pairing relationships through binary classification in another biological system.
-- Wang et al. demonstrate that predictive relationships between IAV sequences can be learned computationally. mdpi.com
-Together, they motivate investigating whether sequence-based pair classification is feasible for IAV genome segments.
+Prior work, limitations of existing approaches, and the knowledge gap.
+[JD] TODO Check the literature on metagenomic binning of segmented viruses.
+If no direct comparison is available, discuss how methods for bacteria or
+other organisms depend on conserved genes and whether that limits their use here.
+See also Section 4.3.
+Source notes for the pairing examples
+- Guo et al. (2026), antibody heavy and light chains.
+- Wang et al. (2022), HA and NA (mdpi.com).
 -->
 
 Can genome sequences alone predict whether two segments could be observed in the same virus?
@@ -260,14 +184,7 @@ Predicting these associations might be particularly challenging when negative pa
 It remains unclear how accurately ML models can predict whether two segment sequences were observed together in an isolate and how predictive performance varies across pairs of IAV genome segments.
 
 `Paragraph 4. Proposed solution.`
-<!--
-- [JD] This is the setup.
-- [JD] In this study we designed a ML experiment to: 1) determine if segments from
-  the flu could be identified as belonging to the same genome or not.  
-- [AP] **Message**: We propose a simple ML approach. For each schema pair, we ask
-  whether a classifier can distinguish CDS pairs observed in the same isolate from
-  generated pairs unobserved in the corpus.
--->
+<!-- [JD, AP] State the study question, approach, and scope of the comparison. -->
 
 In this study, we investigated whether ML models could distinguish pairs of IAV coding sequences (CDSs) observed together in an isolate from matched negatives.
 We used CDSs to retain nucleotide sequence variation that would otherwise be lost upon translation into amino acid sequences.
@@ -308,11 +225,11 @@ We examined all 28 pairs of IAV genome segments and assessed how predictive perf
 
 <!--
 Source of the July 2025 GTO collection and contents of an isolate record.
-TODO:
-  * Confirm with Jim how the collection was assembled and curated and which
-    source to cite.
-  * Check how the CDSs were derived from the contigs before expanding this
-    description.
+TODO
+- Confirm with Jim how the collection was assembled and curated and which
+  source to cite.
+- Check how the CDSs were derived from the contigs before expanding this
+  description.
 -->
 Our source corpus consists of the full July 2025 collection of Genome Typed
 Object (GTO) files. Each file represents one IAV isolate and contains its
@@ -591,46 +508,11 @@ pairs. For each class, we calculated the median of the 140 class-specific
 values. We also calculated the median of the 140 paired differences.
 
 
-<!-- ### 2.7. Temporal Evaluation -->
-
 <!--
-Task 3. Generalization across years.
-
-I exclude temporal evaluation because it introduces a separate scientific question.
-
-Including temporal evaluation requires addressing additional methodological questions
-concerning:
-
-* Selection of training and test periods.
-* Sequence overlap across periods.
-* Changes in population composition over time.
-* Interpretation of temporal interpolation versus extrapolation.
--->
-
-<!--
-The temporal evaluation addresses how well the classifiers distinguish
-observed pairs from matched negatives in collection years excluded from
-training and validation. The chronological order of the training and test
-periods distinguishes the two evaluations. In *temporal extrapolation*, all
-test years follow the last training year. In *temporal interpolation*, the
-test years fall between two training periods.
--->
-
-<!-- Dataset construction and collection years for each split.
-
-[Describe which steps in [Fig. 3](#fig-dataset-build) applied to the entire
-study population and which depended on the temporal split.] For temporal
-extrapolation, we used [years] for training, [years] for validation, and
-[later years] for testing. For temporal interpolation, we used [two periods]
-for training, [years] for validation, and [intervening years] for testing.
--->
-
-<!-- Test scores for a single temporal holdout.
-
-Each temporal evaluation uses a single test set. For each schema pair, we
-report AUC-PR for each test year and for all test years combined.
-[Describe how the combined score was calculated.] Each evaluation yields
-one score per schema pair for each period, so there is no fold-to-fold SD.
+Scope decision for Task 3. Temporal generalization is a separate research
+question. The choice of periods, sequence overlap, population changes, and
+the distinction between interpolation and extrapolation remain open.
+Sections 4.4 and 4.5 cover this limitation and future work.
 -->
 
 
@@ -647,7 +529,8 @@ Size of the study population after the metadata filters.
 The denominator counts distinct assembly_id values in protein_final.parquet.
 An isolate with several protein records is counted once.
 [Population count record](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/population_counts_manifest.json)
-TODO: should we reveal 60,751 (56.0%) so bluntly? Should we omit the 108,530 number and report 60,751 w/o 56.0%?
+TODO Decide whether to report the full count (108,530) and percentage
+(56.0%) or just the study population count (60,751).
 -->
 The July 2025 collection contains protein sequences from 108,530 distinct IAV
 isolates. Of these, 60,751 (56.0%) meet the inclusion criteria for the study
@@ -670,9 +553,11 @@ analysis in [Section 3.5](#sec-host-subtype-performance).
 <!--
 Variation in annual isolate counts and partial coverage of 2025.
 [Counts underlying Fig 4](../results/flu/July_2025/population_counts/Chicken+Duck+Human+Swine-H1N1+H3N2+H5N1-yr2010-2025/isolate_counts.csv)
-TODO:
-* Check if the decline is due to the COVID-19 effects: lower monitoring, less people interaction, masks, etc. If so, find the evidence/references and cite.
-* Instead of providing exact numbers such as 5,268 (which depend on our filters) consider focusing on trends and more around numbers.
+TODO
+- Check for evidence linking the decline to pandemic-related changes in
+  monitoring or contact patterns before citing an explanation.
+- Decide whether to emphasize trends and rounded counts or give exact counts
+  for the filtered population.
 -->
 Annual isolate counts decline from 5,268 in 2019 to 1,540 in 2021 and
 peak at 11,108 in 2024 ([Fig. 4b,c](#fig-population-coverage)).
@@ -680,9 +565,9 @@ The July 2025 release covers only part of 2025.
 
 <!--
 Figure 4 report: ../results/flu/July_2025/runs/manuscript_figure_labels_20261216_134753/report_info.json
-TODO:
-* Explain what's "eligibility check", or provide the section where it's described, or both. For example: "... 60,751 distinct isolates before the eligibility check for each schema pair (step 3 in Fig. 3)."
-* 
+Earlier annual-count plot at ../docs/results/figs/2026-11-12_full_population_isolates_per_year.png
+TODO Clarify “eligibility check” in the caption or point readers to
+Section 2.3 and step 3 in Fig. 3.
 -->
 
 <figure id="fig-population-coverage">
@@ -703,11 +588,6 @@ TODO:
   respectively. The number above each bar gives the annual total.
   The July 2025 release covers only part of 2025.</figcaption>
 </figure>
-
-<!--
-<img src="../docs/results/figs/2026-11-12_full_population_isolates_per_year.png" width="600" alt="Study population isolates by collection year, 2010–2025">
--->
-
 
 <a id="sec-alignment-results"></a>
 
@@ -763,9 +643,7 @@ The shorter sequences have 11 trailing gaps in columns 220–230.
 <!--
 Figure 5 data: ../results/flu/July_2025/runs/alignment_excerpt_figure_20261210_183419/alignment_excerpt_cells.csv
 Figure 5 report: ../results/flu/July_2025/runs/manuscript_figure_labels_20261216_134753/report_info.json
-TODO:
-* what does strip refer to?
-* read the caption one more time.
+TODO Review the caption and check that readers can identify each “strip”.
 -->
 
 <figure id="fig-alignment-excerpts">
@@ -847,8 +725,7 @@ Class balance and the proportion of positive predictions at the 0.5 threshold.
 Source: ../results/flu/July_2025/runs/test_score_plots_20261214_235433/test_scores.csv
 For each schema pair, average the five fold proportions. In each balanced
 test fold, the proportion predicted positive equals 0.5 × recall / precision.
-TODO:
-* Is it necessary to say every time "matched" when we refer to negatives?
+TODO Decide when “negatives” needs the qualifier “matched”.
 -->
 Each test set contains equal numbers of positives and negatives.
 At the 0.5 threshold, the mean percentage of test pairs that the classifiers
@@ -899,8 +776,7 @@ percentage points ([Fig. 6e,f](#fig-overall-auc-pr-matrix)).
 
 <!--
 Similar differences between recall and precision can accompany different error rates.
-TODO:
-* Check if it makes sense to define FPR and FNR.
+TODO Decide whether to define the false positive and false negative rates (FPR and FNR).
 -->
 To better understand the difference between recall and precision, we took
 a closer look at PB2–PB1 and PB2–M1 ([Fig. 7](#fig-precision-recall-analysis)).
@@ -955,7 +831,7 @@ precision and recall closer together.
 
 ### 3.5. Performance by Host and HN Subtype
 
-<!-- TODO: Read (I skipped it) -->
+<!-- TODO Review Section 3.5. -->
 
 <!-- The same test predictions summarized by host and HN subtype. -->
 To examine how predictive performance varies across hosts and HN subtypes,
@@ -1042,10 +918,9 @@ The largest differences favoring the multi-group and single-group models are
 respectively.
 
 <!-- The 13 schema pairs involving M1 or NS1 in the two evaluations.
-TODO:
-* Do we really need the openning "On human H3N2 test pairs from 2024" as this entire
-  section discusses this population?
-* Should we rank the pairs similar to Fig 9, so that this would be more visible?
+TODO
+- Does the opening need to repeat “On human H3N2 test pairs from 2024”?
+- Would following the order in Fig. 9 make this comparison easier to see?
 -->
 On human H3N2 test pairs from 2024, the multi-group model has higher mean
 AUC-PR for all 13 schema pairs involving M1 or NS1
@@ -1054,8 +929,7 @@ lowest by mean AUC-PR on all test pairs
 ([Fig. 6b](#fig-overall-auc-pr-matrix)).
 
 <!-- Similar mean differences can vary in direction across folds.
-TODO:
-* This para should start with a gentler into to what Fig. 9b is.
+TODO Introduce Fig. 9b before describing the differences across folds.
 -->
 For 17 of the 28 schema pairs, each model scores higher in at least one fold
 ([Fig. 9b](#fig-paired-model-comparison)). For example, the multi-group
@@ -1137,46 +1011,14 @@ test pairs and 0.0474 for negative test pairs. The median SD is higher
 for negative pairs in 131 of the 140 comparisons (93.6%). The median
 paired difference (negative minus positive) is 0.0064.
 
-
-<!-- ### 3.8. Temporal Evaluation -->
-
 <!--
-Task 3. The third scientific question concerns generalization across years.
-
-At this point, I exclude this. See the rationale in the Methods comment
-on generalization across years.
--->
-
-<!-- Temporal extrapolation across schema pairs and later collection years.
-
-For temporal extrapolation, AUC-PR for all test years combined ranges from
-[minimum] to [maximum] across the [number] schema pairs. [Summarize the
-main pattern across later collection years and any notable exception.]
--->
-
-<!-- Temporal interpolation across schema pairs and intervening collection years.
-
-For temporal interpolation, [summarize performance across schema pairs and
-intervening collection years].
--->
-
-<!-- [supp] Test-pair counts and scores for each temporal evaluation.
-
-Supplementary Table [number] reports the number of test pairs and AUC-PR
-for each schema pair by test year and for all test years combined.
--->
-
-
-<!--
-### 3.9. [Optional or Supp] Feature Importance
+TODO Decide whether to include feature importance and, if so, where it belongs.
 
 - Gain, SHAP and permutation importance (`plot_site_importance.py`)
 - Shuffle and refit: shuffle the top-N gain-ranked sites in train, val and
   test, retrain, and report the share of above-chance AUC-ROC lost
   (`plot_site_shuffle_refit.py`).
 -->
-
-
 
 <a id="sec-discussion"></a>
 
@@ -1242,30 +1084,11 @@ these two combinations also have lower mean scores.
 [Discuss the variation in scores and individual predictions when only the
 training negatives changed.]
 
-<!-- Temporal Generalization -->
-
-<!-- Interpret the temporal results within the study population.
-
-[Explain what the results suggest about performance in later collection
-years. If reported, discuss performance in the intervening years separately.]
--->
-
-<!-- Scope of the temporal evaluation and the role of cohort selection.
-
-The temporal evaluation addresses generalization across collection years
-within the study population. [Explain how the use of information from the
-full collection period in dataset construction limits conclusions about
-performance at an earlier point in time.] [Clarify what the observed
-sequence overlap allows us to conclude about previously unseen sequences.]
--->
-
 <a id="sec-findings-in-context"></a>
 
 ### 4.3. Findings in Context
 
-<!-- - Here we can go into more detail that we avoided putting in the Intro.
-- Compare our results with other people's results (if applicable)
-- Do our results confirm other's results or contrast it? -->
+<!-- Compare the findings with prior work and explain any differences. -->
 
 First, check whether studies of metagenomic binning in IAV or other
 segmented viruses have addressed whether segments came from the same genome.
@@ -1323,10 +1146,12 @@ Topic: Using the classifier to flag public records for curation.
 Refs:
 - https://www.ncbi.nlm.nih.gov/labs/virus/vssi/docs/help/. "Submitters can support the creation of accurate groups by ensuring that the appropriate metadata fields match exactly among all the segments submitted from the same sample."
 - https://academic.oup.com/nar/article/45/D1/D482/2605702. "descriptors that provide information about the source of nucleotide sequences are notoriously inconsistent." The authors subsequently describe their efforts to standardize metadata extracted from GenBank records.
-- 
 -->
 
-<!-- v1 -->
+<!--
+TODO Choose between the two drafts below or combine them.
+Version 1 focuses on how a curator might interpret a low score.
+-->
 A classifier that scores segment pairs could be used to flag public records for
 review. A segment that does not match the rest of the genome may indicate a
 mis-assembled record or mislabeled metadata. The classifier predicts whether two
@@ -1334,7 +1159,7 @@ segments came from the same isolate, and it does not predict the host, subtype o
 collection year, so a low score marks a record to re-examine rather than naming
 the field that is wrong.
 
-<!-- v2 -->
+<!-- Version 2 gives the database context and describes the evidence needed. -->
 NCBI Virus groups influenza genome segments from the same sample by matching
 metadata across sequence records (NCBI Virus, “Virus Segment Grouping”).
 Inconsistent descriptions of the source of a sequence have been documented in
@@ -1348,8 +1173,7 @@ segments were incorrectly grouped.
 <a id="sec-conclusion"></a>
 
 ## 5. Conclusion
-<!-- - Restate our main findings
-- Give a final take-home message -->
+<!-- Restate the main findings and close with their implications. -->
 
 Close with what the study shows about using two coding sequences to recognize
 an observed same-isolate pair, and why the schema pair matters when interpreting
@@ -1362,8 +1186,8 @@ a score.
 ## Supplementary Materials
 
 <!--
-Supplementary material to consider: retention by metadata group and detailed
-length and gap-pattern tables, including the PB2 example in the source report.
+[supp] TODO Consider tables on retention by metadata group, lengths,
+and gap patterns, including the PB2 example in the source report.
 -->
 
 <a id="sec-supp-dataset-construction-counts"></a>
