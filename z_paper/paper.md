@@ -247,11 +247,11 @@ Together, they motivate investigating whether sequence-based pair classification
 -->
 
 Can genome sequences alone predict whether two segments could be observed in the same virus?
-In the context of antibody research, Guo et al. (2026) demonstrated that machine learning (ML) models can distinguish observed pairs of antibody heavy and light chains from alternative pairings based on their amino acid sequences.
+In the context of antibody research, Guo et al. (2026) demonstrated that machine learning (ML) models can use the amino acid sequences of antibody heavy and light chains to distinguish observed pairs from randomly generated pairs.
 In IAVs, Wang et al. (2022) used ML to predict the amino acid sequence of HA from that of NA and vice versa.
-Together, these findings suggest that ML could be used to predict associations between IAV genome segments based on their nucleotide sequences.
-Predicting these associations might be particularly challenging among viruses of the same subtype, where distinguishing between alternative pairings requires information beyond subtype identity.
-It remains unclear how accurately sequence information alone can distinguish observed pairs from alternative pairings within the same subtype and how predictive performance varies across pairs of IAV genome segments.
+Together, these findings motivate investigating whether ML can predict associations between IAV genome segments based on sequence information alone.
+Predicting these associations might be particularly challenging when negative pairs are constructed from different viruses of the same subtype and host species.
+It remains unclear how accurately ML models can predict whether two segment sequences were observed together in an isolate and how predictive performance varies across pairs of IAV genome segments.
 
 `Paragraph 4. Proposed solution.`
 <!--
@@ -263,7 +263,7 @@ It remains unclear how accurately sequence information alone can distinguish obs
   generated pairs unobserved in the corpus.
 -->
 
-In this study, we investigated whether ML models could distinguish pairs of IAV coding sequences (CDSs) observed together in an isolate from alternative pairings.
+In this study, we investigated whether ML models could distinguish pairs of IAV coding sequences (CDSs) observed together in an isolate from matched negatives.
 We used CDSs to retain nucleotide sequence variation that would otherwise be lost upon translation into amino acid sequences.
 We evaluated this approach using publicly available IAV isolate records for which segment associations were known.
 We examined all 28 pairs of IAV genome segments and assessed how predictive performance varied across segment pairs, hosts, and viral subtypes.
