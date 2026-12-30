@@ -9,83 +9,33 @@ reference-section-title: References
 
 ## Notes
 
-- For each paragraph, a short HTML comment should be added that describes the
-  main idea. A `TODO` in the same comment is a work remained to be done. A
-  `Results` in the comment is an associated artifact in the Results section.
-- Mark proposed supplementary material with `[supp]`.
-- Most of the methods and results are described in paper plans
-  [v1](../docs/plans/2026-10-08_paper_plan.md) and
-  [v2](../docs/plans/2026-11-24_paper_plan_v2.md)
-- We can use Task 2, Task 1A, and Task 1B as working labels in the plans and
-  comments paper.md so results can be traced to their source. But in the actual
-  text of paper.md we'll alternative a different terminology.
-- Every table in the main or supp text that lists the 28 pairs should have "#"
-  and "Pair ID" columns.
-- Abbreviations: Influenza A (IAV), Coding Sequence (CDS), Coding Sequences
-  (CDSs), ...
-- `TODO`:
-  - consider simplying terminology.
-    - Avoid "multi-group" model.
-    - Avoid "Overall" multi-group scores. 
-  - Consider combining Chicken and Duck into Avian.
+- See [WRITING.md](../../segmatch-arxiv-v1/WRITING.md) in the Overleaf project
+  for terminology and writing conventions. In this Markdown draft, use HTML
+  comments for paragraph notes.
+- The paper plans [v1](../docs/plans/2026-10-08_paper_plan.md) and
+  [v2](../docs/plans/2026-11-24_paper_plan_v2.md) describe most of the methods
+  and results.
 
-<a id="sec-writing-style-and-rules"></a>
+**Open questions**
 
-## Writing style and rules
+- Can we simplify “multi-group model” and “Overall” multi-group scores?
+- Should we combine Chicken and Duck into Avian?
 
-- **Favor clarity and precision.** In Methods, use short, direct sentences that
-  make the procedure easy to follow. In Results and Discussion, allow longer
-  sentences when they help connect related observations or ideas.
-- **Use tense deliberately.** Use past tense for completed experiments and
-  analyses. Use present tense for definitions, eligibility criteria, results that
-  still hold, and descriptions of figures, tables, and manuscript sections.
-- **Favor active voice.** Vary the subject naturally. Depending on the context,
-  use "we," the model, the dataset, the analysis, or the figure as the subject.
-- **Group sentences by purpose.** A paragraph can describe multiple steps or
-  observations that serve a common purpose. Start a new paragraph when the
-  focus shifts.
-- **Make connections explicit.** When a result illustrates a methodological
-  choice or supports a claim introduced earlier, help the reader recognize that
-  connection.
-- **Explain methodological choices where appropriate.** When the rationale for
-  a choice is unclear, briefly explain it alongside the description of the
-  procedure.
-- **Follow the order of operations.** Introduce the flowchart before referring
-  to its numbered steps. Place step references next to the corresponding
-  actions. Refer to earlier or subsequent steps when doing so improves
-  understanding.
-- **Use terminology consistently.** Reserve "encode" for turning codons into
-  features. Use "translated from" when describing the relationship between a
-  protein and its CDS.
+**Examples from earlier papers**
 
-Use these writing preferences where they help the reader. Paragraph structure
-can vary with the material.
-
-- **Provide context when needed.** Introduce the question an analysis addresses
-  before reporting its results. An opening such as "To assess the utility of..."
-  works well when the purpose is not already obvious.
-- **Clarify abstract concepts with concrete examples.** The 2023 review uses two
-  drug–cancer pairs to show how the same drug can appear in training and testing
-  even when the pairs are distinct.
-- **Guide the reader through figures.** Point to the visual evidence for a
-  finding. The 2026 paper draws attention to the darker diagonal and lighter
-  off-diagonal cells in the heatmaps of within- and cross-dataset performance.
-- **Explain complementary metrics together.** The 2026 paper explains how mean
-  R² and its standard deviation describe predictive performance and stability
-  across splits, then illustrates both with individual models.
-- **Qualify general findings with revealing examples.** The 2021 paper reports
-  that mNN performs best at the full training size, then shows where hGBDT
-  outperforms it at smaller training sizes.
-- **Use parallel phrasing when shifting perspectives.** The 2026 paper uses
-  "Among the models, ..." and "Among the datasets, ..." to examine the same
-  results from two perspectives.
-- **Close with a synthesis when several observations support a broader
-  conclusion.** Phrases such as "These observations indicate that..." or
-  "These findings suggest that..." can help. Avoid repeating the same closing
-  formula across paragraphs.
-- **Connect findings to practical questions in Discussion.** The 2021 paper
-  asks how much prediction error would decrease if the training size doubled.
-  The 2023 review connects evaluation strategies to their intended applications.
+- The [2021 paper](ref_style/2021_partin_s12859-021-04163-y.pdf) shows where
+  hGBDT outperforms mNN at smaller training sizes after reporting that mNN
+  performs best at full size. It also asks how much prediction error would
+  decrease if the training size doubled.
+- The [2023 review](ref_style/2023_partin_fmed-10-1086097.pdf) uses two distinct
+  drug–cancer pairs to show how the same drug can appear in training and testing.
+  It connects evaluation strategies to their intended applications.
+- The [2026 paper](ref_style/2026_partin_bbaf667.pdf) points to the darker diagonal
+  and lighter off-diagonal cells in performance heatmaps. It illustrates mean R²
+  and its standard deviation across splits with individual models and uses
+  “Among the models, ...” and “Among the datasets, ...” to shift perspectives.
+- Other useful phrases include “To assess the utility of ...”, “These observations
+  indicate that ...”, and “These findings suggest that ...”.
 
 Settings used throughout, unless a section says otherwise:
 
@@ -103,15 +53,13 @@ Settings used throughout, unless a section says otherwise:
   one per positive.
 - **Metric**: F1 macro, Precision, Recall, AUC-PR, AUC-ROC, Brier.
 
-
-
-<a id="sec-introduction"></a>
+<a id="sec-intro"></a>
 
 ## 1. Introduction
 
 <!--
-Introduction structure. Establish the background and knowledge gap, then
-connect prior work to the study question and approach.
+Establish the background and knowledge gap, then connect prior work to the
+study question and approach.
 -->
 
 `Paragraph 1. Background (known info).`
@@ -120,8 +68,8 @@ Biological background and importance of segment association.
 TODO
 - [JD] Check whether the opening gives enough context on the impact of IAV
   and how it is monitored.
-- Should the background mention differences in database submission standards
-  or vaccine development?
+- Should the background mention issues in database submission standards or
+  vaccine development?
 - Does the sentence introducing the eight genome segments fit here?
 -->
 
