@@ -142,7 +142,7 @@ Sources for the two settings
 <!--
 Background sources for the Introduction
 - Genetic characterization (https://www.cdc.gov/flu/php/viruses/genetic-characterization.html)
-- Vaccine strain selection (https://pmc.ncbi.nlm.nih.gov/articles/PMC6452307/)
+- Antibody targets, Crowe (2019) (https://pmc.ncbi.nlm.nih.gov/articles/PMC6452307/)
 - Antiviral drugs (https://www.cdc.gov/flu/hcp/antivirals/)
 
 Meinel et al. (2018). https://pubmed.ncbi.nlm.nih.gov/29086356/
@@ -158,11 +158,11 @@ Rambaut et al. (2008) https://www.pure.ed.ac.uk/ws/portalfiles/portal/7615814/NI
 - Context: The authors found substantial differences in the evolutionary histories of individual segments, particularly between HA and NA. They also observed similarities between the evolutionary histories of several other segments. This is a particularly good reference for motivating our interest in examining associations across different segment pairs.
 -->
 
-Among the eight IAV genome segments, segments 4 and 6, which carry the genes for hemagglutinin (HA) and neuraminidase (NA), respectively, have received particular attention in influenza surveillance [cite CDC].
-These two surface proteins form the basis of IAV subtype classification (McHardy and Adams, 2009) and are major targets of the antibody response following infection or vaccination (Crowe, 2019). Assessing how well these antibodies recognize the HA of circulating viruses helps guide the selection of strains for seasonal influenza vaccines (CDC, 2024).
-More broadly, analyses of all eight genome segments have provided insights into the evolutionary histories of individual segments (Rambaut et al., 2008) and improved the resolution of outbreak investigations (Meinel et al., 2018).
+Among the eight IAV genome segments, segments 4 and 6, which carry the genes for hemagglutinin (HA) and neuraminidase (NA), respectively, have received particular attention in influenza surveillance [@cdc-genetic-characterization].
+These two surface proteins form the basis of IAV subtype classification [@mchardy-2009-genomics] and are major targets of the antibody response following infection or vaccination [@crowe-2019-immunity]. Assessing how well these antibodies recognize the HA of circulating viruses helps guide the selection of strains for seasonal influenza vaccines [@cdc-antigenic-characterization].
+More broadly, analyses of all eight genome segments have provided insights into the evolutionary histories of individual segments [@rambaut-2008-evolution] and improved the resolution of outbreak investigations [@meinel-2018-genomics].
 These analyses rely on knowing which segment sequences belong to the same virus.
-Establishing these associations can be challenging when a sample contains genetic material from multiple IAVs, as may occur in coinfected hosts (Bevins et al., 2014) or in municipal wastewater (John et al., 2025).
+Establishing these associations can be challenging when a sample contains genetic material from multiple IAVs, as may occur in coinfected hosts [@bevins-2014-surveillance] or in municipal wastewater [@john-2025-wastewater].
 
 `Paragraph 3.`
 <!--
@@ -177,8 +177,8 @@ Source notes for the pairing examples
 -->
 
 Can genome sequences alone predict whether two segments could be observed in the same virus?
-In the context of antibody research, Guo et al. (2026) demonstrated that machine learning (ML) models can use the amino acid sequences of antibody heavy and light chains to distinguish observed pairs from randomly generated pairs.
-In IAVs, Wang et al. (2022) used ML to predict the amino acid sequence of HA from that of NA and vice versa.
+In the context of antibody research, @guo-2026-immunomatch demonstrated that machine learning (ML) models can use the amino acid sequences of antibody heavy and light chains to distinguish observed pairs from randomly generated pairs.
+In IAVs, @wang-2022-sequence-matching used ML to predict the amino acid sequence of HA from that of NA and vice versa.
 Together, these findings motivate investigating whether ML can predict associations between IAV genome segments based on sequence information alone.
 Predicting these associations might be particularly challenging when negative pairs are constructed from different viruses of the same subtype and host species.
 It remains unclear how accurately ML models can predict whether two segment sequences were observed together in an isolate and how predictive performance varies across pairs of IAV genome segments.
@@ -232,7 +232,7 @@ TODO
   description.
 -->
 Our source corpus consists of the full July 2025 collection of Genome Typed
-Object (GTO) files. Each file represents one IAV isolate and contains its
+Object (GTO) files [cite GTO]. Each file represents one IAV isolate and contains its
 contig sequences, protein sequences, quality information, and metadata
 ([Fig. 1b](#fig-study-overview)). The coding sequences (CDSs) used in this
 study were derived from the contig sequences.
@@ -281,7 +281,7 @@ lengths that accounted for more than 2% of the unique complete CDSs for
 that protein.
 
 <!-- The gap-pattern filter applies to CDSs that passed the length filter. -->
-We used MAFFT to align the distinct amino acid sequences translated from
+We used MAFFT [cite MAFFT] to align the distinct amino acid sequences translated from
 the retained CDSs. A *gap pattern* is the set of columns in which an aligned
 sequence has a gap. Sequences without gaps share one pattern. We retained
 gap patterns that accounted for more than 2% of the unique CDSs that passed
@@ -336,7 +336,7 @@ the length and gap-pattern filters for their respective proteins
 isolate formed a positive pair. When multiple isolates contributed the same
 pair of nucleotide sequences, we kept the first occurrence in the input
 and used that isolate’s metadata for the pair (step 4). We used
-Hopcroft–Karp (HK) matching to select the largest set of distinct positive
+Hopcroft–Karp (HK) matching [cite HK] to select the largest set of distinct positive
 pairs in which each CDS occurred at most once in its respective slot (step 5).
 
 <!-- Metadata group definition, minimum group size, and stratification. -->
@@ -384,7 +384,7 @@ Figure 3 uses PB1–HA as the example. The slide and PNG are in figs/fig_dataset
 
 <!-- Model inputs, training data, and early stopping for each classifier. -->
 In each of the five cross-validation folds, we fitted a separate LightGBM
-classifier for each of the 28 schema pairs. The training and validation
+classifier [cite LightGBM] for each of the 28 schema pairs. The training and validation
 sets included pairs from all metadata groups retained for that schema pair.
 For each CDS pair, we concatenated the aligned codon features from slots A
 and B ([Fig. 1c](#fig-study-overview)). LightGBM treated each feature as
@@ -395,8 +395,8 @@ settings.
 
 <!-- Test metrics and the decision threshold. -->
 We used the predicted probabilities to calculate AUC-PR, AUC-ROC, and the
-Brier score. Our primary test metric, AUC-PR, refers to average precision,
-which we computed with scikit-learn’s `average_precision_score`. To calculate
+Brier score [cite Brier]. Our primary test metric, AUC-PR, refers to average precision,
+which we computed with scikit-learn’s `average_precision_score` [cite scikit-learn]. To calculate
 F1 macro, precision, and recall, we classified a pair as positive when its
 predicted probability exceeded 0.5 and as negative otherwise.
 
@@ -1161,9 +1161,9 @@ the field that is wrong.
 
 <!-- Version 2 gives the database context and describes the evidence needed. -->
 NCBI Virus groups influenza genome segments from the same sample by matching
-metadata across sequence records (NCBI Virus, “Virus Segment Grouping”).
+metadata across sequence records [@ncbi-virus-segment-grouping].
 Inconsistent descriptions of the source of a sequence have been documented in
-GenBank (Hatcher et al., 2017).
+GenBank [@hatcher-2017-virus-variation].
 Future work could evaluate whether scores for pairs of coding sequences help
 curators identify records that warrant review when the metadata are inconsistent.
 This evaluation would require records with independently verified segment
