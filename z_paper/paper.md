@@ -876,20 +876,34 @@ AUC-PR for all 13 schema pairs involving M1 or NS1
 lowest by mean AUC-PR on all test pairs
 ([Fig. 6b](#fig-overall-auc-pr-matrix)).
 
-<!-- Similar mean differences can vary in direction across folds.
-TODO Introduce Fig. 9b before describing the differences across folds.
--->
-For 17 of the 28 schema pairs, each model scores higher in at least one fold
-([Fig. 9b](#fig-paired-model-comparison)). For example, the multi-group
-model scores 0.039 higher on average for both HA–M1 and PB1–NS1. For HA–M1,
-all five circles lie to the right of zero, indicating higher AUC-PR for the
-multi-group model in every fold. For PB1–NS1, one circle lies to the left
-of zero. In that fold, the single-group model scores 0.009 higher.
+<!-- Consistency of the model comparison across folds. -->
+To assess how consistently one model outperformed the other, we examined
+which model had higher test AUC-PR in each fold
+([Fig. 9b](#fig-paired-model-comparison)). The multi-group model scored
+higher in all five folds for 11 of the 28 schema pairs. For the remaining
+17, each model scored higher in at least one fold. Even schema pairs with
+similar mean differences showed different patterns across folds. For
+HA–M1 and PB1–NS1, the multi-group model scored 0.039 higher on average.
+It scored higher in every fold for HA–M1, whereas the single-group model
+scored 0.009 higher in fold 2 for PB1–NS1.
 
-<!-- Figure data: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261218_061248/paired_auc_pr.csv -->
+<!-- Magnitude of the differences across folds. -->
+[Figure 9b](#fig-paired-model-comparison) shows only the direction of
+each difference. [Supplementary Fig. S1](#fig-supp-paired-folds) shows
+both models’ scores for every schema pair and fold. For PA–NS1, the
+five blue circles in Fig. 9b represent differences ranging from 0.043
+to 0.161 in favor of the multi-group model.
+
+<!--
+Figure 9 and Supplementary Figure S1 use the same scores.
+Source: ../results/flu/July_2025/runs/paired_model_auc_pr_no_sd_20261218_061248/
+The file report_info.json identifies the original task1a_paired_folds.csv.
+Render both with figs/fig_human_h3n2_2024_comparison/plot.py.
+The original paired-difference plot is archived as paired_auc_pr_v1.
+-->
 
 <figure id="fig-paired-model-comparison">
-  <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr.png" width="800" alt="Mean AUC-PR on the same human H3N2 test pairs from 2024 for models trained and validated with or without additional metadata groups. The second panel shows the five paired differences and their mean for each schema pair.">
+  <img src="figs/fig_human_h3n2_2024_comparison/paired_auc_pr_v2.png" width="800" alt="Mean test AUC-PR and the model with higher AUC-PR in each fold. The multi-group model scored higher in all five folds for 11 of 28 schema pairs. Both models led in at least one fold for the other 17.">
   <figcaption><strong>Figure 9. Performance on human H3N2 test pairs from 2024.</strong>
   For each schema pair and fold, both models scored the same test pairs.
   The single-group model used only human H3N2 pairs from 2024 for training
@@ -898,9 +912,12 @@ of zero. In that fold, the single-group model scores 0.009 higher.
   <strong>(a)</strong> Connected circles show mean test AUC-PR across
   the five folds for the single-group model (open orange circles) and
   multi-group model (filled blue circles).
-  <strong>(b)</strong> Open circles show the AUC-PR difference in each
-  fold (multi-group − single-group). Diamonds show the mean difference.
-  Values to the right of zero favor the multi-group model.
+  <strong>(b)</strong> Each circle identifies the model with higher
+  test AUC-PR in the indicated fold, using the same symbols as in (a).
+  The MG column counts the folds in which the multi-group model scored
+  higher. The circles show only the direction of each difference. See
+  <a href="#fig-supp-paired-folds">Supplementary Fig. S1</a> for both
+  scores and the size of each difference.
   Both panels follow the schema-pair order in
   <a href="#fig-multi-group-performance">Fig. 8</a>. The horizontal line
   separates the 13 schema pairs involving M1 or NS1 (below the line)
@@ -1366,6 +1383,19 @@ The source reports SG minus MG for F1 macro and AUC-ROC. Negate the mean differe
 | 26 | 6-7 | NA-M1 | 1,100 | 0.781 ± 0.026 | 0.811 ± 0.029 | +0.030 ± 0.024 | 0.732 ± 0.024 | 0.776 ± 0.026 | +0.043 ± 0.020 | +0.035 ± 0.029 |
 | 27 | 6-8 | NA-NS1 | 1,476 | 0.761 ± 0.036 | 0.797 ± 0.024 | +0.035 ± 0.021 | 0.691 ± 0.031 | 0.716 ± 0.021 | +0.026 ± 0.034 | +0.029 ± 0.019 |
 | 28 | 7-8 | M1-NS1 | 730 | 0.666 ± 0.049 | 0.729 ± 0.012 | +0.062 ± 0.046 | 0.575 ± 0.040 | 0.668 ± 0.018 | +0.093 ± 0.041 | +0.065 ± 0.057 |
+
+<!-- Fold scores underlying Figure 9b. Source paths are recorded with Figure 9. -->
+<figure id="fig-supp-paired-folds">
+  <img src="figs/fig_human_h3n2_2024_comparison/fold-pairs.png" width="800" alt="Five paired AUC-PR measurements for each of 28 schema pairs. The horizontal distance between the two scores shows the size of the difference in each fold.">
+  <figcaption><strong>Figure S1. Fold-level test AUC-PR on human H3N2 pairs from 2024.</strong>
+  Each plot shows one schema pair. Each row connects the scores of the
+  single-group model (open orange circle) and the multi-group model
+  (filled blue circle) on the same test pairs. All plots use the same
+  horizontal scale. The smaller blue circles remain visible when scores
+  nearly coincide. The “Higher” column repeats the corresponding markers
+  from <a href="#fig-paired-model-comparison">Fig. 9b</a>.
+  Pair numbers match <a href="#tab-supp-paired-comparison">Table S4</a>.</figcaption>
+</figure>
 
 <a id="sec-supp-training-negative-sensitivity"></a>
 
