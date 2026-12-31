@@ -95,12 +95,11 @@ def main_figure(pairs, ids, single, multi):
 
     left.set(xlim=(.60, .96), xticks=np.arange(.60, .951, .05))
     left.grid(axis='x', lw=.55, color=RULE)
-    # A fixed offset keeps both circles visible even for nearly equal means.
     sg, mg = single.mean(axis=1), multi.mean(axis=1)
-    above, below = rows - .215, rows + .215
-    left.plot([sg, mg], [above, below], color='#879BAB', lw=1, zorder=1)
-    left.plot(sg, above, color=SINGLE, markerfacecolor='white', **MARKER)
-    left.plot(mg, below, color=MULTI, **MARKER)
+    left.plot([sg, mg], [rows, rows], color='#879BAB', lw=1, zorder=1)
+    # Draw the open circle last so both models remain visible where means overlap.
+    left.plot(mg, rows, color=MULTI, zorder=3, **MARKER)
+    left.plot(sg, rows, color=SINGLE, markerfacecolor='none', zorder=4, **MARKER)
 
     right.set(xlim=(-.5, 6.15), xticks=range(5))
     right.axvline(4.58, lw=.6, color=RULE)
